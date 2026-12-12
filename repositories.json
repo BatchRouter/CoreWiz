@@ -6,6 +6,7 @@
     { "name": "SearchWiz", "repository": "BatchRouter/SearchWiz" },
     { "name": "CopyWiz", "repository": "BatchRouter/CopyWiz" },
     { "name": "SpaceWiz", "repository": "BatchRouter/SpaceWiz" },
+    { "name": "ZipWiz", "repository": "BatchRouter/ZipWiz" },
     { "name": "StartWiz", "repository": "BatchRouter/StartWiz" }
   ]
 }
