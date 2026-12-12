@@ -9,6 +9,7 @@ CoreWiz is the Rust library and development workspace for the Wiz desktop tools 
 | [SearchWiz](https://github.com/BatchRouter/SearchWiz) | Index and search local file names |
 | [CopyWiz](https://github.com/BatchRouter/CopyWiz) | Copy and verify large file transfers |
 | [SpaceWiz](https://github.com/BatchRouter/SpaceWiz) | Explore disk usage and review cleanup |
+| [ZipWiz](https://github.com/BatchRouter/ZipWiz) | Create, inspect, verify, and extract lossless archives |
 | [StartWiz](https://github.com/BatchRouter/StartWiz) | Browse the Wiz tools and their installers |
 
 ## Set up the workspace
