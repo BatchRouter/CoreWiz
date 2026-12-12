@@ -1,7 +1,7 @@
 //! A bounded experiment in encoder-only selection. Every selected encoding
 //! can already be read by the ordinary decoder. No names or extensions are inspected.
 
-use super::{configs, encode, Config, Entry};
+use super::{Config, Entry, configs, encode};
 use std::collections::HashSet;
 
 const BASE: &str = "path-256k-zstd3";
@@ -40,7 +40,9 @@ fn samples(files: &[Entry], total: usize) -> Vec<Entry> {
             start += files[file_id].data.len();
             file_id += 1;
         }
-        let Some(file) = files.get(file_id) else { break };
+        let Some(file) = files.get(file_id) else {
+            break;
+        };
         let width = file.data.len().min(8192);
         // The common period of 4-, 8-, 16- and 28-byte trial transforms is 112.
         let offset = (target - start).min(file.data.len() - width) / 112 * 112;
@@ -55,8 +57,11 @@ fn samples(files: &[Entry], total: usize) -> Vec<Entry> {
 pub(crate) fn select(files: &[Entry]) -> Result<Config, String> {
     let candidates = configs();
     let find = |name| {
-        candidates.iter().find(|c| c.id == name)
-            .cloned().ok_or_else(|| format!("missing selector candidate {name}"))
+        candidates
+            .iter()
+            .find(|c| c.id == name)
+            .cloned()
+            .ok_or_else(|| format!("missing selector candidate {name}"))
     };
     let base = find(BASE)?;
     let total = files.iter().map(|file| file.data.len()).sum::<usize>();

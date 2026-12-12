@@ -2,6 +2,8 @@
 
 BatchRouter research proposal · 12 December 2026
 
+The [round-two study](combinations/README.md) reports 80 executable Rust recipes, same-input comparisons with existing tools, a 100 MB scale test, and follow-up Rust experiments on real measurements and model weights. The [CLI and desktop product plan](product-plan.md) turns these results and the [format capability matrix](combinations/product-compatibility.md) into implementation and release gates.
+
 **Build a Rust prototype of a seekable, streaming `.zwz` archive.** Begin with stored bytes and standard Zstandard frames. Spend the first engineering cycle on the placement of file data and how much history nearby files share. Measure those choices against tar.zst and 7z before adding a third decoding method. [Benchmark protocol](benchmark.md) · [Fleet implementation checklist](../../.fleet/zipwiz-research.md)
 
 ## What we would build
