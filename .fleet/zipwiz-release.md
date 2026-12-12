@@ -27,7 +27,7 @@ The owner selected the medium toolbar shown in their reference. Ship Small, Medi
 ## Suite presentation and installation
 
 - [ ] P11 Publish the ZipWiz CLI as `zwz`. Index owns the Rust executable, help, contract tests and usage docs. UpgradeQA owns native installers, CI and package tests. MatrixCodec owns benchmark tooling and records the relationship between the historical timed executable and the shipped command. Accept after actual native packages install and run `zwz`.
-- [ ] P12 Apply the Wiz type scale and product palette to the ZipWiz site, app and README. ReleaseQA owns site typography, content and navigation. ZwFormat owns the non-purple app colors, icon assets and native captures. Fleet owns the README. Check real renders, narrow screens and research links.
+- [x] P12 Apply the Wiz type scale and product palette to the ZipWiz site, app and README. ReleaseQA owns site typography, content and navigation. ZwFormat owns the non-purple app colors, icon assets and native captures. Fleet owns the README. Check real renders, narrow screens and research links.
 - [ ] P13 Make the six suite READMEs and sites consistent. Fleet owns the CoreWiz design guide and Index owns the developer site, MatrixCorpus owns CopyWiz, Search owns SearchWiz, MatrixRun owns SpaceWiz and ZwBench owns StartWiz. Preserve product-specific guides and distinguish measured results from design rationale. Verify reviewed changes on GitHub and the public sites.
 - [ ] P14 Publish one-command installation instructions per supported OS. ZwCodecs owns verified Windows package manifests in StartWiz. Product maintainers document available prebuilt and source routes and prerequisites. Test commands against the release assets and prevent links to unpublished packages.
 
