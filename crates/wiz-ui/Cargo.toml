@@ -1,0 +1,13 @@
+[package]
+name = "wiz-ui"
+description = "Shared egui theme and controls for Wiz desktop applications"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
+
+[dependencies]
+egui = { version = "0.34.3", default-features = false }
