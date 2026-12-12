@@ -1,30 +1,35 @@
 # CoreWiz
 
-CoreWiz is the Rust library and development workspace for the Wiz desktop tools from [BatchRouter](https://batchrouter.com). SpaceWiz and SearchWiz share its desktop controls and mount handling.
+CoreWiz is the Rust library and development workspace for the Wiz suite from [BatchRouter](https://batchrouter.com). It supplies desktop controls, mount handling, shared design guidance and the research behind ZipWiz.
 
-## Wiz projects
+[Developer website](https://batchrouter.github.io/CoreWiz/) · [Source packages](https://github.com/BatchRouter/CoreWiz/releases) · [Get the apps](https://batchrouter.github.io/StartWiz/)
 
-| Project | Purpose |
-| --- | --- |
-| [SearchWiz](https://github.com/BatchRouter/SearchWiz) | Index and search local file names |
-| [CopyWiz](https://github.com/BatchRouter/CopyWiz) | Copy and verify large file transfers |
-| [SpaceWiz](https://github.com/BatchRouter/SpaceWiz) | Explore disk usage and review cleanup |
-| [ZipWiz](https://github.com/BatchRouter/ZipWiz) | Create, inspect, verify, and extract lossless archives |
-| [StartWiz](https://github.com/BatchRouter/StartWiz) | Browse the Wiz tools and their installers |
+<a id="set-up-the-workspace"></a>
 
-## Set up the workspace
+## Install
 
-Use Git and Node.js 22 or later. The root Cargo workspace builds the shared Rust crates under `crates/`. Each app remains a separate Git checkout with its own build and release steps under `projects/`.
+To install a Wiz application, choose it in [StartWiz](https://batchrouter.github.io/StartWiz/). For the development workspace, use Git and Node.js 22 or later. Run this line from the parent directory where you want the checkout. It works in PowerShell 7, Bash and zsh on Windows, Linux and macOS.
 
 ```sh
-git clone https://github.com/BatchRouter/CoreWiz.git
-cd CoreWiz
-node scripts/bootstrap.mjs
+git clone https://github.com/BatchRouter/CoreWiz.git && node CoreWiz/scripts/bootstrap.mjs
 ```
 
-Pass one or more project names to clone a subset. Run `node scripts/bootstrap.mjs --update` to also fast-forward clean `dev` checkouts that track `origin/dev` and have no local commits. The default run leaves existing checkouts as found. Both modes report conflicting folders and origins, and can be run again after a failed clone. See [the repository inventory](repositories.json) for canonical GitHub paths.
+The root Cargo workspace builds the shared Rust crates in `crates/`. Bootstrap clones each application under `projects/` with its own Git history and release process. [Repository inventory](repositories.json)
 
-## Use the shared crates
+## Quick start
+
+From the CoreWiz checkout, pass product names to clone a subset, or ask bootstrap to update eligible checkouts.
+
+```sh
+node scripts/bootstrap.mjs CopyWiz ZipWiz
+node scripts/bootstrap.mjs --update
+```
+
+Update mode fast-forwards clean `dev` checkouts tracking `origin/dev` and reports any that need attention. You can run the command again after a failed clone.
+
+<a id="use-the-shared-crates"></a>
+
+## Features
 
 Add the crates you need at a reviewed CoreWiz revision. Both crates below are version 0.1.0.
 
@@ -40,7 +45,17 @@ Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mount
 
 Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies both Cargo source packages and a `SHA256SUMS` manifest. Cargo consumers can use the Git revision directly.
 
-## Work on CoreWiz
+The workspace also carries instructions for product websites, README structure, accessibility, packaging and release verification. [Suite design guidance](AI/instructions/design.md) · [Development and releases](AI/instructions/README.md)
+
+## Research and benchmarks
+
+The ZipWiz work started here with a comparison of existing compressors and file layouts. The study includes the Rust experiments, fixture identities, settings and raw benchmark records used to choose which ideas to implement. Product-level measurements belong with the application and identify the binary and operation that were timed. [Compression study](research/zipwiz/README.md) · [Benchmark method](research/zipwiz/benchmark.md) · [Experimental results](research/zipwiz/combinations/) · [Product plan](research/zipwiz/product-plan.md)
+
+The suite migration record also describes the measured SearchWiz index-size and indexing-time results, including the machine, fixture and comparison used. [Suite verification](.fleet/wiz-suite.md)
+
+<a id="work-on-corewiz"></a>
+
+## Build from source
 
 Use Rust 1.92 or later with rustfmt and Clippy. Run these checks from the workspace root.
 
@@ -54,4 +69,20 @@ node --test scripts/bootstrap.test.mjs
 
 Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/wiz-suite.md) for migration and release progress. Follow the [shared design, development and release instructions](AI/instructions/README.md) for cross-project work and promotion to `main`.
 
-CoreWiz is licensed under [Apache License 2.0](LICENSE). See the [Wiz UI notice](crates/wiz-ui/NOTICE) and [Wiz Mounts notice](crates/wiz-mounts/NOTICE) for source attribution.
+<a id="wiz-projects"></a>
+
+## The Wiz family
+
+| Project | Purpose |
+| --- | --- |
+| [SearchWiz](https://github.com/BatchRouter/SearchWiz) | Index and search local file names |
+| [CopyWiz](https://github.com/BatchRouter/CopyWiz) | Copy and verify large file transfers |
+| [SpaceWiz](https://github.com/BatchRouter/SpaceWiz) | Explore disk usage and review cleanup |
+| [ZipWiz](https://github.com/BatchRouter/ZipWiz) | Create, inspect, verify, and extract lossless archives |
+| [StartWiz](https://github.com/BatchRouter/StartWiz) | Browse the Wiz tools and their installers |
+
+[Installer portal](https://batchrouter.github.io/StartWiz/) · [BatchRouter](https://batchrouter.com)
+
+## License
+
+CoreWiz is licensed under Apache License 2.0. [License](LICENSE) · [Wiz UI notice](crates/wiz-ui/NOTICE) · [Wiz Mounts notice](crates/wiz-mounts/NOTICE)
