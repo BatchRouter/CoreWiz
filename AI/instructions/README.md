@@ -7,3 +7,5 @@
 | Branch promotion, versioning and published artifacts | [Releases](releases.md) |
 
 Use each app's own instructions for its application-specific behavior, tests, installation contracts and packaging.
+
+For migration and release progress, see the [Wiz suite Fleet checklist](../../.fleet/wiz-suite.md).

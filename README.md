@@ -48,6 +48,6 @@ cargo package --locked --package wiz-ui
 node --test scripts/bootstrap.test.mjs
 ```
 
-Open development PRs against `dev`. Follow the [shared design, development and release instructions](AI/instructions/README.md) for cross-project work and promotion to `main`.
+Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/wiz-suite.md) for migration and release progress. Follow the [shared design, development and release instructions](AI/instructions/README.md) for cross-project work and promotion to `main`.
 
 CoreWiz is licensed under [Apache License 2.0](LICENSE). See the [Wiz UI notice](crates/wiz-ui/NOTICE) for its SpaceWiz attribution.
