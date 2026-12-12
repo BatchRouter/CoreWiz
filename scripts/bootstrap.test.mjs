@@ -27,9 +27,14 @@ function git(directory, ...args) {
   return result.stdout.trim();
 }
 
-function fixture(t) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'corewiz-bootstrap-'));
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+function fixture(t, { useAlternateCase = false } = {}) {
+  const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'corewiz-bootstrap-'));
+  t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
+  const alternateRoot = path.join(path.dirname(tempRoot), path.basename(tempRoot).toUpperCase());
+  // On a case-insensitive Windows volume, Git can return the on-disk case.
+  const root = useAlternateCase && process.platform === 'win32' && fs.existsSync(alternateRoot)
+    ? alternateRoot
+    : tempRoot;
   const upstream = path.join(root, 'upstream');
   const workspace = path.join(root, 'workspace');
   fs.mkdirSync(upstream);
@@ -69,7 +74,7 @@ function fixture(t) {
 }
 
 test('clones dev, leaves existing clones alone by default, then fast-forwards on request', (t) => {
-  const { bootstrap, commitFile, checkout, upstream } = fixture(t);
+  const { bootstrap, commitFile, checkout, upstream } = fixture(t, { useAlternateCase: true });
   assert.match(bootstrap(), /cloned dev/);
   assert.equal(git(checkout, 'branch', '--show-current'), 'dev');
   const before = git(checkout, 'rev-parse', 'HEAD');

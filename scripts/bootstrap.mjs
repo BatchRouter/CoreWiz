@@ -67,7 +67,8 @@ function githubRepository(url) {
 
 function verifyCheckout(directory, repository) {
   const root = git(directory, ['rev-parse', '--show-toplevel']);
-  if (fs.realpathSync(root) !== fs.realpathSync(directory)) {
+  // Resolve the on-disk case when Git and the caller spell a Windows path differently.
+  if (fs.realpathSync.native(root) !== fs.realpathSync.native(directory)) {
     throw new Error('Existing directory belongs to a different Git checkout.');
   }
   const origin = git(directory, ['config', '--local', '--get-all', 'remote.origin.url'], { missing: true });
