@@ -13,7 +13,7 @@ The deliverable is the installable archiver, desktop, CLI, OS integrations, site
 - [ ] P09 Release verification. Native builds, CLI and GUI workflows, fixture comparisons, extraction containment, packaging smoke tests and public pages. Review PRs into dev/main, tag the exact tested version, verify anonymous release downloads and checksums.
 - [x] P10 Compact desktop design. Use WinRAR's archive workflow as a reference. Give common actions labeled, original icons, align sortable file columns, distinguish file types, and keep the breadcrumb, search, selection and keyboard focus usable in small windows. Test on a real archive and update the release website with native screenshots. Push source and assets to the product branch as each part is verified.
 
-The owner selected the medium toolbar shown in their reference. Ship Small, Medium and Large icon settings, default to Medium and restore the saved choice on restart. The archive table should retain compact rows at every toolbar size. Show an archive memberâ€™s modification time when the format supplies an unambiguous date.
+The owner selected the medium toolbar shown in their reference. Ship Small, Medium and Large icon settings, default to Medium and restore the saved choice on restart. The archive table should retain compact rows at every toolbar size. Show an archive member’s modification time when the format supplies an unambiguous date.
 
 ## Verification record
 
@@ -22,7 +22,7 @@ The owner selected the medium toolbar shown in their reference. Ship Small, Medi
 - The Windows desktop opened a generated archive in its file browser. The desktop and CLI share edit, restore and recovery operations, including password entry and the Quick, Standard and Maximum presets. A real desktop capture is included on the product site.
 - The recovery suite tested reconstruction with one damaged unit per eight, failure beyond that limit, and writing verified output to a separate file. The CLI process tests covered a missing split volume and repair of a damaged archive.
 
-[Product release pull request](https://github.com/BatchRouter/ZipWiz/pull/1) Â· [Native package checks](https://github.com/BatchRouter/ZipWiz/actions/workflows/native-release.yml)
+[Product release pull request](https://github.com/BatchRouter/ZipWiz/pull/1) · [Native package checks](https://github.com/BatchRouter/ZipWiz/actions/workflows/native-release.yml)
 
 ## Suite presentation and installation
 
