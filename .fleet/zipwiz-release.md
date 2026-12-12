@@ -11,9 +11,9 @@ The deliverable is the installable archiver, desktop, CLI, OS integrations, site
 - [ ] P07 Platform distribution. Windows, Linux and macOS native app and standalone CLI packages, installer/uninstaller, Explorer, Linux file manager and Finder selections; verify actual downloadable assets.
 - [ ] P08 Public identity and research. Apache-2.0, sole maintainer release authority, research evidence in repo/site, BatchRouter attribution, accurate format charts and installation directions, StartWiz listing and CoreWiz inventory.
 - [ ] P09 Release verification. Native builds, CLI and GUI workflows, fixture comparisons, extraction containment, packaging smoke tests and public pages. Review PRs into dev/main, tag the exact tested version, verify anonymous release downloads and checksums.
-- [ ] P10 Compact desktop design. Use WinRAR's archive workflow as a reference. Give common actions labeled, original icons, align sortable file columns, distinguish file types, and keep the breadcrumb, search, selection and keyboard focus usable in small windows. Test on a real archive and update the release website with native screenshots. Push source and assets to the product branch as each part is verified.
+- [x] P10 Compact desktop design. Use WinRAR's archive workflow as a reference. Give common actions labeled, original icons, align sortable file columns, distinguish file types, and keep the breadcrumb, search, selection and keyboard focus usable in small windows. Test on a real archive and update the release website with native screenshots. Push source and assets to the product branch as each part is verified.
 
-The owner selected the medium toolbar shown in their reference. Ship Small, Medium and Large icon settings, default to Medium and restore the saved choice on restart. The archive table should retain compact rows at every toolbar size. Show an archive member’s modification time when the format supplies an unambiguous date.
+The owner selected the medium toolbar shown in their reference. Ship Small, Medium and Large icon settings, default to Medium and restore the saved choice on restart. The archive table should retain compact rows at every toolbar size. Show an archive memberâ€™s modification time when the format supplies an unambiguous date.
 
 ## Verification record
 
@@ -22,4 +22,18 @@ The owner selected the medium toolbar shown in their reference. Ship Small, Medi
 - The Windows desktop opened a generated archive in its file browser. The desktop and CLI share edit, restore and recovery operations, including password entry and the Quick, Standard and Maximum presets. A real desktop capture is included on the product site.
 - The recovery suite tested reconstruction with one damaged unit per eight, failure beyond that limit, and writing verified output to a separate file. The CLI process tests covered a missing split volume and repair of a damaged archive.
 
-[Product release pull request](https://github.com/BatchRouter/ZipWiz/pull/1) · [Native package checks](https://github.com/BatchRouter/ZipWiz/actions/workflows/native-release.yml)
+[Product release pull request](https://github.com/BatchRouter/ZipWiz/pull/1) Â· [Native package checks](https://github.com/BatchRouter/ZipWiz/actions/workflows/native-release.yml)
+
+## Suite presentation and installation
+
+- [ ] P11 Publish the ZipWiz CLI as `zwz`. Index owns the Rust executable, help, contract tests and usage docs. UpgradeQA owns native installers, CI and package tests. MatrixCodec owns benchmark tooling and records the relationship between the historical timed executable and the shipped command. Accept after actual native packages install and run `zwz`.
+- [ ] P12 Apply the Wiz type scale and product palette to the ZipWiz site, app and README. ReleaseQA owns site typography, content and navigation. ZwFormat owns the non-purple app colors, icon assets and native captures. Fleet owns the README. Check real renders, narrow screens and research links.
+- [ ] P13 Make the six suite READMEs and sites consistent. Fleet owns the CoreWiz design guide and Index owns the developer site, MatrixCorpus owns CopyWiz, Search owns SearchWiz, MatrixRun owns SpaceWiz and ZwBench owns StartWiz. Preserve product-specific guides and distinguish measured results from design rationale. Verify reviewed changes on GitHub and the public sites.
+- [ ] P14 Publish one-command installation instructions per supported OS. ZwCodecs owns verified Windows package manifests in StartWiz. Product maintainers document available prebuilt and source routes and prerequisites. Test commands against the release assets and prevent links to unpublished packages.
+
+### Suite verification record
+
+- On Windows, the pinned Cargo installation from the public revision `1e02b0714e8d450ca97a6040712682d359471355` installed `zwz.exe`. The installed executable identified itself as `zwz 0.1.0` and restored all four public reference archives. The Linux native packaging smoke test found `zwz` in the DEB, RPM and portable tarballs.
+- The desktop and product artwork use aquamarine on dark teal. Actual Windows captures at 1110×710 and 490×430 show the archive browser and the create dialog. The compact browser shows full sizes. Checked 1,540 icon scale cases and four native desktop tests.
+- The timed benchmark retained all 192 trials, including the curl Maximum restore timeout. A second Windows GNU candidate independently reproduced all twelve native archive lengths and hashes and restored the expected paths, bytes and times. The final package identity check follows publication.
+- The CoreWiz setup command cloned all five registered projects in a fresh Windows directory. Running bootstrap again recognized each checkout. All five bootstrap contract tests passed.
