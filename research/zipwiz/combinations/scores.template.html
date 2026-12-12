@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scores across workloads · ZipWiz</title>
+<style>
+:root{color-scheme:light;font:16px/1.5 system-ui,sans-serif;color:#202924;background:#f5f4ee}*{box-sizing:border-box}
+body{margin:0}main{max-width:1180px;margin:auto;padding:2rem clamp(1rem,3vw,2.4rem) 4rem}a,summary{color:#185941}[hidden]{display:none}
+nav{display:flex;flex-wrap:wrap;gap:1.2rem}h1{font-size:clamp(2rem,4.2vw,3.8rem);letter-spacing:-.055em;line-height:1.05;margin:1.35rem 0 .65rem}
+h2{font-size:1.35rem;letter-spacing:-.028em;margin:0}h3{font-size:1rem;margin:.5rem 0}p{margin:.5rem 0;max-width:82ch}label{display:flex;flex-direction:column;gap:.3rem;font-weight:650;margin:.75rem 0}
+select{font:inherit;border:1px solid #aeb8ad;background:white;border-radius:.45rem;padding:.45rem;width:min(22rem,100%)}
+.leaders,article{background:#fffffc;border:1px solid #d5dad3;border-radius:.8rem;padding:1.15rem clamp(.8rem,2.3vw,1.35rem);margin:1rem 0}
+.leaders{border-top:4px solid #185941}.leaders>p,article>p{color:#4a5950}summary{cursor:pointer;width:fit-content}details{margin:.65rem 0}.board{margin-top:.65rem}
+.scroll{overflow-x:auto}.scroll:focus-visible{outline:3px solid #185941;outline-offset:2px;border-radius:.2rem}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:.45rem .6rem;border-bottom:1px solid #e0e6df}th{font-size:.87rem}th:nth-last-child(-n+2),td:nth-last-child(-n+2){text-align:right}th:first-child,td:first-child{width:4rem}
+</style></head>
+<body><main><nav><a href="benchmarks.html#programs">Program comparisons</a><a href="software.html">Software coverage</a><a href="results/program-scores.csv">Program scores CSV</a><a href="results/scores.csv">Profile scores CSV</a></nav>
+<h1>Scores across workloads</h1>
+<label for="preset">Scoring preference<select id="preset"><option>Balanced</option><option>Fast creation</option><option>Frequent restore</option><option>Smallest</option></select></label>
+<section class="leaders" aria-labelledby="windows-leaders"><!--WINDOWS--></section>
+<p id="description" aria-live="polite">Size 50% · creation speed 25% · restore speed 25%.</p>
+<p>Each fixture has equal weight. Rankings use one fixed setting per program across all listed fixtures. Score shows a relative position between the best and worst eligible entries. Utility retains the calculated size and speed trade-off. <a href="scoring.md">Scoring method</a></p>
+<!--BOARDS-->
+</main><script>
+const preset=document.getElementById("preset");
+const weights={"Balanced":[50,25,25],"Fast creation":[25,55,20],"Frequent restore":[45,10,45],"Smallest":[100,0,0]};
+function refresh(){
+  const [size,create,restore]=weights[preset.value];
+  document.getElementById("description").textContent="Size "+size+"% · creation speed "+create+"% · restore speed "+restore+"%.";
+  document.querySelectorAll(".board").forEach(b=>b.hidden=b.dataset.preset!==preset.value);
+}preset.addEventListener("change",refresh);refresh();
+</script></body></html>

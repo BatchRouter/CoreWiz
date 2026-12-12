@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Compression software catalog · ZipWiz</title>
+<style>
+:root {
+  --bg: #f5f4ee;
+  --surface: #fffffc;
+  --text: #202a25;
+  --muted: #526059;
+  --line: #d7dcd4;
+  --strong-line: #b7c1b9;
+  --accent: #185941;
+  --tint: #e5eee7;
+  --mono: ui-monospace, "Cascadia Code", Menlo, monospace;
+  color: var(--text);
+  background: var(--bg);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+a { color: var(--accent); text-underline-offset: .17em; }
+button, select, input { font: inherit; }
+:focus-visible { outline: 3px solid #126746; outline-offset: 3px; }
+.skip { position: absolute; z-index: 20; left: 1rem; top: -4rem; padding: .5rem 1rem; background: var(--surface); }
+.skip:focus { top: 1rem; }
+main { width: min(94%, 85rem); margin: 0 auto; padding: 2rem 0 3rem; }
+h1, h2, h3, p, ul, dl { margin: 0; }
+h1 { font-size: clamp(2.15rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.062em; }
+h2 { font-size: 1.48rem; line-height: 1.2; letter-spacing: -.038em; }
+h3 { font-size: 1.18rem; line-height: 1.2; letter-spacing: -.028em; }
+.masthead { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem 2rem; margin-bottom: 1.55rem; }
+.eyebrow { color: var(--accent); margin: 0 0 .4rem; font-size: .79rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.lead { margin-top: .6rem; color: var(--muted); }
+.jump, .reset { padding: .5rem .76rem; border: 1px solid var(--strong-line); border-radius: .45rem; font-weight: 650; color: var(--accent); text-decoration: none; background: var(--surface); white-space: nowrap; }
+.jump:hover, .reset:hover { background: var(--tint); }
+.nav { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .25rem; }
+.panel, .card { min-width: 0; border: 1px solid var(--line); border-radius: .85rem; background: var(--surface); }
+.overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; margin-bottom: .85rem; }
+.stat { min-width: 0; padding: .85rem 1.05rem; }
+.stat dt { font-weight: 700; font-size: .83rem; color: var(--muted); }
+.stat dd { margin: 0; line-height: 1.25; }
+.stat .count { color: var(--accent); font-size: 1.65rem; font-weight: 750; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.stat .note { margin-top: .16rem; font-size: .79rem; color: var(--muted); }
+.filters { display: grid; grid-template-columns: minmax(12rem, 1.6fr) repeat(3, minmax(8rem, 1fr)) auto; gap: .7rem; align-items: end; padding: .85rem 1.02rem; }
+.field { display: grid; gap: .25rem; min-width: 0; }
+.field span { color: var(--muted); font-size: .82rem; font-weight: 700; }
+select, input[type="search"] { width: 100%; min-width: 0; height: 2.6rem; padding: .36rem .55rem; border: 1px solid var(--strong-line); border-radius: .4rem; background: var(--surface); color: var(--text); font-size: .9rem; }
+.reset { min-height: 2.6rem; font-size: .86rem; cursor: pointer; }
+.methodology { padding: .8rem 1.02rem; margin: .85rem 0; }
+.methodology summary, .program-details summary { color: var(--accent); font-weight: 690; cursor: pointer; }
+.method-content { max-width: 90ch; font-size: .9rem; color: var(--muted); }
+.method-content p { margin-top: .52rem; }
+.method-content h2 { font-size: 1.06rem; margin-top: .9rem; color: var(--text); }
+.sources { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65rem; margin: .55rem 0; }
+.sources li { border-top: 1px solid var(--line); padding-top: .45rem; }
+.sources p { margin: .18rem 0; }
+.source-links { display: flex; gap: .25rem .65rem; flex-wrap: wrap; }
+.probe-list { padding-left: 1.2rem; margin-top: .35rem; }
+.probe-list p { margin-top: 0; }
+#catalog { scroll-margin-top: 1rem; }
+.list-count { color: var(--muted); margin: .85rem .12rem .65rem; font-size: .88rem; font-variant-numeric: tabular-nums; }
+.empty { padding: 1rem; color: var(--muted); }
+.software-group { margin: 1.15rem 0 1.45rem; }
+.software-group h2 { margin: 0 0 .7rem .12rem; }
+.card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .72rem; }
+.card { display: flex; flex-direction: column; padding: .8rem .87rem .7rem; overflow-wrap: anywhere; }
+.card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: .35rem .65rem; }
+.badges { display: flex; flex-wrap: wrap; align-items: center; gap: .22rem .4rem; }
+.status, .priority { padding: .12rem .38rem; border-radius: .3rem; font-size: .74rem; font-weight: 690; line-height: 1.4; }
+.status.direct { color: #174e38; background: #e5eee7; }
+.status.extract { color: #254a62; background: #e5edf3; }
+.status.shell { color: #3e4660; background: #e9ebf4; }
+.status.probe { color: #60491c; background: #f3ead4; }
+.status.unmeasured { color: #405047; background: #eceee9; }
+.priority { color: var(--muted); border: 1px solid var(--line); }
+.descriptor { color: var(--muted); font-size: .8rem; margin-top: .4rem; }
+.formats, .distribution, .coverage-note { font-size: .86rem; margin-top: .38rem; }
+.distribution, .coverage-note { color: var(--muted); }
+.result-meta { font-size: .77rem; color: var(--muted); margin-top: .38rem; }
+.card-links { display: flex; flex-wrap: wrap; gap: .2rem .75rem; list-style: none; padding: .48rem 0 0; font-size: .83rem; }
+.measurement-link { font-weight: 700; }
+.program-details { border-top: 1px solid var(--line); margin-top: .62rem; padding-top: .4rem; font-size: .8rem; color: var(--muted); }
+.program-details p { margin-top: .35rem; }
+.evidence { margin-top: .35rem; }
+.evidence > div + div { margin-top: .3rem; }
+.evidence dt { font-weight: 720; color: var(--text); }
+.evidence dd { margin: 0; }
+.evidence ul { padding-left: 1.2rem; }
+code { font-family: var(--mono); }
+.footer { margin-top: 1.2rem; padding-top: .7rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem; }
+@media (max-width: 64rem) {
+  .card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .reset { justify-self: start; }
+}
+@media (max-width: 40rem) {
+  main { width: calc(100% - 1.5rem); padding-top: 1.25rem; }
+  .masthead { display: block; }
+  .nav { margin-top: .65rem; }
+  .card-grid, .sources { grid-template-columns: minmax(0, 1fr); }
+  .overview { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+  .stat, .filters { padding: .65rem .72rem; }
+  .stat:last-child { grid-column: 1 / -1; }
+  .filters .field:first-child { grid-column: 1 / -1; }
+}
+@media (max-width: 22rem) {
+  .filters { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#catalog">Skip to software list</a>
+<main>
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">ZipWiz research</p>
+      <h1>Compression software</h1>
+      <p class="lead">Browse published programs and see which ones have benchmark results.</p>
+    </div>
+    <nav class="nav" aria-label="ZipWiz research">
+      <a class="jump" href="benchmarks.html">Benchmark dashboard</a>
+      <a class="jump" href="README.md">Study</a>
+    </nav>
+  </header>
+
+  <dl class="overview" aria-label="Catalog coverage">
+    <div class="panel stat">
+      <dt>Priority programs with direct results</dt>
+      <dd class="count">__PRIORITYMEASURED__ / __PRIORITYTOTAL__</dd>
+      <dd class="note">__PRIORITYCOVERAGENOTE__</dd>
+    </div>
+    <div class="panel stat">
+      <dt>All programs with direct results</dt>
+      <dd class="count">__MEASURED__ / __TOTAL__</dd>
+      <dd class="note">__COVERAGENOTE__</dd>
+    </div>
+    <div class="panel stat">
+      <dt>Catalog snapshot</dt>
+      <dd class="count"><time datetime="__DATE__">__DATE__</time></dd>
+      <dd class="note"><a href="software-catalog.json">Catalog data (JSON)</a></dd>
+    </div>
+  </dl>
+
+  <form class="panel filters" id="filters" aria-label="Filter software" hidden>
+    <label class="field"><span>Search software</span><input id="query" type="search" placeholder="Name, format or platform" autocomplete="off"></label>
+    <label class="field"><span>Catalog scope</span><select id="scope"><option value="priority">Priority programs</option><option value="all">All programs</option></select></label>
+    <label class="field"><span>Benchmark coverage</span><select id="coverage"><option value="">All coverage</option>__COVERAGE_OPTIONS__</select></label>
+    <label class="field"><span>Category</span><select id="group"><option value="">All categories</option>__GROUP_OPTIONS__</select></label>
+    <button class="reset" type="reset">Reset filters</button>
+  </form>
+
+  <details class="panel methodology">
+    <summary>Sources and how coverage is counted</summary>
+    <div class="method-content">
+      <p>The priority set includes bundled workflows, common desktop products, format owners and tools useful for interoperability checks. Package statistics describe the reporting systems or events for each source and platform.</p>
+      <p>Direct coverage includes verified round trips and extraction-only workflows. Each catalog entry counts once, even when it matches several executable names. A matching program may be the primary executable or a helper recorded in the same workflow. When several programs form one workflow, the timing covers that workflow.</p>
+      <p>Shell-engine results cover the named operating-system component and count separately. Desktop frontends have their own coverage even when they share an engine.</p>
+      <ul class="sources">__SOURCES__</ul>
+      <h2>Library experiments</h2>
+      <p>These probes exercise library APIs. The direct program counts above cover published software workflows.</p>
+      <ul class="probe-list">__PROBES__</ul>
+    </div>
+  </details>
+
+  <div id="catalog" tabindex="-1">
+    <p class="list-count" id="list-count" role="status">__TOTAL__ programs in the catalog</p>
+    <p class="panel empty" id="no-results" hidden>No programs match these filters.</p>
+    __SECTIONS__
+  </div>
+  <footer class="footer">Publisher links open their own documentation. The catalog and benchmark dashboard work offline.</footer>
+</main>
+<script>
+(() => {
+  "use strict";
+  const form = document.getElementById("filters");
+  const query = document.getElementById("query");
+  const scope = document.getElementById("scope");
+  const coverage = document.getElementById("coverage");
+  const category = document.getElementById("group");
+  const empty = document.getElementById("no-results");
+  const count = document.getElementById("list-count");
+  const normalize = value => value.normalize("NFKC").toLowerCase();
+  const sections = Array.from(document.querySelectorAll(".software-group"), section => ({
+    section,
+    cards: Array.from(section.querySelectorAll("[data-program]"), card => ({
+      card,
+      search: normalize(card.dataset.search)
+    }))
+  }));
+  const totals = { all: 0, priority: 0 };
+  for (const { cards } of sections) {
+    totals.all += cards.length;
+    totals.priority += cards.filter(({ card }) => card.dataset.priority === "1").length;
+  }
+  const numbers = new Intl.NumberFormat("en");
+  function update() {
+    const terms = normalize(query.value).trim().split(/\s+/).filter(Boolean);
+    const priority = scope.value === "priority";
+    let visible = 0;
+    for (const { section, cards } of sections) {
+      const selectedGroup = !category.value || section.dataset.group === category.value;
+      let sectionCount = 0;
+      for (const { card, search } of cards) {
+        const status = card.dataset.coverage;
+        const selectedCoverage = coverage.value === "measured" ?
+          status !== "unmeasured" : !coverage.value || status === coverage.value;
+        const show = selectedGroup &&
+          (!priority || card.dataset.priority === "1") &&
+          selectedCoverage &&
+          terms.every(term => search.includes(term));
+        card.hidden = !show;
+        if (show) sectionCount += 1;
+      }
+      section.hidden = sectionCount === 0;
+      visible += sectionCount;
+    }
+    empty.hidden = visible !== 0;
+    count.textContent = numbers.format(visible) + " of " + numbers.format(totals[scope.value]) +
+      (priority ? " priority programs" : " programs") + " shown";
+  }
+  form.hidden = false;
+  form.addEventListener("input", update);
+  form.addEventListener("submit", event => event.preventDefault());
+  form.addEventListener("reset", () => requestAnimationFrame(update));
+  update();
+})();
+</script>
+</body>
+</html>

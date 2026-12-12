@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ZipWiz compression results</title>
+<style>
+:root {
+  --bg: #f5f4ee;
+  --surface: #fffffc;
+  --text: #202a25;
+  --muted: #526059;
+  --line: #d7dcd4;
+  --strong-line: #b7c1b9;
+  --accent: #185941;
+  --tint: #e5eee7;
+  --mono: ui-monospace, "Cascadia Code", Menlo, monospace;
+  color: var(--text);
+  background: var(--bg);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+a { color: var(--accent); text-underline-offset: .17em; }
+button, select, input { font: inherit; }
+:focus-visible { outline: 3px solid #126746; outline-offset: 3px; }
+.skip { position: absolute; z-index: 20; left: 1rem; top: -4rem; padding: .5rem 1rem; background: var(--surface); }
+.skip:focus { top: 1rem; }
+main { width: min(94%, 85rem); margin: 0 auto; padding: 2rem 0 3rem; }
+.masthead { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem 2rem; margin-bottom: 1.65rem; }
+.eyebrow { color: var(--accent); margin: 0 0 .4rem; font-size: .79rem; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(2.15rem, 5vw, 4rem); line-height: 1.04; letter-spacing: -.062em; }
+h2 { font-size: 1.48rem; line-height: 1.2; letter-spacing: -.038em; }
+.lead { margin-top: .6rem; color: var(--muted); }
+.jump { flex: 0 0 auto; margin-top: .3rem; padding: .55rem .85rem; border: 1px solid var(--strong-line); border-radius: .45rem; font-weight: 680; text-decoration: none; background: var(--surface); }
+.jump:hover { background: var(--tint); }
+.card { min-width: 0; border: 1px solid var(--line); border-radius: .85rem; background: var(--surface); }
+.filters { padding: .9rem 1.05rem; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, .95fr) minmax(0, .75fr) minmax(0, .85fr); gap: .75rem; align-items: start; }
+.field { display: grid; gap: .3rem; min-width: 0; }
+.field > span { font-size: .79rem; font-weight: 700; color: var(--muted); }
+select, input[type="search"] { width: 100%; min-width: 0; height: 2.55rem; padding: .35rem .55rem; border: 1px solid var(--strong-line); border-radius: .38rem; background: var(--surface); color: var(--text); font-size: .9rem; }
+select:disabled { opacity: 1; background: #edf0ea; color: var(--muted); }
+.lane-note { padding: .7rem .15rem 1rem; color: var(--muted); max-width: 80rem; font-size: .9rem; }
+.compare { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 15.5rem); gap: .9rem; }
+figure { margin: 0; padding: 1rem 1.12rem .85rem; }
+.top-programs { padding: .95rem 1.08rem 1.05rem; margin-bottom: 1.1rem; scroll-margin-top: .6rem; }
+.top-programs-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .45rem .9rem; }
+.top-programs h2 { font-size: clamp(1.7rem, 3.2vw, 2.45rem); scroll-margin-top: .7rem; }
+.top-programs p { color: var(--muted); font-size: .83rem; margin-top: .26rem; }
+.top-programs-scope { min-width: 9.5rem; }
+.top-programs-scope select { height: 2rem; }
+.top-programs-actions { display: flex; flex-wrap: wrap; gap: .4rem .8rem; align-items: center; padding-top: .25rem; font-size: .82rem; font-weight: 680; }
+.top5-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: .5rem; list-style: none; padding: 0; margin: .72rem 0 0; }
+.top5-list > li { min-width: 0; padding: .54rem .64rem .62rem; border: 1px solid var(--line); border-top: 3px solid var(--program-color, var(--accent)); border-radius: .45rem; background: #f7faf6; overflow-wrap: anywhere; }
+.top5-list > li:first-child { background: var(--tint); }
+.rank-name { display: block; font-size: .89rem; line-height: 1.25; }
+.rank-score { display: block; font: 760 clamp(1.55rem, 3vw, 2.35rem)/1.07 system-ui, sans-serif; color: var(--accent); margin: .2rem 0 .28rem; font-variant-numeric: tabular-nums; letter-spacing: -.05em; }
+.rank-score span { font-size: .78rem; color: var(--muted); letter-spacing: normal; }
+.top5-context { font-weight: 650; }
+.view-tabs, .program-strip, .program-list { display: flex; flex-wrap: wrap; align-items: center; gap: .38rem .55rem; }
+.view-tabs { margin-bottom: .75rem; }
+.view-tabs button, .program-list button { border: 1px solid var(--strong-line); border-radius: .45rem; color: var(--text); background: var(--surface); padding: .35rem .65rem; cursor: pointer; font-size: .83rem; font-weight: 680; }
+.view-tabs button[aria-pressed="true"], .program-list button[aria-pressed="true"] { border-color: var(--accent); color: #fff; background: var(--accent); }
+.view-tabs button:hover:not([aria-pressed="true"]), .program-list button:hover:not([aria-pressed="true"]) { background: var(--tint); }
+.program-strip { margin-bottom: .9rem; }
+.program-strip strong { color: var(--muted); font-size: .79rem; }
+.program-list button { padding: .18rem .48rem; font-size: .76rem; }
+.program-set { color: var(--accent); font-size: .86rem; font-weight: 720; margin-top: .35rem; }
+.program-cell { font-weight: 720; min-width: 6.5rem; }
+.legend-item { color: var(--text); font-weight: 650; }
+.scoring { padding: .8rem 1.05rem; margin-bottom: .9rem; }
+.score-controls { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .55rem 1rem; }
+.score-controls .field { flex: 0 1 11rem; }
+.score-weights { margin: 0 0 .45rem; color: var(--muted); font-size: .83rem; font-variant-numeric: tabular-nums; }
+.custom-weights { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; padding: 0; margin: 0; }
+.custom-weights legend { font-size: .76rem; font-weight: 680; color: var(--muted); padding: 0; }
+.custom-weights .field { flex: 0 1 5.3rem; }
+.custom-weights input { width: 100%; padding: .4rem; border: 1px solid var(--strong-line); border-radius: .38rem; color: var(--text); background: var(--surface); }
+.score-method { margin-top: .5rem; font-size: .8rem; color: var(--muted); }
+.score-method summary { cursor: pointer; font-weight: 650; color: var(--accent); }
+.score-method p { margin-top: .25rem; max-width: 77ch; }
+.winner { padding: .75rem .45rem .8rem; border-bottom: 1px solid var(--line); margin-bottom: .15rem; overflow-wrap: anywhere; }
+.winner-title { color: var(--accent); font-size: .78rem; font-weight: 760; }
+.winner-name { display: block; font-size: 1.3rem; margin-top: .14rem; letter-spacing: -.025em; }
+.winner-score { display: block; font: 760 2.15rem/1.05 system-ui, sans-serif; color: var(--accent); margin: .2rem 0 .3rem; font-variant-numeric: tabular-nums; }
+.winner small { display: block; color: var(--muted); font-size: .76rem; line-height: 1.45; }
+.score-cell { min-width: 8.5rem; }
+.score-main { color: var(--accent); font-weight: 780; font-size: .97rem; }
+.point.winning-point { outline: 2px solid var(--accent); z-index: 2; }
+.compare .winner-note { margin: .3rem 0 0; font-size: .78rem; color: var(--muted); }
+.figure-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .35rem 1rem; }
+.figure-axis { margin-top: .85rem; margin-left: 3.2rem; color: var(--muted); font-size: .78rem; font-weight: 650; }
+.checkbox { display: inline-flex; gap: .42rem; align-items: center; font-size: .83rem; font-weight: 650; color: var(--muted); }
+.checkbox input { width: 1rem; height: 1rem; accent-color: var(--accent); }
+.graph { position: relative; margin: .55rem .7rem 0 3.2rem; height: clamp(15rem, 29vw, 24rem); }
+.plot { position: absolute; inset: .4rem 0 1.85rem; border-left: 1px solid var(--strong-line); border-bottom: 1px solid var(--strong-line); }
+.tick-x, .tick-y { position: absolute; pointer-events: none; color: var(--muted); font: .72rem/1.1 var(--mono); white-space: nowrap; }
+.tick-x { left: var(--at); top: 0; bottom: 0; border-left: 1px solid #e6e9e3; }
+.tick-y { top: var(--at); left: 0; right: 0; border-top: 1px solid #e6e9e3; }
+.tick-x span, .tick-y span { position: absolute; }
+.tick-x span { top: calc(100% + .5rem); left: 0; transform: translateX(-50%); }
+.tick-x:first-child span { transform: none; }
+.tick-y span { right: calc(100% + .55rem); top: 0; transform: translateY(-50%); }
+.point-layer { display: contents; }
+.point { position: absolute; z-index: 1; left: var(--x); top: var(--y); transform: translate(-50%, -50%); border: 0; padding: 0; background: none; width: 1rem; height: 1rem; display: grid; place-items: center; border-radius: 50%; cursor: pointer; }
+.point::after, .legend-mark { content: ""; width: .56rem; height: .56rem; border-radius: 50%; background: var(--group); box-shadow: 0 0 0 1px var(--surface); }
+.point.recipe::after, .legend-mark.recipe { border-radius: .1rem; }
+.point:focus-visible, .point:hover, .point[aria-pressed="true"] { z-index: 3; outline: 2px solid var(--group); outline-offset: 0; }
+.point:focus-visible::after, .point:hover::after, .point[aria-pressed="true"]::after { width: .7rem; height: .7rem; }
+.tooltip { position: absolute; z-index: 4; left: var(--x); top: var(--y); transform: translate(.9rem, calc(-100% - .55rem)); width: max-content; max-width: min(17rem, 42vw); pointer-events: none; padding: .6rem .72rem; color: #fff; background: #24352e; border-radius: .4rem; box-shadow: 0 4px 12px #20302934; font-size: .78rem; overflow-wrap: anywhere; }
+.tooltip.left { transform: translate(calc(-100% - .9rem), calc(-100% - .55rem)); }
+.tooltip.below { transform: translate(.9rem, .65rem); }
+.tooltip.left.below { transform: translate(calc(-100% - .9rem), .65rem); }
+.tooltip strong, .tooltip span { display: block; }
+.tooltip strong { font-size: .87rem; }
+.tooltip span { margin-top: .12rem; }
+.axis-label { text-align: center; color: var(--muted); font-size: .79rem; font-weight: 650; margin: .05rem 0 .44rem 2.4rem; }
+.legend { display: flex; flex-wrap: wrap; gap: .32rem .8rem; align-items: center; padding: .35rem 0 0 3.2rem; min-height: 1.9rem; font-size: .8rem; color: var(--muted); }
+.legend-item { display: inline-flex; gap: .4rem; align-items: center; }
+figcaption { border-top: 1px solid var(--line); margin-top: .62rem; padding-top: .55rem; color: var(--muted); font-size: .8rem; }
+.empty { display: grid; place-items: center; min-height: 15rem; color: var(--muted); text-align: center; padding: 1rem; background: #f8faf6; border-radius: .45rem; margin-top: .85rem; }
+.summary { display: flex; flex-direction: column; padding: .1rem .95rem; }
+.summary dl { margin: 0; }
+.summary .stat { padding: .85rem .13rem; }
+.summary .stat + .stat { border-top: 1px solid var(--line); }
+.summary dt { color: var(--muted); font-size: .79rem; font-weight: 670; }
+.summary dd { margin: .12rem 0 0; font-size: 1.3rem; font-weight: 760; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.summary .sub { font-size: .79rem; line-height: 1.35; color: var(--muted); overflow-wrap: anywhere; display: block; font-weight: 400; letter-spacing: normal; }
+.results-card { margin-top: 1.25rem; padding: 1rem 1.12rem 1.12rem; scroll-margin-top: 1rem; }
+.results-top { display: flex; justify-content: space-between; align-items: start; gap: .6rem 1rem; flex-wrap: wrap; }
+.results-tools { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.3fr); gap: .65rem; width: min(100%, 37rem); }
+.results-count { color: var(--muted); font-size: .8rem; margin-top: .25rem; }
+.table-wrap { overflow: auto; max-height: 37rem; margin-top: .85rem; border: 1px solid var(--line); border-radius: .45rem; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: .82rem; }
+thead { position: sticky; top: 0; z-index: 2; background: #e9eee7; }
+th, td { padding: .46rem .58rem; border-bottom: 1px solid #e4e9e2; vertical-align: top; }
+thead th { border-bottom-color: var(--strong-line); white-space: nowrap; color: #35423b; }
+thead button { color: inherit; background: transparent; padding: .1rem 0; border: 0; font-weight: 730; text-align: inherit; cursor: pointer; }
+thead button::after { content: ""; display: inline-block; margin-left: .25rem; width: .7em; }
+th[aria-sort="ascending"] button::after { content: "↑"; color: var(--accent); }
+th[aria-sort="descending"] button::after { content: "↓"; color: var(--accent); }
+tbody tr:nth-child(even) { background: #f8faf6; }
+tbody tr:hover, tbody tr:focus-within { background: #eaf1ea; }
+tbody tr:last-child td { border-bottom: 0; }
+.numeric { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.method { font-weight: 670; color: var(--text); }
+.dim { display: block; font-size: .73rem; color: var(--muted); }
+.cell-wide { min-width: 9rem; max-width: 20rem; overflow-wrap: anywhere; }
+#issues { margin-top: .75rem; padding: .5rem .65rem; border: 1px solid var(--line); border-radius: .4rem; overflow-wrap: anywhere; font-size: .82rem; }
+#issues summary { cursor: pointer; color: var(--accent); font-weight: 700; }
+#issue-list { margin: .45rem 0 0; padding-left: 1.15rem; }
+#issue-list li + li { margin-top: .3rem; }
+.footer { display: flex; flex-wrap: wrap; gap: .3rem 1.05rem; margin-top: .9rem; color: var(--muted); font-size: .78rem; }
+@media (max-width: 53rem) {
+  .compare { grid-template-columns: minmax(0, 1fr); }
+  .summary dl { display: flex; flex-wrap: wrap; }
+  .summary .stat { flex: 1 1 9rem; padding: .65rem .7rem; }
+  .summary .stat + .stat { border-top: 0; }
+}
+@media (max-width: 41rem) {
+  main { width: calc(100% - 1.5rem); padding-top: 1.2rem; }
+  .masthead { display: block; margin-bottom: 1rem; }
+  .jump { display: inline-block; margin-top: .75rem; }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: .7rem; gap: .55rem; }
+  figure, .results-card { padding: .8rem .7rem; }
+  .graph { margin-left: 2.7rem; margin-right: .4rem; }
+  .figure-axis, .legend { margin-left: 0; padding-left: 0; }
+  .legend { gap: .3rem .6rem; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#results">Skip to Top 5 programs</a>
+<main>
+  <header class="masthead">
+    <div>
+      <p class="eyebrow">ZipWiz research</p>
+      <h1>Compression results</h1>
+      <p class="lead">See how ZipWiz compares with the programs measured on each workload.</p>
+    </div>
+    <a class="jump" href="#test-results">Full results ↓</a>
+  </header>
+  <p id="load-status" role="status" hidden></p>
+  <noscript><p><a href="top5.html">See the Top 5 and the winners on size and speed.</a> Turn on JavaScript to explore the interactive charts.</p></noscript>
+  <div id="dashboard" hidden>
+    <section class="card top-programs" id="results" tabindex="-1" aria-labelledby="top5">
+      <div class="top-programs-header">
+        <div>
+          <h2 id="top5">Top 5 programs</h2>
+          <p id="top5-context" class="top5-context" aria-live="polite"></p>
+          <p id="top5-basis">100 is best. 0 is lowest in this comparison. Each program is ranked by its best eligible profile.</p>
+        </div>
+        <div class="top-programs-actions">
+          <label class="field top-programs-scope" id="top5-scope-field" hidden><span>Leaderboard scope</span><select id="top5-scope">
+            <option value="overall">All 3 workloads</option>
+            <option value="workload">Selected workload</option>
+          </select></label>
+          <a id="top5-default" href="#top5" hidden>Open a five-program comparison</a>
+          <a href="top5.html#metric-winners">Who made the smallest archive or finished fastest?</a>
+          <a href="combinations.html#dense">See which compression techniques worked together</a>
+          <a href="#score-preset">Change weights</a>
+          <a href="#test-results">Full results ↓</a>
+        </div>
+      </div>
+      <ol class="top5-list" id="top5-list"></ol>
+      <p class="top5-empty" id="top5-empty" hidden></p>
+    </section>
+    <section aria-label="Comparison controls">
+      <div id="view-tabs" class="view-tabs" role="group" aria-label="Comparison shortcuts">
+        <button type="button" value="top" aria-pressed="true">Top 5 programs</button>
+        <button type="button" value="head" aria-pressed="false">Programs head to head</button>
+        <button type="button" value="size" aria-pressed="false">All settings by size</button>
+        <button type="button" value="recipes" aria-pressed="false">ZipWiz recipes</button>
+        <button type="button" value="external" aria-pressed="false">External tool settings</button>
+      </div>
+      <div class="program-strip">
+        <strong id="measured-label">Programs measured in the study</strong>
+        <div class="program-list" id="measured-programs" role="group" aria-labelledby="measured-label"></div>
+      </div>
+      <div class="program-strip" id="surface-strip" hidden>
+        <strong id="surface-label">Measured system surfaces</strong>
+        <div class="program-list" id="measured-surfaces" role="group" aria-labelledby="surface-label"></div>
+      </div>
+      <div class="filters card">
+        <label class="field"><span>Comparison</span><select id="lane"></select></label>
+        <label class="field"><span>Workload</span><select id="workload"></select></label>
+        <label class="field"><span>Program or surface</span><select id="program"></select></label>
+        <label class="field"><span>Format</span><select id="format"></select></label>
+        <label class="field"><span>Horizontal axis</span><select id="metric">
+          <option value="speed">Create throughput</option>
+          <option value="time">Create time</option>
+          <option value="restore-speed">Restore throughput</option>
+          <option value="restore-time">Restore time</option>
+          <option value="rank" hidden>Size rank</option>
+        </select></label>
+      </div>
+      <p class="lane-note" id="lane-note"></p>
+    </section>
+    <section class="card scoring" aria-label="Score settings">
+      <div class="score-controls">
+        <label class="field"><span>Scoring preset</span><select id="score-preset">
+          <option value="balanced">Balanced</option>
+          <option value="fast">Fast create</option>
+          <option value="restore">Frequent restore</option>
+          <option value="smallest">Smallest</option>
+          <option value="custom">Custom weights</option>
+        </select></label>
+        <fieldset class="custom-weights" id="custom-weights" hidden>
+          <legend>Weights (0–100)</legend>
+          <label class="field"><span>Size</span><input id="weight-size" type="number" min="0" max="100" step="any" value="50"></label>
+          <label class="field"><span>Create</span><input id="weight-create" type="number" min="0" max="100" step="any" value="25"></label>
+          <label class="field"><span>Restore</span><input id="weight-restore" type="number" min="0" max="100" step="any" value="25"></label>
+        </fieldset>
+        <p id="score-weights" class="score-weights" role="status"></p>
+        <a class="score-weights" href="scores.html">Across workloads</a>
+        <a class="score-weights" href="software.html">Software coverage</a>
+      </div>
+      <details class="score-method">
+        <summary>How scoring works</summary>
+        <p>Size, creation and restore components are each 100 × (best verified result ÷ this result). Their weighted geometric mean determines order. Rank then scales the highest utility to 100 and the lowest to 0. Ties share a score. If all tie, each ranks 100.</p>
+        <p>Program rank uses one best profile per program. Profile rank uses all eligible settings. Timing scores require at least two verified runs of the same input within one lane. Filters keep the full reference set. The mixed-lane size view can rank profiles with the Smallest preset.</p>
+      </details>
+    </section>
+    <section class="compare" aria-label="Compression comparison">
+      <figure class="card" aria-labelledby="graph-title" aria-describedby="graph-caption">
+        <div class="figure-head"><h2 id="graph-title">Encoded size</h2></div>
+        <p class="program-set" id="program-set"></p>
+        <div id="chart">
+          <div class="figure-axis" aria-hidden="true">Encoded size (% of input)</div>
+          <div class="graph" id="graph">
+            <div class="plot" id="plot" role="group" aria-label="Benchmark data points">
+              <div class="point-layer" id="ticks" aria-hidden="true"></div>
+              <div class="point-layer" id="points"></div>
+              <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+            </div>
+          </div>
+          <div class="axis-label" id="axis-label" aria-hidden="true"></div>
+          <div class="legend" id="legend" aria-label="Plot legend"></div>
+        </div>
+        <p class="empty" id="empty-chart" hidden></p>
+        <figcaption id="graph-caption"></figcaption>
+      </figure>
+      <aside class="card summary" aria-label="Selected comparison at a glance">
+        <section class="winner" id="winner" aria-label="Best profile on this workload" aria-live="polite"></section>
+        <dl id="summary"></dl>
+      </aside>
+    </section>
+    <section class="card results-card" id="test-results" tabindex="-1" aria-labelledby="results-title">
+      <div class="results-top">
+        <div>
+          <h2 id="results-title">Test results</h2>
+          <p class="results-count" id="results-count" role="status"></p>
+          <p class="results-count">Profile rank compares all eligible settings for the same workload and lane. <a id="back-to-top5" href="#results">Back to Top 5 ↑</a></p>
+        </div>
+        <div class="results-tools">
+          <label class="field"><span>Table scope</span><select id="table-scope">
+            <option value="chart">Current comparison</option>
+            <option value="all">All tests</option>
+          </select></label>
+          <label class="field"><span>Search tests</span><input id="query" type="search" placeholder="Program, method, workload or format" autocomplete="off"></label>
+        </div>
+      </div>
+      <div class="table-wrap" id="table-wrap" role="region" aria-label="Scrollable benchmark data" tabindex="0">
+        <table aria-labelledby="results-title" aria-describedby="results-count">
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <p class="empty" id="empty-table" hidden>No results match these filters.</p>
+      <details id="issues" hidden>
+        <summary id="issue-title"></summary>
+        <ul id="issue-list"></ul>
+      </details>
+      <div class="footer"><span>Times are medians within each lane. A dash means timing was unavailable.</span><a href="README.md">Study and receipts</a></div>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="scorecard-data">__ZIPWIZ_DATA__</script>
+<script>
+"use strict";
+(() => {
+  const get = id => document.getElementById(id);
+  const el = (tag, text, className) => {
+    const node = document.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  const decimal = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+  const integer = new Intl.NumberFormat("en-US");
+  const exactTime = new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 });
+  const scaled = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 4 });
+  const comparison = new Intl.Collator("en", { numeric: true, sensitivity: "base" });
+  const bytes = number => integer.format(number);
+  const timing = number => number === null ? "—" : scaled.format(number);
+  const ratio = row => row.input > 0 ? 100 * row.bytes / row.input : null;
+  const percent = row => ratio(row) === null ? "—" : decimal.format(ratio(row)) + "%";
+  const speed = (row, field) => row[field] === null || row[field] <= 0 ? null : row.input * 1000 / (1048576 * row[field]);
+  const lab = row => /^zipwiz(?:\b|$)/i.test(row.family) || /^lab\//i.test(row.method) || /^lab\b/i.test(row.lane);
+  const unknownProgram = "Program unrecorded";
+  const winrarProgram = "WinRAR (RAR CLI)";
+  const programAliases = new Map([
+    ["winrar", winrarProgram], ["winrar / rar", winrarProgram], ["rar cli (rar.exe)", winrarProgram],
+    ["rar.exe", winrarProgram], ["7z", "7-Zip"], ["7za", "7-Zip"], ["7zz", "7-Zip"],
+    ["7z.exe", "7-Zip"], ["7za.exe", "7-Zip"], ["7zz.exe", "7-Zip"],
+    ["tar/bsdtar", "bsdtar"], ["libarchive_cli", "bsdtar"], ["bsdtar.exe", "bsdtar"],
+    ["zstd", "Zstandard"], ["zstd.exe", "Zstandard"], ["lz4.exe", "LZ4"], ["brotli.exe", "Brotli"]
+  ]);
+
+  const shellEngine = row => row.coverageKind === "shell-engine";
+  const extractOnly = row => row.scope === "extract-only";
+  const surfacePrefix = "@surface:";
+
+  function rowPrograms(row) {
+    if (shellEngine(row)) return [];
+    if (lab(row)) return ["ZipWiz"];
+    const canonical = Array.isArray(row.programs) ?
+      row.programs.filter(name => typeof name === "string" && name.length) : [];
+    if (canonical.length) return [...new Set(canonical)];
+    if (row.family === "tar/bsdtar + LZ4") return ["bsdtar", "LZ4"];
+    const claimed = row.program || row.family || row.tool || "";
+    const knownTool = programAliases.get(String(row.tool || "").toLowerCase());
+    const claimedProgram = programAliases.get(claimed.toLowerCase());
+    if (claimedProgram) return [claimedProgram];
+    if (claimed && claimed !== "ZIP") return [claimed];
+    if (knownTool) return [knownTool];
+    if (claimed === "ZIP" && /^(stock (disk comparison|archive profiles)|transfer disk comparison|windows archive pilot)$/i.test(row.lane))
+      return ["bsdtar"];
+    return [unknownProgram];
+  }
+
+  const wholeLanes = /^(Lab (screening|confirmation|scale|transfer)|Stock (disk comparison|codec profiles|archive profiles)|Transfer disk comparison|WinRAR head-to-head|Header size probe|Blosc2 chunk probe|Rust lane probe)$/i;
+  const loadStatus = get("load-status");
+  let bundle;
+  try {
+    bundle = JSON.parse(get("scorecard-data").textContent);
+    if (!Array.isArray(bundle.rows) || bundle.rows.length === 0) throw new Error("empty data");
+  } catch {
+    loadStatus.textContent = "Benchmark data could not be loaded. Open the study and its receipts for the results.";
+    loadStatus.hidden = false;
+    return;
+  }
+  const lanes = bundle.lanes || {};
+  const rows = bundle.rows.map((row, id) => {
+    const programs = rowPrograms(row);
+    const coverageSurfaces = Array.isArray(row.coverageSurfaces) ?
+      row.coverageSurfaces.filter(name => typeof name === "string" && name.length) : [];
+    return {
+      ...row, id, programs, coverageSurfaces, program: shellEngine(row) ?
+        coverageSurfaces.join(" + ") || row.family || "Shell engine" : programs.join(" + "),
+      enc: Number.isFinite(row.enc) ? row.enc : null,
+      dec: Number.isFinite(row.dec) ? row.dec : null
+    };
+  });
+  const laneNames = [...new Set([...rows.map(row => row.lane), ...Object.keys(lanes).filter(name => lanes[name].issues?.length)])];
+  const laneMeta = lane => Object.hasOwn(lanes, lane) ? lanes[lane] : {};
+  const laneKind = lane => laneMeta(lane).kind || "other";
+  const laneTag = lane => ({ disk: "Filesystem", memory: "In memory", size: "Size only" })[laneKind(lane)] || "Other";
+  const sets = new Map();
+  for (const row of rows) {
+    if (!(row.shared === true || (row.shared === undefined && wholeLanes.test(row.lane))) || row.input <= 0) continue;
+    const key = JSON.stringify([row.case, row.input]);
+    if (!sets.has(key)) sets.set(key, []);
+    sets.get(key).push(row);
+  }
+  const sharedSets = [...sets].filter(([, values]) =>
+    values.some(lab) && values.some(row => laneKind(row.lane) === "disk" && !lab(row))
+  ).sort(([, first], [, second]) =>
+    comparison.compare(first[0].case, second[0].case) || first[0].input - second[0].input
+  );
+  const combo = new Map(sharedSets);
+  const lane = get("lane");
+  const workload = get("workload");
+  const format = get("format");
+  const metric = get("metric");
+  const program = get("program");
+  const topScope = get("top5-scope");
+  const finals = bundle.topFiveFinals;
+  const hasFinals = finals?.lane === "Windows program finals" && Array.isArray(finals.workloads) &&
+    finals.workloads.length === 3 && ["balanced", "fast", "restore", "smallest"].every(name =>
+      Array.isArray(finals.presets?.[name]) && finals.presets[name].length >= 5);
+  get("top5-scope-field").hidden = !hasFinals;
+  const scope = get("table-scope");
+  const query = get("query");
+  const colors = ["#245f49", "#705096", "#975027", "#286486", "#875064", "#6a611c", "#4d6066", "#444a78", "#805538", "#51722e"];
+  const knownColors = new Map(["ZipWiz", "7-Zip", "bsdtar", "OpenZL", winrarProgram, "Brotli",
+    "Zstandard", "LZ4", "Blosc2", "libzstd"].map((name, index) => [name, colors[index]]));
+  const namesOf = list => [...new Set(list.map(row => row.program))].sort(comparison.compare);
+  const programNames = [...new Set(rows.flatMap(row => row.programs))].sort(comparison.compare);
+  const measuredNames = programNames.filter(name => name !== unknownProgram);
+  const surfaceNames = [...new Set(rows.flatMap(row => row.coverageSurfaces))].sort(comparison.compare);
+  const labelsOnPlot = namesOf(rows);
+  const color = name => knownColors.get(name) || colors[(labelsOnPlot.indexOf(name) + 5) % colors.length];
+  function programMatches(row) {
+    if (!program.value) return true;
+    if (program.value.startsWith(surfacePrefix)) {
+      return (row.coverageSurfaces || []).includes(program.value.slice(surfacePrefix.length));
+    }
+    if (shellEngine(row)) return false;
+    return program.value === "@external" ? row.programs.some(name => name !== "ZipWiz" && name !== unknownProgram) :
+      row.programs.includes(program.value);
+  }
+  const option = (value, label) => {
+    const item = el("option", label);
+    item.value = value;
+    return item;
+  };
+  if (sharedSets.length) lane.append(option("", "All methods · size only"));
+  for (const name of laneNames) lane.append(option(name, name));
+  const winrarLane = laneNames.find(name => /winrar head.to.head/i.test(name) &&
+    rows.some(row => row.lane === name && /^ripgrep$/i.test(row.case) && row.programs.includes(winrarProgram)));
+  const firstDisk = winrarLane ||
+    laneNames.find(name => /stock disk|rivals|filesystem/i.test(name) && laneKind(name) === "disk") ||
+    laneNames.find(name => laneKind(name) === "disk") || laneNames[0];
+  const recipeLane = laneNames.find(name => /^Lab screening$/i.test(name));
+  lane.value = firstDisk;
+  program.append(option("", "All programs"), option("@external", "External programs only"),
+    ...programNames.map(name => option(name, name)),
+    ...surfaceNames.map(name => option(surfacePrefix + name, name + " (shell engine)")));
+
+  let currentCase = "";
+  let priorMetric = "speed";
+  let chartRows = [];
+  let sortColumn = "score";
+  let direction = -1;
+  let pinned = null;
+
+  const presets = {
+    balanced: [50, 25, 25], fast: [25, 55, 20], restore: [45, 10, 45], smallest: [100, 0, 0]
+  };
+  const labels = ["Size", "Create", "Restore"];
+  const scorePreset = get("score-preset");
+  const weightFields = ["weight-size", "weight-create", "weight-restore"].map(get);
+  const scoreNumber = new Intl.NumberFormat("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const scoreText = value => value === null ? "—" : scoreNumber.format(value);
+  let scoreWeights = [0.5, 0.25, 0.25];
+  const scoredInputs = row => row.verified !== false && !shellEngine(row) && row.input > 0 && row.bytes > 0;
+  const timedScore = row => !extractOnly(row) && row.n >= 2 && row.enc > 0 && row.dec > 0;
+  const sizeScore = row => row.n === 0 && row.enc === null && row.dec === null;
+  const referenceKey = row => JSON.stringify([row.lane, row.case, row.input]);
+
+  function buildReference(entries, bytesOnly) {
+    const eligible = entries.filter(row => scoredInputs(row) && (bytesOnly || timedScore(row)));
+    const competingProfiles = new Set(eligible.map(row => JSON.stringify([row.program, row.format, row.method])));
+    if (competingProfiles.size < 2) return null;
+    const minima = [Infinity, Infinity, Infinity];
+    for (const row of eligible) {
+      minima[0] = Math.min(minima[0], row.bytes);
+      if (!bytesOnly) {
+        minima[1] = Math.min(minima[1], row.enc);
+        minima[2] = Math.min(minima[2], row.dec);
+      }
+    }
+    return { eligible, minima, bytesOnly };
+  }
+
+  const laneGroups = new Map();
+  for (const row of rows) {
+    const key = referenceKey(row);
+    if (!laneGroups.has(key)) laneGroups.set(key, []);
+    laneGroups.get(key).push(row);
+  }
+  const laneReferences = new Map([...laneGroups].map(([key, entries]) => {
+    const name = entries[0].lane;
+    if (name === "Header size probe" || laneMeta(name).scoreableSize === true) {
+      return [key, buildReference(entries.filter(sizeScore), true)];
+    }
+    return [key, buildReference(entries, false)];
+  }));
+  const sizeReferences = new Map(sharedSets.map(([key, entries]) =>
+    [key, buildReference(entries.filter(row => row.shared === true), true)]));
+
+  function utilityFor(row, reference) {
+    const values = [row.bytes, row.enc, row.dec];
+    const fractions = values.map((value, index) =>
+      index > 0 && reference.bytesOnly ? null : reference.minima[index] / value);
+    const weighted = scoreWeights.reduce((sum, weight, index) =>
+      weight === 0 ? sum : sum + weight * Math.log(fractions[index]), 0);
+    return { total: 100 * Math.exp(weighted), components: fractions.map(value => value === null ? null : 100 * value) };
+  }
+
+  function primaryProgramOf(row) {
+    if (!row.programs.length || row.programLeaderboardEligible === false ||
+        (row.programLeaderboardEligible !== true && laneKind(row.lane) !== "disk")) return null;
+    const name = row.primaryProgram || row.programs[0];
+    return name === unknownProgram ? null : name;
+  }
+  const eligiblePrograms = rows => new Set(rows.map(primaryProgramOf).filter(Boolean));
+  const rankedCache = new Map();
+  const sameUtility = (a, b) => Math.abs(a - b) <= Number.EPSILON * 16 * Math.max(Math.abs(a), Math.abs(b));
+  const readableRank = rank => rank === null ? "—" : rank === 100 || rank === 0 ? String(rank) : scoreText(rank);
+
+  function rankedRows(ordered) {
+    const best = ordered[0]?.utility.total;
+    const last = ordered[ordered.length - 1]?.utility.total;
+    return ordered.map(item => {
+      const total = item.utility.total;
+      const rank = sameUtility(best, last) || sameUtility(total, best) ? 100 :
+        sameUtility(total, last) ? 0 : 100 * (total - last) / (best - last);
+      return { ...item, rank };
+    });
+  }
+
+  function rankingsFor(reference) {
+    if (!scoreWeights || !reference || (reference.bytesOnly && scorePreset.value !== "smallest")) return null;
+    if (rankedCache.has(reference)) return rankedCache.get(reference);
+    const ordered = reference.eligible.map(row => ({ row, utility: utilityFor(row, reference) }))
+      .sort((a, b) => b.utility.total - a.utility.total || a.row.id - b.row.id);
+    const profiles = rankedRows(ordered);
+    const winners = new Map();
+    for (const item of ordered) {
+      const program = primaryProgramOf(item.row);
+      if (program && !winners.has(program)) winners.set(program, { ...item, program });
+    }
+    const leaders = rankedRows([...winners.values()]);
+    if (leaders.length === 1) leaders[0].rank = null;
+    const result = {
+      profiles,
+      profileScores: new Map(profiles.map(item => [item.row.id, { ...item.utility, rank: item.rank }])),
+      leaders
+    };
+    rankedCache.set(reference, result);
+    return result;
+  }
+
+  function scoreFor(row, reference) {
+    return rankingsFor(reference)?.profileScores.get(row.id) || null;
+  }
+
+  const topComparisons = [...laneReferences.values()].filter(ref => ref && !ref.bytesOnly).map(ref => ({
+    lane: ref.eligible[0].lane,
+    case: ref.eligible[0].case,
+    count: eligiblePrograms(ref.eligible).size,
+  }));
+  function preferredTopComparison() {
+    const ripgrep = candidate => /^ripgrep$/i.test(candidate.case);
+    for (const name of ["Windows program finals", "Linux archive profiles"]) {
+      const supported = topComparisons.find(candidate => candidate.lane === name && candidate.count >= 5 && ripgrep(candidate));
+      if (supported) return supported;
+    }
+    return [...topComparisons].sort((a, b) =>
+      Number(b.count >= 5) - Number(a.count >= 5) || Number(ripgrep(b)) - Number(ripgrep(a)) || b.count - a.count
+    )[0] || { lane: firstDisk, case: "ripgrep", count: 0 };
+  }
+  const topComparison = preferredTopComparison();
+
+  function scoreParts(score) {
+    return score.components.map((value, index) => labels[index] + " " + scoreText(value)).join(" · ");
+  }
+
+  function currentReference(row) {
+    return lane.value === "" ? sizeReferences.get(workload.value) : laneReferences.get(referenceKey(row));
+  }
+
+  function updateWeights() {
+    const custom = scorePreset.value === "custom";
+    get("custom-weights").hidden = !custom;
+    topScope.options[0].disabled = custom;
+    if (custom && topScope.value === "overall") topScope.value = "workload";
+    const values = custom ? weightFields.map(field => field.valueAsNumber) : presets[scorePreset.value];
+    const total = values.reduce((sum, value) => sum + value, 0);
+    const valid = total > 0 && values.every(value => Number.isFinite(value) && value >= 0 && value <= 100);
+    scoreWeights = valid ? values.map(value => value / total) : null;
+    rankedCache.clear();
+    for (const field of weightFields) field.setAttribute("aria-invalid", String(custom && !valid));
+    get("score-weights").textContent = valid ?
+      scoreWeights.map((weight, index) => labels[index] + " " + decimal.format(weight * 100) + "%").join(" · ") :
+      "Enter weights from 0 to 100, with at least one above zero.";
+  }
+
+  function selectedRows() {
+    return lane.value === "" ? combo.get(workload.value) || [] :
+      rows.filter(row => row.lane === lane.value && row.case === workload.value);
+  }
+
+  function updateWorkloads() {
+    let choices;
+    if (lane.value === "") {
+      const appearances = new Map();
+      for (const [, values] of sharedSets) appearances.set(values[0].case, (appearances.get(values[0].case) || 0) + 1);
+      choices = sharedSets.map(([key, values]) => {
+        const { case: name, input } = values[0];
+        return [key, name, appearances.get(name) > 1 ? name + " · " + bytes(input) + " B" : name];
+      });
+    } else {
+      const names = rows.filter(row => row.lane === lane.value).map(row => row.case);
+      for (const issue of laneMeta(lane.value).issues || []) names.push(issue.case);
+      choices = [...new Set(names)].sort(comparison.compare).map(name => [name, name, name]);
+    }
+    workload.replaceChildren(...choices.map(([key, , label]) => option(key, label)));
+    const chosen = choices.find(([, name]) => name === currentCase) ||
+      choices.find(([, name]) => /^ripgrep$/i.test(name)) ||
+      choices.find(([, name]) => /^dwd-hamburg$/i.test(name)) || choices[0];
+    workload.value = chosen[0];
+    currentCase = chosen[1];
+  }
+
+  function updateFormats() {
+    const old = format.value;
+    const available = [...new Set(selectedRows().filter(programMatches).map(row => row.format))].sort(comparison.compare);
+    format.replaceChildren(option("", "All formats"), ...available.map(name => option(name, name)));
+    if (available.includes(old)) format.value = old;
+  }
+
+  function formattingScale(values, count, allowLog) {
+    let lo = Math.min(...values);
+    let hi = Math.max(...values);
+    if (allowLog && lo > 0 && hi / lo >= 50) {
+      const first = Math.floor(Math.log10(lo));
+      const last = Math.ceil(Math.log10(hi));
+      const marks = [];
+      const stride = Math.max(1, Math.ceil((last - first) / count));
+      for (let p = first; p <= last; p += stride) marks.push(10 ** p);
+      return { place: x => (Math.log10(x) - first) / (last - first), marks, log: true };
+    }
+    if (lo === hi) {
+      const change = Math.max(Math.abs(lo) * .1, .01);
+      lo = Math.max(0, lo - change);
+      hi += change;
+    } else {
+      const spread = hi - lo;
+      lo = Math.max(0, lo - spread * .08);
+      hi += spread * .08;
+    }
+    const estimate = (hi - lo) / count;
+    const unit = 10 ** Math.floor(Math.log10(estimate));
+    const step = ([1, 2, 2.5, 5, 10].find(candidate => estimate <= candidate * unit) || 10) * unit;
+    const first = Math.floor(lo / step) * step;
+    const last = Math.ceil(hi / step) * step;
+    const marks = Array.from({ length: Math.round((last - first) / step) + 1 }, (_, index) => first + step * index);
+    return { place: x => (x - first) / (last - first), marks, log: false };
+  }
+
+  function plotTick(value, at, axis, formatter) {
+    const tick = el("div", undefined, "tick-" + axis);
+    tick.style.setProperty("--at", at + "%");
+    tick.append(el("span", formatter(value)));
+    return tick;
+  }
+
+  function addStat(title, value, note) {
+    const box = el("div", undefined, "stat");
+    const detail = el("dd", value);
+    if (note) detail.append(el("span", note, "sub"));
+    box.append(el("dt", title), detail);
+    get("summary").append(box);
+  }
+
+  function selectedReference() {
+    const all = selectedRows();
+    return new Set(all.map(row => row.input)).size === 1 ? currentReference(all[0]) : null;
+  }
+
+  function renderTopPrograms() {
+    const reference = lane.value === "" ? null : selectedReference();
+    const overall = hasFinals && topScope.value === "overall" && scorePreset.value !== "custom";
+    const leaders = overall ? finals.presets[scorePreset.value] : (rankingsFor(reference)?.leaders || []);
+    const presetLabel = scorePreset.selectedOptions[0]?.textContent || "Balanced";
+    const count = overall ? leaders.length : reference ? eligiblePrograms(reference.eligible).size : 0;
+    get("top5").textContent = overall ? "Overall Top 5 programs" : "Top 5 programs";
+    get("top5-context").textContent = bytes(count) + " eligible " + (count === 1 ? "program" : "programs") +
+      (overall ? " · All 3 workloads · " + finals.lane : " · " + currentCase + " · " + (lane.value || "Mixed size comparison")) +
+      " · " + presetLabel;
+    get("top5-basis").textContent = overall ?
+      "100 is best. 0 is lowest. Each program uses one fixed profile across " + finals.workloads.join(", ") + "." :
+      "100 is best. 0 is lowest in this comparison. Each program is ranked by its best eligible profile.";
+    get("top5-default").hidden = leaders.length >= 5 || topComparison.count < 5 ||
+      (lane.value === topComparison.lane && currentCase === topComparison.case);
+    const list = get("top5-list");
+    list.replaceChildren();
+    list.hidden = leaders.length === 0;
+    let position = 1;
+    for (let index = 0; index < Math.min(leaders.length, 5); index += 1) {
+      const { row, rank, program, profile, format } = leaders[index];
+      if (index && leaders[index - 1].rank !== rank) position = index + 1;
+      const item = el("li");
+      item.style.setProperty("--program-color", color(program));
+      const name = el("strong", position + ". " + program, "rank-name");
+      const rankLabel = el("strong", readableRank(rank), "rank-score");
+      if (rank !== null) rankLabel.append(el("span", " / 100"));
+      const measurements = overall ? (format || "") : [bytes(row.bytes) + " B",
+        timing(row.enc) + " ms create", timing(row.dec) + " ms restore"].join(" · ");
+      item.append(name, rankLabel, el("span", overall ? profile : row.method, "dim"));
+      if (measurements) item.append(el("span", measurements, "dim"));
+      list.append(item);
+    }
+    const notice = get("top5-empty");
+    notice.hidden = leaders.length > 1;
+    if (leaders.length === 1) notice.textContent = "Program ranks require at least two eligible programs.";
+    else if (!scoreWeights) notice.textContent = "Enter valid scoring weights to rank this workload.";
+    else if (lane.value === "") notice.textContent = "Choose one measurement lane to compare program ranks.";
+    else notice.textContent = "No program can be ranked for this workload and preset.";
+  }
+
+  function renderWinner(eligible) {
+    const target = get("winner");
+    const title = el("p", "Best profile on this workload", "winner-title");
+    target.replaceChildren(title);
+    const reference = selectedReference();
+    const restoringOnly = eligible.length > 0 && eligible.every(extractOnly);
+    const ranked = restoringOnly ? [] : rankingsFor(reference)?.profiles || [];
+    if (!ranked.length) {
+      let reason = "Requires multiple verified profiles on the same whole input.";
+      if (restoringOnly) reason = "Extraction-only results have restore measurements and no overall score.";
+      else if (!scoreWeights) reason = "Enter valid scoring weights to rank this workload.";
+      else if ((lane.value === "" || reference?.bytesOnly) && scorePreset.value !== "smallest") {
+        reason = "Choose Smallest to score encoded size in this view.";
+      }
+      target.append(el("strong", "—", "winner-score"), el("small", reason));
+      return null;
+    }
+    const { row, utility: outcome, rank } = ranked[0];
+    const numbers = [bytes(row.bytes) + " B"];
+    if (!reference.bytesOnly) numbers.push(timing(row.enc) + " ms create", timing(row.dec) + " ms restore");
+    target.append(el("strong", row.program, "winner-name"), el("small", row.method),
+      el("strong", readableRank(rank) + " / 100", "winner-score"),
+      el("small", numbers.join(" · ")), el("small", scoreParts(outcome)));
+    if (!eligible.includes(row)) target.append(el("p", "Outside the current filters.", "winner-note"));
+    const tied = ranked.filter(other => sameUtility(other.utility.total, outcome.total)).length - 1;
+    if (tied > 0) target.append(el("p", "Tied with " + tied + (tied === 1 ? " profile." : " profiles."), "winner-note"));
+    return row.id;
+  }
+
+  function details(row, sizeOnly) {
+    const result = [row.program + (shellEngine(row) ? " · Shell engine" : extractOnly(row) ? " · Extraction only" : "") +
+      " · " + row.format + " · " + row.lane, bytes(row.bytes) + " B · " + percent(row) + " of input"];
+    if (!sizeOnly && row.enc !== null) {
+      const throughput = speed(row, "enc");
+      result.push("Create " + timing(row.enc) + " ms" +
+        (throughput === null ? "" : " · " + timing(throughput) + " MiB/s"));
+    }
+    if (!sizeOnly && row.dec !== null) {
+      const throughput = speed(row, "dec");
+      result.push("Restore " + timing(row.dec) + " ms" +
+        (throughput === null ? "" : " · " + timing(throughput) + " MiB/s"));
+    }
+    const score = scoreFor(row, currentReference(row));
+    if (score) result.push("Profile rank " + readableRank(score.rank) + " / 100", scoreParts(score));
+    return result;
+  }
+
+  function renderChart() {
+    const all = selectedRows().filter(programMatches);
+    chartRows = format.value ? all.filter(row => row.format === format.value) : all;
+    const combined = lane.value === "";
+    const canCreate = chartRows.some(row => row.enc !== null);
+    const canRestore = chartRows.some(row => row.dec !== null);
+    const sizeOnly = combined || !(canCreate || canRestore);
+    const note = laneMeta(lane.value).note || "";
+    get("lane-note").textContent = combined ?
+      "Matched whole-input results across lanes. File, stream and probe formats can carry different metadata. Compare times within one measurement lane." :
+      [laneTag(lane.value) + " measurements.", note].filter(Boolean).join(" ");
+    for (const item of metric.options) {
+      item.hidden = item.value === "rank" ? !sizeOnly :
+        sizeOnly || (item.value.startsWith("restore-") ? !canRestore : !canCreate);
+    }
+    metric.disabled = sizeOnly;
+    const time = priorMetric.endsWith("time");
+    const wantsRestore = priorMetric.startsWith("restore-");
+    metric.value = sizeOnly ? "rank" :
+      (canRestore && (wantsRestore || !canCreate) ? "restore-" : "") + (time ? "time" : "speed");
+    const eligible = chartRows;
+    const winnerId = renderWinner(eligible);
+    const programSet = namesOf(eligible);
+    get("program-set").textContent = programSet.length ?
+      programSet.join(" · ") + (eligible.every(shellEngine) ? " · Shell engine" : eligible.every(extractOnly) ? " · Extraction only" : "") :
+      "No results for this program or surface in the selected comparison.";
+    const metricField = metric.value.startsWith("restore-") ? "dec" : "enc";
+    const operation = metricField === "enc" ? "create" : "restore";
+    const isTime = metric.value.endsWith("time");
+    const xValue = isTime ? row => row[metricField] : row => speed(row, metricField);
+    const plotted = eligible.filter(row => ratio(row) !== null && (sizeOnly || xValue(row) !== null));
+    const ranked = [...plotted].sort((a, b) => a.bytes - b.bytes || comparison.compare(a.method, b.method) || a.id - b.id);
+    const tooltip = get("tooltip");
+    tooltip.hidden = true;
+    pinned = null;
+    get("points").replaceChildren();
+    get("ticks").replaceChildren();
+    get("legend").replaceChildren();
+    get("summary").replaceChildren();
+    get("chart").hidden = plotted.length === 0;
+    get("empty-chart").hidden = plotted.length > 0;
+    get("empty-chart").textContent = "These filters leave no plottable tests. The table still lists the matching results.";
+    get("graph-title").textContent = sizeOnly ? "Encoded size by method" : "Size vs. " + (metricField === "enc" ? "creation" : "restore") + " cost";
+    const noteParts = [bytes(plotted.length) + " plotted of " + bytes(chartRows.length) + " in this comparison."];
+    if (!sizeOnly && !canCreate) noteParts.push("Restore was measured. Creation time is unavailable.");
+    if (plotted.length) noteParts.push("Hover or select a point, or use the arrow keys to browse.");
+    get("graph-caption").textContent = noteParts.join(" ");
+
+    const smallest = [...eligible].filter(row => ratio(row) !== null).sort((a, b) => a.bytes - b.bytes || a.id - b.id)[0];
+    if (smallest) addStat("Smallest output", percent(smallest), smallest.program + " · " + smallest.method + " · " + bytes(smallest.bytes) + " B");
+    if (!sizeOnly) {
+      const fastest = [...eligible].filter(row => row[metricField] !== null)
+        .sort((a, b) => a[metricField] - b[metricField] || a.id - b.id)[0];
+      if (fastest) addStat("Fastest " + (metricField === "enc" ? "creation" : "restore"),
+        timing(fastest[metricField]) + " ms", fastest.program + " · " + fastest.method);
+    }
+    const inputSizes = [...new Set(chartRows.map(row => row.input))];
+    if (inputSizes.length === 1) addStat("Input", bytes(inputSizes[0]) + " B", currentCase);
+    const recipes = chartRows.filter(lab).length;
+    addStat("Tests in comparison", bytes(chartRows.length), recipes ? bytes(recipes) + " ZipWiz recipe results" : "");
+    if (!plotted.length) return;
+
+    const count = get("graph").clientWidth < 440 ? 3 : 6;
+    const rankStep = Math.max(1, Math.ceil((ranked.length - 1) / count));
+    const rankTicks = [];
+    for (let rank = 1; rank <= ranked.length; rank += rankStep) rankTicks.push(rank);
+    const x = sizeOnly ? {
+      place: rank => ranked.length < 2 ? .5 : (rank - 1) / (ranked.length - 1),
+      marks: rankTicks, log: false
+    } : formattingScale(plotted.map(xValue), count, true);
+    const y = formattingScale(plotted.map(ratio), 5, false);
+    const xLabel = sizeOnly ? "Size rank · smallest first" :
+      "Median " + operation + (isTime ? " time (ms) · less is faster" : " throughput (MiB/s) · more is faster");
+    get("axis-label").textContent = xLabel + (x.log ? " · log scale" : "");
+    const tickFormat = number => Math.abs(number) > 0 && Math.abs(number) < .01 ? scaled.format(number) : decimal.format(number);
+    get("ticks").append(
+      ...x.marks.map(mark => plotTick(mark, x.place(mark) * 100, "x", tickFormat)),
+      ...y.marks.map(mark => plotTick(mark, (1 - y.place(mark)) * 100, "y", tickFormat))
+    );
+
+    const fragment = document.createDocumentFragment();
+    for (const [index, row] of ranked.entries()) {
+      const px = x.place(sizeOnly ? index + 1 : xValue(row)) * 100;
+      const py = (1 - y.place(ratio(row))) * 100;
+      const point = el("button", undefined, "point" + (lab(row) ? " recipe" : "") +
+        (row.id === winnerId ? " winning-point" : ""));
+      point.type = "button";
+      point.tabIndex = index === 0 ? 0 : -1;
+      point.style.setProperty("--x", px + "%");
+      point.style.setProperty("--y", py + "%");
+      point.style.setProperty("--group", color(row.program));
+      const labels = details(row, sizeOnly);
+      point.setAttribute("aria-label", [row.method, ...labels].join(". "));
+      point.setAttribute("aria-pressed", "false");
+      const show = () => {
+        tooltip.style.setProperty("--x", px + "%");
+        tooltip.style.setProperty("--y", py + "%");
+        tooltip.classList.toggle("left", px > 53);
+        tooltip.classList.toggle("below", py < 35);
+        tooltip.replaceChildren(el("strong", row.method), ...labels.map(label => el("span", label)));
+        tooltip.hidden = false;
+      };
+      const hide = () => { if (!pinned) tooltip.hidden = true; };
+      point.addEventListener("mouseenter", () => { if (!pinned) show(); });
+      point.addEventListener("mouseleave", hide);
+      point.addEventListener("focus", () => {
+        if (pinned && pinned !== point) unpin();
+        const active = get("points").querySelector('[tabindex="0"]');
+        if (active && active !== point) active.tabIndex = -1;
+        point.tabIndex = 0;
+        show();
+      });
+      point.addEventListener("blur", hide);
+      point.addEventListener("click", () => {
+        if (pinned === point) { unpin(); return; }
+        unpin();
+        pinned = point;
+        point.setAttribute("aria-pressed", "true");
+        show();
+      });
+      fragment.append(point);
+    }
+    get("points").append(fragment);
+    for (const group of namesOf(plotted)) {
+      const item = el("span", undefined, "legend-item");
+      const mark = el("i", undefined, "legend-mark" + (group === "ZipWiz" ? " recipe" : ""));
+      mark.setAttribute("aria-hidden", "true");
+      mark.style.setProperty("--group", color(group));
+      item.append(mark, el("span", group));
+      get("legend").append(item);
+    }
+  }
+
+  function unpin() {
+    if (pinned) pinned.setAttribute("aria-pressed", "false");
+    pinned = null;
+    get("tooltip").hidden = true;
+  }
+
+  const columns = [
+    ["program", "Program"], ["score", "Profile rank / 100", true], ["method", "Method"], ["format", "Format"], ["case", "Workload"], ["lane", "Lane"],
+    ["input", "Input B", true], ["bytes", "Encoded B", true], ["ratio", "Size %", true],
+    ["enc", "Create ms", true], ["dec", "Restore ms", true], ["n", "Timed n", true], ["source", "Receipt"]
+  ];
+  const head = el("tr");
+  for (const [key, label, numeric] of columns) {
+    const cell = el("th", undefined, numeric ? "numeric" : "");
+    cell.scope = "col";
+    cell.dataset.column = key;
+    const button = el("button", label);
+    button.type = "button";
+    button.addEventListener("click", () => {
+      direction = key === sortColumn ? -direction : key === "score" ? -1 : 1;
+      sortColumn = key;
+      renderTable();
+    });
+    cell.append(button);
+    head.append(cell);
+  }
+  get("table-head").append(head);
+
+  function sourceLink(value, title) {
+    if (typeof value !== "string" || !/^[\w.-]+(?:\/[\w.-]+)*(?:#[\w.%-]+)?$/u.test(value)) return null;
+    const link = el("a", "Data");
+    link.href = value;
+    link.title = value;
+    link.setAttribute("aria-label", title);
+    return link;
+  }
+
+  function drawCell(row, key, numeric, score) {
+    const cell = el("td", undefined, numeric ? "numeric" : "");
+    if (key === "method" || key === "lane" || key === "case") cell.classList.add("cell-wide");
+    switch (key) {
+      case "score":
+        cell.classList.add("score-cell");
+        cell.append(el("span", score ? readableRank(score.rank) : "—", "score-main"));
+        if (score) cell.append(el("span", scoreParts(score), "dim"));
+        else cell.append(el("span", "Unscored", "dim"));
+        break;
+      case "program":
+        cell.classList.add("program-cell");
+        cell.append(document.createTextNode(row.program));
+        if (shellEngine(row)) cell.append(el("span", "Shell engine", "dim"));
+        else if (extractOnly(row)) cell.append(el("span", "Extraction only", "dim"));
+        break;
+      case "method":
+        cell.append(el("span", row.method, "method"));
+        break;
+      case "lane":
+        cell.append(document.createTextNode(row.lane), el("span", laneTag(row.lane), "dim"));
+        break;
+      case "ratio":
+        cell.textContent = percent(row);
+        break;
+      case "enc":
+      case "dec":
+        cell.textContent = row[key] === null ? "—" : exactTime.format(row[key]);
+        break;
+      case "input":
+      case "bytes":
+        cell.textContent = bytes(row[key]);
+        break;
+      case "n":
+        cell.textContent = row.n ? bytes(row.n) : "—";
+        break;
+      case "source":
+        cell.append(sourceLink(row.source, "Source data for " + row.method + " on " + row.case + " in " + row.lane) || "—");
+        break;
+      default:
+        cell.textContent = row[key];
+    }
+    return cell;
+  }
+
+  function renderIssues(terms) {
+    const issues = [];
+    const domains = scope.value === "all" || lane.value === "" ? laneNames : [lane.value];
+    for (const name of domains) {
+      for (const issue of laneMeta(name).issues || []) {
+        if (scope.value !== "all" && issue.case !== currentCase) continue;
+        const tool = String(issue.method).match(/^(zstd|lz4|brotli)(?:[\s:/-]|$)/i)?.[1];
+        const programs = rowPrograms({ ...issue, lane: name, tool: issue.tool || tool });
+        if (program.value && !programMatches({ ...issue, programs })) continue;
+        const text = [issue.case, issue.method, name, ...programs, ...(issue.reasons || [])].join(" ").toLowerCase();
+        if (terms.every(term => text.includes(term))) issues.push([name, issue]);
+      }
+    }
+    get("issues").hidden = !issues.length;
+    get("issue-title").textContent = bytes(issues.length) + " incomplete test profiles";
+    const list = get("issue-list");
+    list.replaceChildren();
+    for (const [name, issue] of issues) {
+      const row = el("li");
+      row.append(el("strong", issue.method), document.createTextNode(
+        " · " + issue.case + " · " + name + " · " + issue.successful + " of " + issue.attempted + " complete"
+      ));
+      const receipt = sourceLink(issue.source, "Source for incomplete results for " + issue.method);
+      if (receipt) row.append(" · ", receipt);
+      if (issue.reasons?.length) row.append(el("span", issue.reasons.join(" · "), "dim"));
+      if (issue.replayNote) {
+        const replay = el("span", issue.replayNote, "dim");
+        const references = [
+          [issue.replaySource, "Replay data"],
+          [issue.replaySummary, "Replay summary"],
+          [issue.replayDoc, "Replay method"]
+        ];
+        for (const [source, label] of references) {
+          const link = sourceLink(source, label + " for " + issue.method);
+          if (link) {
+            link.textContent = label;
+            replay.append(" · ", link);
+          }
+        }
+        row.append(replay);
+      }
+      list.append(row);
+    }
+  }
+
+  function renderTable() {
+    const eligible = scope.value === "all" ? rows.filter(programMatches) : chartRows;
+    const terms = query.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+    const filtered = eligible.filter(row => {
+      if (!terms.length) return true;
+      const text = [row.case, row.lane, row.program, row.tool, row.family, row.format, row.method, laneTag(row.lane)].join(" ").toLowerCase();
+      return terms.every(term => text.includes(term));
+    });
+    const scores = new Map(filtered.map(row => [row.id, scoreFor(row,
+      scope.value === "all" ? laneReferences.get(referenceKey(row)) : currentReference(row))]));
+    const sortValue = row => {
+      if (sortColumn === "score") return scores.get(row.id)?.rank;
+      return sortColumn === "ratio" ? ratio(row) : row[sortColumn];
+    };
+    filtered.sort((a, b) => {
+      if (sortColumn === "score" && scope.value === "all") {
+        const groupOrder = comparison.compare(a.lane, b.lane) || comparison.compare(a.case, b.case) || a.input - b.input;
+        if (groupOrder) return groupOrder;
+      }
+      const first = sortValue(a);
+      const second = sortValue(b);
+      if (first === null || first === undefined) {
+        return second === null || second === undefined ? (ratio(a) ?? Infinity) - (ratio(b) ?? Infinity) || a.id - b.id : 1;
+      }
+      if (second === null || second === undefined) return -1;
+      return direction * (typeof first === "number" && typeof second === "number" ?
+        first - second : comparison.compare(first, second)) || a.id - b.id;
+    });
+    for (const cell of head.children) {
+      if (cell.dataset.column === sortColumn) cell.setAttribute("aria-sort", direction === 1 ? "ascending" : "descending");
+      else cell.removeAttribute("aria-sort");
+    }
+    const fragment = document.createDocumentFragment();
+    for (const row of filtered) {
+      const tr = el("tr");
+      for (const [key, , numeric] of columns) tr.append(drawCell(row, key, numeric, scores.get(row.id)));
+      fragment.append(tr);
+    }
+    get("table-body").replaceChildren(fragment);
+    get("results-count").textContent = bytes(filtered.length) + " of " + bytes(eligible.length) +
+      (scope.value === "all" ? " matching tests across all lanes" : " tests in this comparison") + " · " + bytes(rows.length) + " total" +
+      (sortColumn === "score" && scope.value === "all" ? " · Scores ordered within each lane and workload" : "");
+    get("empty-table").hidden = filtered.length !== 0;
+    get("table-wrap").hidden = filtered.length === 0;
+    renderIssues(terms);
+  }
+
+  const viewButtons = [...get("view-tabs").querySelectorAll("button")];
+  const programButtons = [];
+  const viewHashes = new Map([["top", "#top5"], ["head", "#programs"], ["size", "#settings"], ["recipes", "#recipes"], ["external", "#external"]]);
+
+  function update() {
+    updateWeights();
+    renderTopPrograms();
+    renderChart();
+    renderTable();
+    const isTop = lane.value === topComparison.lane && currentCase === topComparison.case && !program.value;
+    for (const button of viewButtons) {
+      const active = (button.value === "top" && isTop) ||
+        (button.value === "head" && !isTop && lane.value === firstDisk && !program.value) ||
+        (button.value === "size" && lane.value === "" && !program.value) ||
+        (button.value === "recipes" && lane.value === recipeLane && program.value === "ZipWiz") ||
+        (button.value === "external" && lane.value === (sharedSets.length ? "" : firstDisk) && program.value === "@external");
+      button.setAttribute("aria-pressed", String(active));
+    }
+    for (const button of programButtons) button.setAttribute("aria-pressed", String(button.value === program.value));
+  }
+
+  function applyView(view) {
+    topScope.value = view === "top" && hasFinals && scorePreset.value !== "custom" ? "overall" : "workload";
+    if (view === "top") {
+      lane.value = topComparison.lane;
+      currentCase = topComparison.case;
+    } else if (view === "head") {
+      lane.value = firstDisk;
+      currentCase = "ripgrep";
+    } else {
+      lane.value = view === "recipes" ? recipeLane || firstDisk : sharedSets.length ? "" : firstDisk;
+    }
+    program.value = view === "external" ? "@external" : view === "recipes" ? "ZipWiz" : "";
+    scope.value = "chart";
+    query.value = "";
+    format.value = "";
+    sortColumn = lane.value === "" && scorePreset.value !== "smallest" ? "ratio" : "score";
+    direction = sortColumn === "score" ? -1 : 1;
+    updateWorkloads();
+    updateFormats();
+    update();
+  }
+
+  function selectProgram() {
+    if (program.value && !selectedRows().some(programMatches)) {
+      const matches = rows.filter(programMatches);
+      const onWorkload = matches.filter(row => row.case === currentCase);
+      const chosen = onWorkload[0] || matches[0];
+      if (chosen) {
+        if (lane.value !== chosen.lane || currentCase !== chosen.case) topScope.value = "workload";
+        lane.value = chosen.lane;
+        currentCase = chosen.case;
+        updateWorkloads();
+      }
+    }
+    format.value = "";
+    updateFormats();
+    update();
+  }
+
+  for (const button of viewButtons) {
+    button.hidden = (button.value === "size" && !sharedSets.length) ||
+      (button.value === "recipes" && !programNames.includes("ZipWiz")) ||
+      (button.value === "external" && !measuredNames.some(name => name !== "ZipWiz"));
+    button.addEventListener("click", () => {
+      applyView(button.value);
+      try { window.history.replaceState(null, "", viewHashes.get(button.value)); } catch {}
+    });
+  }
+
+  function browseProgram(name) {
+    program.value = name;
+    scope.value = "all";
+    query.value = "";
+    selectProgram();
+  }
+
+  for (const name of measuredNames) {
+    const button = el("button", name);
+    button.type = "button";
+    button.value = name;
+    button.title = "Browse all measured " + name + " results";
+    button.addEventListener("click", () => browseProgram(program.value === name ? "" : name));
+    programButtons.push(button);
+    get("measured-programs").append(button);
+  }
+
+  get("surface-strip").hidden = !surfaceNames.length;
+  for (const name of surfaceNames) {
+    const value = surfacePrefix + name;
+    const button = el("button", name + " · Shell engine");
+    button.type = "button";
+    button.value = value;
+    button.addEventListener("click", () => browseProgram(program.value === value ? "" : value));
+    programButtons.push(button);
+    get("measured-surfaces").append(button);
+  }
+
+  scorePreset.addEventListener("change", () => {
+    sortColumn = "score";
+    direction = -1;
+    update();
+  });
+  for (const field of weightFields) field.addEventListener("input", update);
+  program.addEventListener("change", selectProgram);
+  for (const id of ["top5-default", "back-to-top5"]) {
+    get(id).addEventListener("click", () => applyView("top"));
+  }
+  topScope.addEventListener("change", () => {
+    if (topScope.value === "overall") applyView("top");
+    else update();
+  });
+  lane.addEventListener("change", () => {
+    topScope.value = "workload";
+    updateWorkloads();
+    updateFormats();
+    update();
+  });
+  workload.addEventListener("change", () => {
+    topScope.value = "workload";
+    currentCase = selectedRows()[0]?.case || workload.value;
+    updateFormats();
+    update();
+  });
+  format.addEventListener("change", update);
+  metric.addEventListener("change", () => { priorMetric = metric.value; renderChart(); });
+  scope.addEventListener("change", renderTable);
+  query.addEventListener("input", renderTable);
+  get("plot").addEventListener("keydown", event => {
+    if (event.key === "Escape") unpin();
+    const points = Array.from(get("points").children);
+    const index = points.indexOf(event.target);
+    if (index < 0) return;
+    let next;
+    if (event.key === "Home") next = 0;
+    if (event.key === "End") next = points.length - 1;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") next = Math.min(points.length - 1, index + 1);
+    if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = Math.max(0, index - 1);
+    if (next === undefined) return;
+    event.preventDefault();
+    points[next].focus({ preventScroll: true });
+  });
+
+  function viewFromHash() {
+    if (window.location.hash === "#results") return "top";
+    return [...viewHashes].find(([, hash]) => hash === window.location.hash)?.[0];
+  }
+  function nameFromHash(prefix, known) {
+    const hash = window.location.hash;
+    if (!hash.startsWith(prefix)) return null;
+    try {
+      const name = decodeURIComponent(hash.slice(prefix.length));
+      return known.includes(name) ? name : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function selectedFilterFromHash() {
+    const surface = nameFromHash("#surface=", surfaceNames);
+    return surface ? surfacePrefix + surface : nameFromHash("#program=", measuredNames);
+  }
+
+  window.addEventListener("hashchange", () => {
+    const view = viewFromHash();
+    const filter = selectedFilterFromHash();
+    if (view) applyView(view);
+    else if (filter) browseProgram(filter);
+  });
+  get("dashboard").hidden = false;
+  const linkedFilter = selectedFilterFromHash();
+  applyView(viewFromHash() || (linkedFilter ? "head" : "top"));
+  if (linkedFilter) browseProgram(linkedFilter);
+})();
+</script>
+</body>
+</html>
