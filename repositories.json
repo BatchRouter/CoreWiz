@@ -1,0 +1,11 @@
+{
+  "workspace": "BatchRouter/CoreWiz",
+  "developmentBranch": "dev",
+  "stableBranch": "main",
+  "projects": [
+    { "name": "SearchWiz", "repository": "BatchRouter/SearchWiz" },
+    { "name": "CopyWiz", "repository": "BatchRouter/CopyWiz" },
+    { "name": "SpaceWiz", "repository": "BatchRouter/SpaceWiz" },
+    { "name": "StartWiz", "repository": "BatchRouter/StartWiz" }
+  ]
+}
