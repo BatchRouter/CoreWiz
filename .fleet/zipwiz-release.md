@@ -13,6 +13,8 @@ The deliverable is the installable archiver, desktop, CLI, OS integrations, site
 - [ ] P09 Release verification. Native builds, CLI and GUI workflows, fixture comparisons, extraction containment, packaging smoke tests and public pages. Review PRs into dev/main, tag the exact tested version, verify anonymous release downloads and checksums.
 - [ ] P10 Compact desktop design. Use WinRAR's archive workflow as a reference. Give common actions labeled, original icons, align sortable file columns, distinguish file types, and keep the breadcrumb, search, selection and keyboard focus usable in small windows. Test on a real archive and update the release website with native screenshots. Push source and assets to the product branch as each part is verified.
 
+The owner selected the medium toolbar shown in their reference. Ship Small, Medium and Large icon settings, default to Medium and restore the saved choice on restart. The archive table should retain compact rows at every toolbar size. Show an archive member’s modification time when the format supplies an unambiguous date.
+
 ## Verification record
 
 - The Windows and Linux test suites checked native archive names, bytes and timestamps. Linux also checked Unix modes. An independent age reader decrypted a native envelope, and all four public reference archives restored through both CLIs. The production benchmark is tracked separately.
