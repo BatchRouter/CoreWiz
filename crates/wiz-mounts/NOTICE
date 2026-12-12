@@ -1,0 +1,10 @@
+Wiz Mounts
+Copyright (c) SpaceWiz contributors
+Copyright (c) FindWiz contributors
+
+The initial source in src/lib.rs consolidates mount field decoding and
+network filesystem classification from SpaceWiz v0.4.0 and FindWiz v0.2.2.
+https://github.com/BatchRouter/SpaceWiz/blob/b71f70d8eef5a3de4ddcf1528d63048d2cb50792/src/volumes.rs
+https://github.com/BatchRouter/SearchWiz/blob/e0a7e1a16b20ddcbd5c9b114239588a0d150709d/src/index/boundary.rs
+
+The CoreWiz distribution of Wiz Mounts is licensed under Apache License 2.0.
