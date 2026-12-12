@@ -1,0 +1,20 @@
+# Wiz suite migration and release
+
+## Scope and ownership
+
+Fleet maintains this checklist. Linkek is the BatchRouter organization administrator. The three existing public product repos have history and releases. Transfer each in place and preserve its GitHub repository ID, Git refs and assets. The separate private spacewiz-app staging repository reports empty. Preserve the active index and storage configuration through updates. New product releases use Apache-2.0 as approved by Linkek. Retain all third-party notices. BatchRouter attribution links to https://batchrouter.com. Use Windows, Linux and macOS native installation and script entry points, plus portable options appropriate to each platform. CoreWiz is a Rust library and workspace, StartWiz is the browser-based installer catalog.
+
+## Delivery checklist
+
+- [x] W01 Inventory. Verified SpaceWiz, CopyWiz and FindWiz have historic releases, the destination organization has admin access, and all three repositories list Linkek as the sole author on main. Isolated fresh product checkouts under projects/.
+- [ ] W02 Transfer and rename. Planner. Record original IDs, tag/head refs, release assets, repo permissions and Pages configuration. Transfer the existing objects, rename FindWiz to SearchWiz, compare inventories, and update local remotes. Defer private staging cleanup until verification.
+- [ ] W03 CoreWiz workspace and shared Rust. core / Sol high. Provide workspace manifest and repeatable checkout command modeled on BatchRouter's separate projects. Extract wiz-ui, expose reusable APIs, retain notices, document design and contribution guidance, and verify locked standalone builds. Publish v0.1.0 and pin both consumers to reviewed source.
+- [ ] W04 SearchWiz rename and upgrade. search / Sol high. Rename active paths, crate targets, desktop identities, CLI, artwork text, installers, docs, site, metadata and workflow. Preserve previous configured storage/index and OS integration during upgrade. Check fresh and upgraded installs with synthetic fixtures.
+- [ ] W05 Index optimization. index / Sol high. Benchmark released implementation on deterministic path-heavy fixtures, compare alternatives including compact representations, implement the measured improvement with versioned migration, failure recovery, unchanged directory and repeated-query correctness. Report on-disk bytes, build and query times and trade-offs.
+- [ ] W06 SpaceWiz adoption. space / Sol high. Use CoreWiz UI at immutable revision, replace metadata and URLs, update license, linked brand/site, install guides and CI for dev/main. Verify clean build, product workflows and published downloads.
+- [ ] W07 CopyWiz adoption. copy / Sol high. Audit actual install matrix; supply any missing native, script and portable paths, update URLs and brand, keep benchmarks honest, test packages and website. Preserve Apache notices and compatibility.
+- [ ] W08 StartWiz portal. portal / Sol high. An accessible, responsive Pages site covering search, copying and storage cleanup with per-OS install, other platform choices, versions, checksum links and product docs. Test links against actual package names, publish tagged site release.
+- [ ] W09 Maintainer controls. Planner. CODEOWNERS, community PR routing, protected dev/main, enforce verified CI, restricted v* tags, read-only public access; verify effective settings and admin authority without locking out sole maintainer.
+- [ ] W10 Cross-platform validation. Track native CI for each product and platform, installation smoke checks and release provenance. Resolve failures and rerun. Smoke-test portal and product Pages as an anonymous visitor.
+- [ ] W11 Releases. Publish new semantic tags for all five repositories from approved main commits; verify all downloadable checksums and HEAD/tag ancestry, resolve Pages links to published assets. Record endpoints and verification.
+- [ ] W12 Handoff and cleanup. Verify personal URLs redirect to transferred repository IDs. Handle the separate empty personal staging repo only after the release audit. Update this plan and the SpaceWiz checklist with evidence.
