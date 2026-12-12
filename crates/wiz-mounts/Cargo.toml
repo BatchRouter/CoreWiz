@@ -1,0 +1,10 @@
+[package]
+name = "wiz-mounts"
+description = "Shared mount field decoding and network filesystem classification for Wiz apps"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license-file.workspace = true
+repository.workspace = true
+homepage.workspace = true
+publish = false
