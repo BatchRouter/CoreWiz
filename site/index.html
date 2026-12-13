@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101818">
-  <meta name="description" content="The CoreWiz developer workspace for BatchRouter's Wiz apps. Find shared Rust crates, workspace setup, design guidance, and reproducible archive research.">
+  <meta name="description" content="The CoreWiz developer workspace for BatchRouter's Wiz apps. Find shared Rust crates, workspace setup, design guidance, and research on copying and compressing files.">
   <meta name="author" content="BatchRouter">
   <title>CoreWiz – Shared Rust Code and Developer Workspace</title>
   <link rel="canonical" href="https://batchrouter.github.io/CoreWiz/">
@@ -87,23 +87,40 @@ wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "e28436
     </section>
 
     <section class="research" id="research" aria-labelledby="research-title">
-      <div class="shell section research-layout">
-        <div class="section-heading">
-          <h2 id="research-title">Archive research</h2>
-          <p>The ZipWiz study measured full archive size, creation time, and restore time on public inputs. The Windows comparison used a fixed CPU core and verified each restored file by path, size, and SHA-256.</p>
-          <div class="research-links">
-            <a class="button" href="https://github.com/BatchRouter/CoreWiz/blob/main/research/zipwiz/combinations/program-finals.md">Read the Windows comparison</a>
-            <a href="https://github.com/BatchRouter/CoreWiz/tree/main/research/zipwiz/combinations">Explore the full study</a>
-          </div>
-        </div>
-        <div>
-          <dl class="research-stats">
-            <div><dt>Programs</dt><dd>7</dd></div>
-            <div><dt>Public inputs</dt><dd>3</dd></div>
-            <div><dt>Verified restores</dt><dd>117</dd></div>
-          </dl>
-          <p class="research-note">The inputs were the ripgrep source tree, Silesia Dickens, and Hamburg weather records. The counts include warm-ups. The comparison used the ZipWiz lab encoder.</p>
-          <a class="text-link" href="https://github.com/BatchRouter/CoreWiz/blob/main/research/zipwiz/combinations/results/program-finals-ripgrep.csv">View the raw ripgrep trials</a>
+      <div class="shell section">
+        <h2 id="research-title">Research and benchmarks</h2>
+        <div class="research-layout">
+          <article class="study-card" aria-labelledby="copy-research-title">
+            <h3 id="copy-research-title">CopyWiz file-copy research</h3>
+            <p>The Windows study used the same 18,573-file tree on both storage routes. CopyWiz finished sooner on the HDD route, and robocopy finished sooner on NVMe.</p>
+            <table class="study-table">
+              <caption>Historical Windows medians to process exit</caption>
+              <thead><tr><th scope="col">Route</th><th scope="col">CopyWiz</th><th scope="col">robocopy /MT:8</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">SSD to HDD</th><td><strong>28.44 s</strong></td><td>42.19 s</td></tr>
+                <tr><th scope="row">NVMe to NVMe</th><td>3.55 s</td><td><strong>2.89 s</strong></td></tr>
+              </tbody>
+            </table>
+            <div class="research-links">
+              <a class="button" href="https://github.com/BatchRouter/CoreWiz/tree/main/research/copywiz">Read the CopyWiz study</a>
+              <a href="https://github.com/BatchRouter/CoreWiz/blob/main/research/copywiz/copywiz-file-copy-study.pdf">Technical report (PDF)</a>
+            </div>
+          </article>
+          <article class="study-card" aria-labelledby="archive-research-title">
+            <h3 id="archive-research-title">ZipWiz archive research</h3>
+            <p>The Windows study measured archive size, creation time, and restore time on public inputs. It used a fixed CPU core and verified each restored file by path, size, and SHA-256.</p>
+            <dl class="research-stats">
+              <div><dt>Programs</dt><dd>7</dd></div>
+              <div><dt>Public inputs</dt><dd>3</dd></div>
+              <div><dt>Verified restores</dt><dd>117</dd></div>
+            </dl>
+            <p class="research-note">The inputs were ripgrep, Silesia Dickens, and Hamburg weather records. The counts include warm-ups. The comparison used the ZipWiz lab encoder.</p>
+            <div class="research-links">
+              <a class="button" href="https://github.com/BatchRouter/CoreWiz/tree/main/research/zipwiz/combinations">Read the ZipWiz study</a>
+              <a href="https://github.com/BatchRouter/CoreWiz/blob/main/research/zipwiz/combinations/program-finals.md">Windows comparison</a>
+              <a href="https://github.com/BatchRouter/CoreWiz/blob/main/research/zipwiz/combinations/results/program-finals-ripgrep.csv">Raw ripgrep trials</a>
+            </div>
+          </article>
         </div>
       </div>
     </section>
