@@ -34,9 +34,11 @@ pub fn configure(context: &egui::Context) {
     context.data_mut(|data| data.insert_temp(palette_id(), Palette::LEGACY));
 }
 
-/// Apply the shared style in `product`'s colours. Shared controls such as
-/// [`Header`] and [`Button`] then draw in that palette.
+/// Apply the shared style in `product`'s colours and the websites' Inter
+/// typeface. Shared controls such as [`Header`] and [`Button`] then draw in
+/// that palette.
 pub fn configure_product(context: &egui::Context, product: Product) {
+    fonts::install(context);
     let palette = product.palette();
     let mut style = style(&palette);
     style.visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, palette.line);
@@ -116,6 +118,7 @@ pub fn activity_bar(ui: &mut egui::Ui) {
 }
 
 pub mod button;
+pub mod fonts;
 pub mod header;
 pub mod icons;
 pub mod mark;

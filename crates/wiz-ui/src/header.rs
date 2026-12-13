@@ -2,16 +2,16 @@
 //!
 //! Left: the product mark and name, then the app's primary actions or views.
 //! Right: secondary actions and menus. The bar uses the product palette's
-//! `panel` fill with a `line` border below, like the websites' header.
+//! `bg` fill with a `line` border below, like the websites' header.
 
-use egui::{Align, Frame, Layout, Margin, RichText, Stroke, Ui, Vec2, vec2};
+use egui::{Align, Frame, Layout, Margin, Stroke, Ui, Vec2, vec2};
 
 use crate::palette::Product;
 
 /// Header height, excluding the bottom border.
 pub const HEIGHT: f32 = 52.0;
 /// Size of the product mark in the header.
-pub const MARK_SIZE: f32 = 28.0;
+pub const MARK_SIZE: f32 = 32.0;
 /// Below this width the product name is hidden and only the mark shows.
 pub const COMPACT_WIDTH: f32 = 620.0;
 
@@ -81,7 +81,7 @@ impl Header {
             .show_separator_line(false)
             .frame(
                 Frame::new()
-                    .fill(palette.panel)
+                    .fill(palette.bg)
                     .inner_margin(Margin::symmetric(16, 0))
                     .stroke(Stroke::NONE),
             )
@@ -111,10 +111,9 @@ impl Header {
                 if !compact {
                     ui.add_space(4.0);
                     ui.label(
-                        RichText::new(self.product.name())
+                        crate::fonts::weight(self.product.name(), crate::fonts::BRAND)
                             .size(18.0)
-                            .color(palette.text)
-                            .strong(),
+                            .color(palette.text),
                     );
                 }
                 add_contents(&mut HeaderBar { ui })

@@ -190,6 +190,12 @@ fn colors(palette: &Palette, role: Role, response: &Response) -> Colors {
 impl Widget for Button<'_> {
     fn ui(self, ui: &mut Ui) -> Response {
         let font = TextStyle::Button.resolve(ui.style());
+        let weight = if self.role == Role::Primary {
+            crate::fonts::BRAND
+        } else {
+            crate::fonts::LABEL
+        };
+        let font = crate::fonts::font(font.size, weight);
         let galley = self.show_label.then(|| {
             ui.painter()
                 .layout_no_wrap(self.label.to_owned(), font, Color32::PLACEHOLDER)

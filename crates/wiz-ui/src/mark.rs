@@ -22,19 +22,31 @@ pub fn show(ui: &mut Ui, product: Product, size: f32) -> Response {
 pub fn paint(painter: &Painter, rect: Rect, product: Product) {
     let size = rect.width().min(rect.height());
     let palette = product.palette();
-    let tile = blend(palette.panel, palette.line, 0.3);
+    let (tile, border) = tile(product);
     let ink = Ink {
         painter,
         origin: rect.center() - Vec2::splat(size * 0.5),
         scale: size / 64.0,
     };
+    let outline = border.map_or(Stroke::NONE, |color| {
+        Stroke::new((ink.scale).max(1.0), color)
+    });
     painter.rect(
         Rect::from_min_max(ink.at(1.0, 1.0), ink.at(63.0, 63.0)),
         ink.radius(14.0),
         tile,
-        Stroke::new(1.0_f32, blend(palette.line, palette.accent, 0.3)),
+        outline,
         egui::StrokeKind::Inside,
     );
+    if product == Product::ZipWiz {
+        // The ZipWiz mark's inner ring.
+        painter.rect_stroke(
+            Rect::from_min_max(ink.at(6.5, 6.5), ink.at(57.5, 57.5)),
+            ink.radius(10.0),
+            Stroke::new((0.35 * ink.scale).max(0.6), hex(0x264c4a)),
+            egui::StrokeKind::Middle,
+        );
+    }
     let accent = palette.accent;
     let soft = blend(accent, tile, 0.3);
     let light = blend(accent, Color32::WHITE, 0.45);
@@ -124,6 +136,23 @@ pub fn paint(painter: &Painter, rect: Rect, product: Product) {
             );
         }
     }
+}
+
+/// Tile fill and border of each site mark, measured from its SVG or PNG.
+const fn tile(product: Product) -> (Color32, Option<Color32>) {
+    match product {
+        Product::SpaceWiz => (hex(0x141b22), None),
+        Product::SearchWiz => (hex(0x1e242f), None),
+        Product::CopyWiz => (hex(0x1d1710), None),
+        Product::ZipWiz => (hex(0x0e1a20), Some(hex(0x376a62))),
+        Product::McpWiz => (hex(0x111c2c), Some(hex(0x39557f))),
+        Product::CoreWiz => (hex(0x202d43), Some(hex(0x82c9ff))),
+        Product::StartWiz => (hex(0x3c3724), Some(hex(0xf7d56f))),
+    }
+}
+
+const fn hex(rgb: u32) -> Color32 {
+    Color32::from_rgb((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8)
 }
 
 struct Ink<'a> {
