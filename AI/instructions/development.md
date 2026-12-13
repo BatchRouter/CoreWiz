@@ -11,3 +11,9 @@ Develop against the current official `dev`. Keep commits scoped to the owning re
 Build CoreWiz on stable Rust. Keep `Cargo.lock` updated and review changes exposed to consumers. Run formatting, Clippy, tests and a package verification as documented in [the README](../../README.md). Native CI checks Windows, Linux and both macOS architectures.
 
 Use reproducible fixtures for storage changes and measurements. Test clean installations and upgrades for renamed apps, file paths, startup integrations, and data formats. Preserve existing settings and data across supported upgrades and check recovery after interrupted operations.
+
+## Public Wiz source boundary
+
+The Wiz suite is a public open-source project published by BatchRouter. Keep its repositories, libraries, documentation, websites, research, benchmark inputs and release packages within the Wiz project. Shared source belongs here when it is cleared for public Wiz use. Use the public BatchRouter name and homepage for publisher attribution.
+
+For a new report or release, trace the material to the public Wiz revision, public external source, or synthetic fixture it came from. Keep private BatchRouter application code, operational data, internal tools, credentials and workspace content out of the public tree and artifacts. Bootstrap and document only the Wiz projects listed in the suite inventory.

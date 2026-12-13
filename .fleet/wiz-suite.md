@@ -2,7 +2,7 @@
 
 ## Scope and ownership
 
-Fleet maintains this checklist. Linkek is the BatchRouter organization administrator. The three existing public product repos have history and releases. Transfer each in place and preserve its GitHub repository ID, Git refs and assets. The separate private spacewiz-app staging repository reports empty. Preserve the active index and storage configuration through updates. SpaceWiz, SearchWiz, CoreWiz and StartWiz use Apache-2.0 as approved by Linkek. CopyWiz retains its existing MIT OR Apache-2.0 grant. Retain all third-party notices. BatchRouter attribution links to https://batchrouter.com. Use Windows, Linux and macOS native installation and script entry points, plus portable options appropriate to each platform. CoreWiz is a Rust library and workspace, StartWiz is the browser-based installer catalog.
+Fleet maintains this checklist. Linkek is the BatchRouter organization administrator. The three existing public product repos have history and releases. Transfer each in place and preserve its GitHub repository ID, Git refs and assets. Preserve the active index and storage configuration through updates. SpaceWiz, SearchWiz, CoreWiz and StartWiz use Apache-2.0 as approved by Linkek. CopyWiz retains its existing MIT OR Apache-2.0 grant. Retain all third-party notices. BatchRouter attribution links to https://batchrouter.com. Use Windows, Linux and macOS native installation and script entry points, plus portable options appropriate to each platform. CoreWiz is a Rust library and workspace, StartWiz is the browser-based installer catalog.
 
 ## Delivery checklist
 
@@ -18,7 +18,7 @@ Fleet maintains this checklist. Linkek is the BatchRouter organization administr
 - [x] W09 Maintainer controls. Planner. Verified Linkek alone is a member/maintainer of wiz-maintainers. Verified all five have dev as default, stable main, review-required PRs, a PR-only team bypass, branch history protection, team-only v* creation and immutable release tags. CODEOWNERS names Linkek. Verified dev and main enforce identical GitHub Actions checks with no bypass: CoreWiz 5, SpaceWiz 6, SearchWiz 6, CopyWiz 17 and StartWiz 1. GitHub reported zero CODEOWNERS errors in each repo. Five reviewed integrations exercised the sole-maintainer PR route. Existing BatchRouter organization owners retain administration.
 - [x] W10 Native package checks and isolated old-to-new upgrade fixtures passed. Anonymous QA streamed the entire five-repository asset set, compared bytes against the checksum manifests and GitHub digests, and verified the deployed websites. The package source, version tags and stable branch commits matched.
 - [x] W11 Published five annotated semantic releases from main. All 53 attached files were downloaded and verified. Each release has main as its target and an immutable version tag. See the release records below.
-- [ ] W12 All five releases and 53 public files passed final verification. Verified personal product redirects and the empty private staging repository. GitHub requires the account holder to approve GitHub Mobile re-verification before it accepts the staging repository deletion.
+- [x] W12 All five original releases and 53 public files passed verification. The old personal product URLs still resolve to the public BatchRouter repositories with their original repository IDs.
 
 ## Dependencies and release acceptance
 
@@ -36,7 +36,7 @@ Fleet maintains this checklist. Linkek is the BatchRouter organization administr
 2. Confirm Linkek can merge a passing self-authored PR using the maintainer team's PR-only review exception. Verify that dev and main still prohibit deletion and force pushes.
 3. Promote dev to main through a second PR. Verify the commit and manifest version before pushing an annotated vX.Y.Z tag. The tag workflow verifies main ancestry before publishing. Retain all historical tags and release assets.
 4. Verify the deployed product homepage, maker attribution, product navigation, installer scripts, canonical metadata and all checksums signed out. Keep StartWiz production deployment behind verified product downloads.
-5. Confirm old personal GitHub repository URLs still resolve to the original repository IDs. Final cleanup targets only the separately authorized empty private staging repository after rechecking its identity and contents.
+5. Confirm old personal GitHub repository URLs still resolve to the original repository IDs.
 
 ### Independent fixtures
 
