@@ -1,0 +1,239 @@
+#!/usr/bin/env python3
+"""Refresh or check the static shared Wiz navigation across public checkouts."""
+
+import argparse
+from dataclasses import dataclass
+from html import escape
+from html.parser import HTMLParser
+from pathlib import Path
+import re
+from string import Template
+
+
+CORE = Path(__file__).resolve().parents[1]
+PRESENTATION = CORE / "presentation"
+PAGES = "https://batchrouter.github.io"
+GITHUB = "https://github.com/BatchRouter"
+SUITE = f"{PAGES}/StartWiz/#downloads"
+ASSETS = {
+    "wiz-shell.css": "wiz-shell.css",
+    "wiz-inter.woff2": "fonts/wiz-inter.woff2",
+    "Inter-LICENSE.txt": "fonts/Inter-LICENSE.txt",
+}
+TEXT_ASSETS = {"wiz-shell.css", "Inter-LICENSE.txt"}
+
+
+@dataclass(frozen=True)
+class Project:
+    name: str
+    mark: str
+    docs: str
+    action: str
+    target: str
+    site: str = "site"
+    articles: tuple[str, ...] = ()
+    license: str = "LICENSE"
+
+
+PROJECTS = {
+    project.name: project
+    for project in (
+        Project("StartWiz", "startwiz-mark.png", "#verify", "Downloads", "downloads", site="src"),
+        Project("SpaceWiz", "spacewiz.svg", f"{GITHUB}/SpaceWiz#readme", "Download", "download"),
+        Project("SearchWiz", "searchwiz.svg", f"{GITHUB}/SearchWiz#readme", "Install", "install"),
+        Project(
+            "CopyWiz", "copywiz.svg", "research.html", "Install", "download",
+            articles=("research.html",), license="LICENSE-APACHE",
+        ),
+        Project(
+            "ZipWiz", "zipwiz.png", "#features", "Download", "download",
+            articles=(
+                "research/index.html",
+                "research/release/index.html",
+                "research/lab/combinations/benchmarks.html",
+                "research/lab/combinations/combinations.html",
+                "research/lab/combinations/scores.html",
+                "research/lab/combinations/software.html",
+                "research/lab/combinations/top5.html",
+            ),
+        ),
+        Project("McpWiz", "mcpwiz.png", f"{GITHUB}/McpWiz/blob/main/docs/clients.md", "Install", "install"),
+        Project(
+            "CoreWiz", "corewiz-mark.png", f"{GITHUB}/CoreWiz/blob/main/AI/instructions/README.md",
+            "Set up", "setup",
+        ),
+    )
+}
+
+
+class Landmarks(HTMLParser):
+    def __init__(self, source):
+        super().__init__()
+        self.ids = []
+        self.main = []
+        self.feed(source)
+        self.close()
+
+    def handle_starttag(self, tag, attributes):
+        attrs = dict(attributes)
+        if identifier := attrs.get("id"):
+            self.ids.append(identifier)
+        if tag == "main":
+            self.main.append(attrs)
+
+
+def markers(name):
+    return f"<!-- wiz:{name} -->", f"<!-- /wiz:{name} -->"
+
+
+def fill_block(source, name, content):
+    start, end = markers(name)
+    if source.count(start) != 1 or source.count(end) != 1:
+        raise ValueError(f"expected exactly one {name} marker pair")
+    pattern = rf"^([ \t]*){re.escape(start)}[ \t]*(\r?\n).*?^\1{re.escape(end)}[ \t]*(?=\r?$)"
+    match = re.search(pattern, source, flags=re.MULTILINE | re.DOTALL)
+    if match is None:
+        raise ValueError(f"put the {name} markers on separate lines with matching indentation")
+    indent, newline = match.groups()
+    block = newline.join(indent + line for line in (start, *content.splitlines(), end))
+    return source[:match.start()] + block + source[match.end():]
+
+
+def asset_link(source, href, newline):
+    start, end = markers("assets")
+    if start not in source and end not in source:
+        head_end = re.search(r"^([ \t]*)</head>", source, flags=re.MULTILINE | re.IGNORECASE)
+        if head_end is None:
+            raise ValueError("expected </head> at the start of a line")
+        indent = head_end[1] + "  "
+        empty_block = f"{indent}{start}{newline}{indent}{end}{newline}"
+        source = source[:head_end.start()] + empty_block + source[head_end.start():]
+    return fill_block(source, "assets", f'<link rel="stylesheet" href="{href}">')
+
+
+def product_links(current):
+    links = []
+    for name in PROJECTS:
+        selected = ' aria-current="page"' if name == current else ""
+        links.append(f'          <li><a href="{PAGES}/{name}/"{selected}>{name}</a></li>')
+    return "\n".join(links)
+
+
+def render_page(source, project, page, header, footer):
+    landmarks = Landmarks(source)
+    if len(landmarks.main) != 1:
+        raise ValueError("expected exactly one main landmark")
+    main = landmarks.main[0]
+    if not main.get("id") or main.get("tabindex") != "-1" or landmarks.ids.count(main["id"]) != 1:
+        raise ValueError('give <main> a unique id and tabindex="-1" for the skip link')
+    if page == Path("index.html"):
+        targets = [project.target]
+        if project.docs.startswith("#"):
+            targets.append(project.docs[1:])
+        for target in targets:
+            if landmarks.ids.count(target) != 1:
+                raise ValueError(f"expected a unique #{target} navigation target")
+
+    prefix = "../" * (len(page.parts) - 1) or "./"
+    at_home = page == Path("index.html")
+    docs = project.docs
+    if not docs.startswith("https://") and not (at_home and docs.startswith("#")):
+        docs = prefix + docs
+    source_url = f"{GITHUB}/{project.name}"
+    values = {
+        "product_key": project.name.lower(),
+        "product_name": project.name,
+        "home_href": prefix,
+        "main_id": main["id"],
+        "mark_href": f"{prefix}assets/{project.mark}",
+        "suite_href": SUITE,
+        "docs_href": docs,
+        "source_href": source_url,
+        "action_href": f"{'' if at_home else prefix}#{project.target}",
+        "action_label": project.action,
+        "license_href": f"{source_url}/blob/main/{project.license}",
+        "sitemap_href": f"{prefix}sitemap.xml",
+    }
+    values = {key: escape(value, quote=True) for key, value in values.items()}
+    values["product_links"] = product_links(project.name if at_home else None)
+
+    newline = "\r\n" if "\r\n" in source else "\n"
+    source = fill_block(source, "header", header.substitute(values))
+    source = fill_block(source, "footer", footer.substitute(values))
+    return asset_link(source, f"{prefix}assets/wiz-shell.css", newline)
+
+
+def plan_project(root, project, header, footer):
+    site = root / project.site
+    mark = site / "assets" / project.mark
+    if not mark.is_file():
+        raise ValueError(f"missing product mark {mark}")
+    required = {site / name for name in ("index.html", *project.articles)}
+    for path in sorted(required):
+        if not path.is_file():
+            raise ValueError(f"missing published page {path}")
+    if not project.docs.startswith(("#", "https://")) and not (site / project.docs).is_file():
+        raise ValueError(f"missing local Docs destination {project.docs}")
+
+    output = {}
+    shell_markers = (*markers("header"), *markers("footer"), *markers("assets"))
+    for path in sorted(site.rglob("*.html")):
+        source = path.read_bytes().decode("utf-8")
+        if path not in required and not any(marker in source for marker in shell_markers):
+            continue
+        try:
+            rendered = render_page(source, project, path.relative_to(site), header, footer)
+        except ValueError as error:
+            raise ValueError(f"{path}: {error}") from error
+        output[path] = rendered.encode("utf-8")
+    return output
+
+
+def asset_bytes(path):
+    data = path.read_bytes()
+    # Git can translate text files to CRLF in a Windows checkout.
+    return data.replace(b"\r\n", b"\n") if path.name in TEXT_ASSETS else data
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="report drift without writing any files")
+    parser.add_argument("--workspace", type=Path, default=CORE / "projects",
+                        help="directory containing the other public checkouts (default: CoreWiz/projects)")
+    parser.add_argument("projects", nargs="*", metavar="PROJECT",
+                        help="public project name(s), or all seven by default")
+    args = parser.parse_args(argv)
+    if unknown := set(args.projects).difference(PROJECTS):
+        parser.error(f"unknown project(s): {', '.join(sorted(unknown))}")
+
+    header = Template((PRESENTATION / "header.html").read_text(encoding="utf-8"))
+    footer = Template((PRESENTATION / "footer.html").read_text(encoding="utf-8"))
+    assets = {name: asset_bytes(PRESENTATION / path) for name, path in ASSETS.items()}
+    output = {}
+    for name in (dict.fromkeys(args.projects) if args.projects else PROJECTS):
+        project = PROJECTS[name]
+        root = CORE if name == "CoreWiz" else args.workspace.resolve() / name
+        output.update(plan_project(root, project, header, footer))
+        for filename, data in assets.items():
+            output[root / project.site / "assets" / filename] = data
+
+    read_output = asset_bytes if args.check else Path.read_bytes
+    changed = [path for path, data in output.items() if not path.is_file() or read_output(path) != data]
+    for path in changed:
+        if args.check:
+            print(f"Drift: {path}")
+        else:
+            path.write_bytes(output[path])
+            print(f"Updated {path}")
+    if args.check:
+        print(f"Checked {len(output)} files; {len(changed)} out of sync.")
+    else:
+        print(f"Synchronized {len(output)} files; {len(changed)} updated.")
+    return int(args.check and bool(changed))
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError) as error:
+        raise SystemExit(str(error)) from error

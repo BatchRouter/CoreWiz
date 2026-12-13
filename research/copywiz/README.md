@@ -1,3 +1,5 @@
+[CoreWiz](../../README.md#research-and-benchmarks) / CopyWiz research
+
 # CopyWiz file-copy research
 
 The CopyWiz project investigated how file size, concurrency and storage change copy performance. BatchRouter publishes the four original engineering notes, a Windows experiment log, a reusable benchmark harness, and the 18 baseline medians collected here. [Technical report (PDF)](copywiz-file-copy-study.pdf) · [Published medians (CSV)](windows-baseline.csv) · [External research](references.md)

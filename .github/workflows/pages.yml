@@ -8,6 +8,9 @@ on:
     paths:
       - 'site/**'
       - 'scripts/check-site.py'
+      - 'scripts/sync-presentation.py'
+      - 'scripts/sync-discovery.py'
+      - 'presentation/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
@@ -28,6 +31,11 @@ jobs:
         with:
           persist-credentials: false
       - run: python3 scripts/check-site.py
+      - name: Check the published design and discovery metadata
+        run: |
+          python3 scripts/sync-presentation.py --check CoreWiz
+          python3 scripts/sync-discovery.py --check --project CoreWiz
+          python3 -B -m unittest discover -s presentation -p 'test_*.py'
 
   build:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
