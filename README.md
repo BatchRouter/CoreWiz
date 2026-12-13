@@ -81,6 +81,7 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 | [CopyWiz](https://github.com/BatchRouter/CopyWiz) | Copy and verify large file transfers |
 | [SpaceWiz](https://github.com/BatchRouter/SpaceWiz) | Explore disk usage and review cleanup |
 | [ZipWiz](https://github.com/BatchRouter/ZipWiz) | Create, inspect, verify, and extract lossless archives |
+| [McpWiz](https://github.com/BatchRouter/McpWiz) | Use the Wiz command-line tools from an MCP client in a selected folder |
 | [StartWiz](https://github.com/BatchRouter/StartWiz) | Browse the Wiz tools and their installers |
 
 [Installer portal](https://batchrouter.github.io/StartWiz/) · [BatchRouter](https://batchrouter.com)
