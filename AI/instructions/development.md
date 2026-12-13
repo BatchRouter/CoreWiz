@@ -6,6 +6,8 @@ Use [Wiz Mounts](../../crates/wiz-mounts/src/lib.rs) for byte-preserving Linux m
 
 Use [repositories.json](../../repositories.json) for canonical repository names. Start with `node scripts/bootstrap.mjs` to clone missing projects. Pass `--update` only when a fast-forward of clean tracking `dev` checkouts is intended. Inspect `git status --short --branch` and the configured remote before editing each checkout. Use separate worktrees when changing an occupied branch.
 
+To use the released Wiz tools from an MCP client, start McpWiz with `--root` pointing to the project folder. A default connection can inspect disk usage, search filenames and read archives. [McpWiz client setup](https://batchrouter.github.io/McpWiz/#connect)
+
 Develop against the current official `dev`. Keep commits scoped to the owning repository. For a change across the library and its consumers, review and commit CoreWiz first, make the reviewed revision reachable on GitHub, and update each application's Git dependency and lockfile. Run that application's normal entry points and its locked native tests.
 
 Build CoreWiz on stable Rust. Keep `Cargo.lock` updated and review changes exposed to consumers. Run formatting, Clippy, tests and a package verification as documented in [the README](../../README.md). Native CI checks Windows, Linux and both macOS architectures.
