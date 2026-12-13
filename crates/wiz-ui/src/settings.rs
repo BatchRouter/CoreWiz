@@ -1,0 +1,467 @@
+//! Settings layout shared by the Wiz desktop apps.
+//!
+//! Settings are grouped into pages. A sidebar lists the pages under a search
+//! box, and the selected page fills the space beside it. Each page groups
+//! related controls in cards. Apps keep their own pages, wording and logic.
+
+use egui::{
+    Align, Color32, CornerRadius, Event, Frame, Id, Key, KeyboardShortcut, Layout, Margin,
+    ModifierNames, Modifiers, Rect, Response, RichText, Sense, Stroke, StrokeKind, Ui, WidgetInfo,
+    WidgetType, vec2,
+};
+
+use crate::{ACCENT, BG, CONTROL_HEIGHT, LINE, MUTED, SURFACE, TEXT};
+
+/// Width of the page sidebar.
+pub const SIDEBAR_WIDTH: f32 = 196.0;
+const SELECTED: Color32 = Color32::from_rgb(36, 48, 58);
+const CARD_RADIUS: u8 = 9;
+
+/// One page of settings.
+#[derive(Clone, Copy, Debug)]
+pub struct SettingsPage<'a> {
+    /// Stable identifier, used to remember the selection.
+    pub id: &'a str,
+    pub title: &'a str,
+    /// Other words that find this page in the sidebar search, such as the
+    /// names of the settings it contains.
+    pub keywords: &'a [&'a str],
+}
+
+impl SettingsPage<'_> {
+    /// Whether every word of `query` appears in the title or a keyword,
+    /// ignoring case.
+    pub fn matches(&self, query: &str) -> bool {
+        let query = query.to_lowercase();
+        let title = self.title.to_lowercase();
+        let keywords: Vec<String> = self
+            .keywords
+            .iter()
+            .map(|word| word.to_lowercase())
+            .collect();
+        query.split_whitespace().all(|word| {
+            title.contains(word) || keywords.iter().any(|keyword| keyword.contains(word))
+        })
+    }
+}
+
+/// Selection and search text of a settings view. Keep it for as long as the
+/// settings stay open.
+#[derive(Clone, Debug, Default)]
+pub struct SettingsState {
+    selected: Option<String>,
+    query: String,
+}
+
+impl SettingsState {
+    /// Open the settings on a given page.
+    pub fn on_page(id: &str) -> Self {
+        Self {
+            selected: Some(id.to_owned()),
+            query: String::new(),
+        }
+    }
+
+    pub fn select(&mut self, id: &str) {
+        self.selected = Some(id.to_owned());
+    }
+
+    /// The selected page, or the first page when none is selected yet.
+    pub fn selected<'p>(&self, pages: &'p [SettingsPage<'p>]) -> Option<&'p SettingsPage<'p>> {
+        self.selected
+            .as_deref()
+            .and_then(|id| pages.iter().find(|page| page.id == id))
+            .or_else(|| pages.first())
+    }
+
+    pub fn query(&self) -> &str {
+        &self.query
+    }
+}
+
+/// Draw the sidebar and the selected page. `page` receives the selected
+/// page's ID and draws its contents below the page title. Returns what
+/// `page` returned, or `None` when no page matches the search.
+pub fn settings_view<R>(
+    ui: &mut Ui,
+    state: &mut SettingsState,
+    pages: &[SettingsPage<'_>],
+    page: impl FnOnce(&mut Ui, &str) -> R,
+) -> Option<R> {
+    let height = ui.available_height();
+    let mut result = None;
+    ui.horizontal_top(|ui| {
+        ui.allocate_ui_with_layout(
+            vec2(SIDEBAR_WIDTH, height),
+            Layout::top_down(Align::Min),
+            |ui| sidebar(ui, state, pages),
+        );
+        ui.add_space(6.0);
+        let rest = vec2(ui.available_width(), height);
+        ui.allocate_ui_with_layout(rest, Layout::top_down(Align::Min), |ui| {
+            let visible: Vec<_> = pages.iter().filter(|p| p.matches(&state.query)).collect();
+            let Some(current) = state
+                .selected(pages)
+                .filter(|current| visible.iter().any(|page| page.id == current.id))
+            else {
+                ui.label(RichText::new("No settings match your search.").color(MUTED));
+                return;
+            };
+            ui.label(RichText::new(current.title).size(19.0).strong());
+            ui.add_space(4.0);
+            egui::ScrollArea::vertical()
+                .id_salt(("wiz_settings_page", current.id))
+                .auto_shrink([false, false])
+                .show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    result = Some(page(ui, current.id));
+                });
+        });
+    });
+    result
+}
+
+fn sidebar(ui: &mut Ui, state: &mut SettingsState, pages: &[SettingsPage<'_>]) {
+    Frame::new()
+        .fill(BG)
+        .stroke(Stroke::new(1.0_f32, LINE))
+        .corner_radius(CornerRadius::same(CARD_RADIUS))
+        .inner_margin(Margin::same(8))
+        .show(ui, |ui| {
+            ui.set_min_size(vec2(ui.available_width(), ui.available_height()));
+            let search = crate::text_edit(ui, &mut state.query)
+                .id(Id::new("wiz_settings_search"))
+                .hint_text("Search settings")
+                .desired_width(f32::INFINITY)
+                .show(ui)
+                .response;
+            search
+                .widget_info(|| WidgetInfo::labeled(WidgetType::TextEdit, true, "Search settings"));
+            ui.add_space(4.0);
+            let visible: Vec<&SettingsPage<'_>> = pages
+                .iter()
+                .filter(|page| page.matches(&state.query))
+                .collect();
+            // While searching, follow the results so the page beside the
+            // sidebar always shows a match.
+            if !visible.is_empty()
+                && !visible
+                    .iter()
+                    .any(|page| Some(page.id) == state.selected(pages).map(|p| p.id))
+            {
+                state.select(visible[0].id);
+            }
+            let position = visible
+                .iter()
+                .position(|page| Some(page.id) == state.selected(pages).map(|p| p.id));
+            if search.has_focus() || ui.memory(|memory| memory.focused().is_none()) {
+                let (up, down) = ui.input_mut(|input| {
+                    (
+                        input.consume_key(Modifiers::NONE, Key::ArrowUp),
+                        input.consume_key(Modifiers::NONE, Key::ArrowDown),
+                    )
+                });
+                if let Some(position) = position {
+                    let next = if up {
+                        position.saturating_sub(1)
+                    } else if down {
+                        (position + 1).min(visible.len() - 1)
+                    } else {
+                        position
+                    };
+                    state.select(visible[next].id);
+                }
+            }
+            if visible.is_empty() {
+                ui.label(RichText::new("No matching pages").small().color(MUTED));
+            }
+            for page in visible {
+                let selected = state.selected(pages).is_some_and(|p| p.id == page.id);
+                if nav_item(ui, page.title, selected).clicked() {
+                    state.select(page.id);
+                }
+            }
+        });
+}
+
+fn nav_item(ui: &mut Ui, title: &str, selected: bool) -> Response {
+    let (rect, response) =
+        ui.allocate_exact_size(vec2(ui.available_width(), CONTROL_HEIGHT), Sense::click());
+    response
+        .widget_info(|| WidgetInfo::selected(WidgetType::SelectableLabel, true, selected, title));
+    if ui.is_rect_visible(rect) {
+        let painter = ui.painter();
+        if selected {
+            painter.rect_filled(rect, 7, SELECTED);
+            let bar =
+                Rect::from_min_size(rect.min + vec2(0.0, 7.0), vec2(3.0, rect.height() - 14.0));
+            painter.rect_filled(bar, 2, ACCENT);
+        } else if response.hovered() {
+            painter.rect_filled(rect, 7, SURFACE);
+        }
+        if response.has_focus() {
+            painter.rect_stroke(rect, 7, Stroke::new(1.0_f32, ACCENT), StrokeKind::Inside);
+        }
+        let color = if selected { TEXT } else { MUTED };
+        painter.text(
+            rect.left_center() + vec2(12.0, 0.0),
+            egui::Align2::LEFT_CENTER,
+            title,
+            egui::TextStyle::Body.resolve(ui.style()),
+            color,
+        );
+    }
+    response
+}
+
+/// A bordered group of related settings with a title and an optional
+/// description.
+pub fn settings_card<R>(
+    ui: &mut Ui,
+    title: &str,
+    description: Option<&str>,
+    contents: impl FnOnce(&mut Ui) -> R,
+) -> R {
+    let inner = Frame::new()
+        .fill(SURFACE)
+        .stroke(Stroke::new(1.0_f32, LINE))
+        .corner_radius(CornerRadius::same(CARD_RADIUS))
+        .inner_margin(Margin::same(14))
+        .show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.label(RichText::new(title).strong());
+            if let Some(description) = description {
+                ui.label(RichText::new(description).small().color(MUTED));
+            }
+            ui.add_space(4.0);
+            contents(ui)
+        })
+        .inner;
+    ui.add_space(4.0);
+    inner
+}
+
+/// State of a [`shortcut_recorder`].
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ShortcutRecorder {
+    recording: bool,
+}
+
+impl ShortcutRecorder {
+    pub fn is_recording(&self) -> bool {
+        self.recording
+    }
+
+    /// Stop recording without a result, for example when settings close.
+    pub fn cancel(&mut self) {
+        self.recording = false;
+    }
+}
+
+/// What happened in a [`shortcut_recorder`] this frame.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Recording {
+    /// The user clicked the field and it now waits for keys.
+    Started,
+    /// A key was pressed together with Ctrl, Alt or Command.
+    Recorded(KeyboardShortcut),
+    /// Escape, a click elsewhere or [`ShortcutRecorder::cancel`].
+    Cancelled,
+}
+
+/// Format a shortcut the way the recorder shows it, such as `Ctrl+Shift+K`.
+pub fn format_shortcut(shortcut: &KeyboardShortcut) -> String {
+    shortcut.format(&ModifierNames::NAMES, cfg!(target_os = "macos"))
+}
+
+/// A field that shows `current` and records a new key combination: click it,
+/// press the keys, and it returns [`Recording::Recorded`]. Escape cancels.
+/// A combination needs Ctrl, Alt or Command; the app decides which keys it
+/// supports. Apps with a global shortcut should suspend it while recording,
+/// or the system delivers that combination to the shortcut instead.
+pub fn shortcut_recorder(
+    ui: &mut Ui,
+    recorder: &mut ShortcutRecorder,
+    current: &str,
+    enabled: bool,
+) -> Option<Recording> {
+    let size = vec2(190.0_f32.min(ui.available_width()), CONTROL_HEIGHT);
+    let (rect, response) = ui.allocate_exact_size(
+        size,
+        if enabled {
+            Sense::click()
+        } else {
+            Sense::hover()
+        },
+    );
+    let mut event = None;
+    if enabled && response.clicked() && !recorder.recording {
+        recorder.recording = true;
+        response.request_focus();
+        event = Some(Recording::Started);
+    }
+    let mut held = Modifiers::NONE;
+    if recorder.recording {
+        if !enabled || (response.lost_focus() && event.is_none()) {
+            recorder.recording = false;
+            return Some(Recording::Cancelled);
+        }
+        response.request_focus();
+        // Take every key event so no other control reacts while recording.
+        let events = ui.input_mut(|input| {
+            held = input.modifiers;
+            let keys: Vec<(Key, Modifiers)> = input
+                .events
+                .iter()
+                .filter_map(|event| match event {
+                    Event::Key {
+                        key,
+                        pressed: true,
+                        repeat: false,
+                        modifiers,
+                        ..
+                    } => Some((*key, *modifiers)),
+                    _ => None,
+                })
+                .collect();
+            input
+                .events
+                .retain(|event| !matches!(event, Event::Key { .. } | Event::Text(_)));
+            keys
+        });
+        for (key, modifiers) in events {
+            if key == Key::Escape && modifiers.is_none() {
+                recorder.recording = false;
+                return Some(Recording::Cancelled);
+            }
+            if modifiers.ctrl || modifiers.alt || modifiers.mac_cmd || modifiers.command {
+                recorder.recording = false;
+                response.surrender_focus();
+                return Some(Recording::Recorded(KeyboardShortcut::new(modifiers, key)));
+            }
+        }
+        ui.ctx().request_repaint();
+    }
+    let label = if recorder.recording {
+        let names = ModifierNames::NAMES.format(&held, cfg!(target_os = "macos"));
+        if names.is_empty() {
+            "Press the keys…".to_owned()
+        } else {
+            format!("{names}+…")
+        }
+    } else {
+        current.to_owned()
+    };
+    response.widget_info(|| {
+        WidgetInfo::labeled(
+            WidgetType::Button,
+            enabled,
+            if recorder.recording {
+                "Recording shortcut. Press the keys, or Escape to cancel"
+            } else {
+                "Shortcut. Click, then press the new keys"
+            },
+        )
+    });
+    if ui.is_rect_visible(rect) {
+        let painter = ui.painter();
+        let stroke = if recorder.recording || response.has_focus() {
+            Stroke::new(1.5_f32, ACCENT)
+        } else if response.hovered() && enabled {
+            Stroke::new(1.0_f32, MUTED)
+        } else {
+            Stroke::new(1.0_f32, LINE)
+        };
+        painter.rect_filled(rect, 7, BG);
+        painter.rect_stroke(rect, 7, stroke, StrokeKind::Inside);
+        let color = if !enabled || (recorder.recording && held.is_none()) {
+            MUTED
+        } else {
+            TEXT
+        };
+        painter.text(
+            rect.center(),
+            egui::Align2::CENTER_CENTER,
+            label,
+            egui::TextStyle::Monospace.resolve(ui.style()),
+            color,
+        );
+    }
+    if !recorder.recording && enabled {
+        response.on_hover_text("Click, then press the new key combination");
+    }
+    event
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PAGES: [SettingsPage<'static>; 3] = [
+        SettingsPage {
+            id: "sources",
+            title: "Search sources",
+            keywords: &["drives", "folders"],
+        },
+        SettingsPage {
+            id: "storage",
+            title: "Index storage",
+            keywords: &["move", "compact", "folder"],
+        },
+        SettingsPage {
+            id: "launch",
+            title: "Launch and startup",
+            keywords: &["shortcut", "sign in"],
+        },
+    ];
+
+    #[test]
+    fn pages_match_titles_and_keywords_word_by_word() {
+        assert!(PAGES[0].matches(""));
+        assert!(PAGES[0].matches("SEARCH"));
+        assert!(PAGES[0].matches("drive"));
+        assert!(PAGES[1].matches("folder compact"));
+        assert!(!PAGES[1].matches("folder shortcut"));
+        assert!(PAGES[2].matches("short"));
+    }
+
+    #[test]
+    fn selection_defaults_to_the_first_page() {
+        let mut state = SettingsState::default();
+        assert_eq!(state.selected(&PAGES).unwrap().id, "sources");
+        state.select("launch");
+        assert_eq!(state.selected(&PAGES).unwrap().id, "launch");
+        state.select("removed");
+        assert_eq!(state.selected(&PAGES).unwrap().id, "sources");
+        assert_eq!(
+            SettingsState::on_page("storage")
+                .selected(&PAGES)
+                .unwrap()
+                .id,
+            "storage"
+        );
+    }
+
+    #[test]
+    fn shortcuts_are_formatted_with_full_modifier_names() {
+        let shortcut = KeyboardShortcut::new(Modifiers::CTRL | Modifiers::SHIFT, Key::K);
+        #[cfg(not(target_os = "macos"))]
+        assert_eq!(format_shortcut(&shortcut), "Ctrl+Shift+K");
+        #[cfg(target_os = "macos")]
+        assert!(format_shortcut(&shortcut).ends_with('K'));
+    }
+
+    #[test]
+    fn a_settings_view_draws_without_a_window() {
+        let context = egui::Context::default();
+        let mut state = SettingsState::default();
+        let mut drawn = None;
+        let _ = context.run_ui(egui::RawInput::default(), |ui| {
+            drawn = settings_view(ui, &mut state, &PAGES, |ui, id| {
+                settings_card(ui, "Card", Some("Description"), |ui| ui.label(id));
+                id.to_owned()
+            });
+        });
+        assert_eq!(drawn.as_deref(), Some("sources"));
+    }
+}

@@ -1,5 +1,7 @@
 //! Shared visual defaults and form controls for the Wiz desktop apps.
 
+pub mod settings;
+
 use egui::{Color32, CornerRadius, FontId, Stroke, vec2};
 
 pub const BG: Color32 = Color32::from_rgb(17, 21, 28);

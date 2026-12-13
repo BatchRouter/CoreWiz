@@ -2,6 +2,10 @@
 
 Use [Wiz UI](../../crates/wiz-ui/src/lib.rs) for the shared egui palette, input height, text fields and indeterminate scan feedback. Verify changes in each affected app. Keep app-specific workflows and layouts with the app.
 
+### Settings
+
+Apps with settings use the layout in [Wiz UI settings](../../crates/wiz-ui/src/settings.rs): a sidebar of pages with a search box at its top, and the selected page beside it. Name pages by the job they cover, such as **Search sources** or **Launch and startup**, and give each page keywords for the settings it holds so search finds them. Group related controls in a settings card with a short description. Record key combinations with the shortcut recorder: the user clicks the field and presses the keys, and Escape keeps the current combination. Suspend a global shortcut while recording it. Apply a change right away when it is safe to; otherwise put one clearly labelled save action below the pages and say what it saves.
+
 Lead with the user's current task. Show progress when a scan or transfer takes time, give errors actionable context, and keep recovery actions reachable. For destructive filesystem actions, make the target and consequence clear before confirmation and describe the outcome afterward. Keep keyboard navigation, focus states, readable contrast and native scaling in the review.
 
 Use each product's public Wiz name consistently across UI, metadata and support links. Put platform-specific install options and commands next to the correct operating system. Verify installers, portable downloads, version labels and checksum links against the actual release. Link BatchRouter attribution to [batchrouter.com](https://batchrouter.com).
