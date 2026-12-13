@@ -427,15 +427,17 @@ fn draw(pen: &Pen<'_>, accent: &Pen<'_>, icon: Icon) {
             accent.path(&[(18.0, 15.0), (18.0, 21.0)]);
             accent.path(&[(15.0, 18.0), (21.0, 18.0)]);
         }
+        // Extract brings files down onto the disk; Add sends them up into
+        // the archive.
         Icon::Extract => {
-            tray(pen);
-            accent.path(&[(12.0, 15.0), (12.0, 3.5)]);
-            accent.path(&[(7.5, 8.0), (12.0, 3.5), (16.5, 8.0)]);
-        }
-        Icon::Add => {
             tray(pen);
             accent.path(&[(12.0, 3.5), (12.0, 15.0)]);
             accent.path(&[(7.5, 10.5), (12.0, 15.0), (16.5, 10.5)]);
+        }
+        Icon::Add => {
+            tray(pen);
+            accent.path(&[(12.0, 15.0), (12.0, 3.5)]);
+            accent.path(&[(7.5, 8.0), (12.0, 3.5), (16.5, 8.0)]);
         }
         Icon::Test => {
             pen.closed(&[
