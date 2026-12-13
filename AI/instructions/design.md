@@ -6,6 +6,12 @@ Lead with the user's current task. Show progress when a scan or transfer takes t
 
 Use each product's public Wiz name consistently across UI, metadata and support links. Put platform-specific install options and commands next to the correct operating system. Verify installers, portable downloads, version labels and checksum links against the actual release. Link BatchRouter attribution to [batchrouter.com](https://batchrouter.com).
 
+### App header, icons and colours
+
+Every Wiz desktop app opens with the [shared header](../../crates/wiz-ui/src/header.rs): the product mark and name on the left, then the app's view tabs or primary actions, and its secondary actions and menus on the right. Call `wiz_ui::configure_product` with the app's `Product` at startup so the header, buttons and scan feedback use that product's palette and the sites' Inter typeface ([fonts](../../crates/wiz-ui/src/fonts.rs)). Set emphasis with `wiz_ui::fonts::weight` (regular 400, labels 600, headings 680, product name 740) rather than egui's `strong()`, which only changes colour. The header matches the site header: page background with a line below, the 32 point site mark and the product name at 18 points and weight 740. The [palette tokens](../../crates/wiz-ui/src/palette.rs) match the websites' `data-wiz-product` colours in `presentation/wiz-shell.css`, and a test fails when they drift apart.
+
+Use `wiz_ui::Button` for header and toolbar actions: **primary** for the one main action (accent fill), **secondary** for other actions, **quiet** for low-emphasis actions and menus, and **tab** for view switches. Give each button an icon and a label; icon-only buttons are for familiar controls such as Back or Close, and their label becomes the tooltip. Draw icons from the [shared set](../../crates/wiz-ui/src/icons.rs) rather than per-app drawings: one 24-unit grid, one stroke weight, outlined, with at most one part in the detail colour. Add a missing icon to the shared set. Draw product marks with `wiz_ui::mark`, which redraws each website mark, its tile colour and border included, as vectors.
+
 ## Product sites and READMEs
 
 Use the same reading order across products. Start each README with its public name, the job it does, BatchRouter attribution, and links to the product site and downloads or source. Use these second-level headings in order.
