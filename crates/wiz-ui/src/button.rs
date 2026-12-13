@@ -195,7 +195,7 @@ impl Widget for Button<'_> {
         } else {
             crate::fonts::LABEL
         };
-        let font = crate::fonts::font(font.size, weight);
+        let font = crate::fonts::font(ui.ctx(), font.size, weight);
         let galley = self.show_label.then(|| {
             ui.painter()
                 .layout_no_wrap(self.label.to_owned(), font, Color32::PLACEHOLDER)

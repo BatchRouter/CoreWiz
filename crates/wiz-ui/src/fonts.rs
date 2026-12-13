@@ -56,7 +56,7 @@ pub fn install(context: &egui::Context) {
                 },
             }),
         );
-        let family = family(weight);
+        let family = nearest(weight);
         let fonts = std::iter::once(name.to_owned())
             .chain(fallback.iter().cloned())
             .collect();
@@ -65,8 +65,21 @@ pub fn install(context: &egui::Context) {
     context.set_fonts(definitions);
 }
 
-/// The installed family closest to `weight`.
-pub fn family(weight: f32) -> FontFamily {
+/// The family for the installed weight closest to `weight`. Falls back to
+/// the proportional family when Wiz Inter is not installed in `context`, for
+/// example in tests or apps that use [`crate::configure`].
+pub fn family(context: &egui::Context, weight: f32) -> FontFamily {
+    let family = nearest(weight);
+    if family == FontFamily::Proportional
+        || context.fonts(|fonts| fonts.definitions().families.contains_key(&family))
+    {
+        family
+    } else {
+        FontFamily::Proportional
+    }
+}
+
+fn nearest(weight: f32) -> FontFamily {
     let (_, name) = WEIGHTS
         .into_iter()
         .min_by(|a, b| (a.0 - weight).abs().total_cmp(&(b.0 - weight).abs()))
@@ -79,18 +92,18 @@ pub fn family(weight: f32) -> FontFamily {
 }
 
 /// A font of `size` points in the installed weight closest to `weight`.
-pub fn font(size: f32, weight: f32) -> FontId {
-    FontId::new(size, family(weight))
+pub fn font(context: &egui::Context, size: f32, weight: f32) -> FontId {
+    FontId::new(size, family(context, weight))
 }
 
 /// `text` in the installed weight closest to `weight`.
-pub fn weight(text: impl Into<RichText>, weight: f32) -> RichText {
-    text.into().family(family(weight))
+pub fn weight(context: &egui::Context, text: impl Into<RichText>, weight: f32) -> RichText {
+    text.into().family(family(context, weight))
 }
 
 /// A heading in the sites' heading weight.
-pub fn heading(text: impl Into<RichText>) -> RichText {
-    weight(text, HEADING)
+pub fn heading(context: &egui::Context, text: impl Into<RichText>) -> RichText {
+    weight(context, text, HEADING)
 }
 
 #[cfg(test)]
@@ -115,11 +128,21 @@ mod tests {
 
     #[test]
     fn weights_map_to_the_nearest_installed_family() {
-        assert_eq!(family(REGULAR), FontFamily::Proportional);
-        assert_eq!(family(430.0), FontFamily::Proportional);
-        assert_eq!(family(640.0), FontFamily::Name("Wiz Inter Label".into()));
-        assert_eq!(family(700.0), FontFamily::Name("Wiz Inter Heading".into()));
-        assert_eq!(family(900.0), FontFamily::Name("Wiz Inter Brand".into()));
+        assert_eq!(nearest(REGULAR), FontFamily::Proportional);
+        assert_eq!(nearest(430.0), FontFamily::Proportional);
+        assert_eq!(nearest(640.0), FontFamily::Name("Wiz Inter Label".into()));
+        assert_eq!(nearest(700.0), FontFamily::Name("Wiz Inter Heading".into()));
+        assert_eq!(nearest(900.0), FontFamily::Name("Wiz Inter Brand".into()));
+    }
+
+    #[test]
+    fn weights_fall_back_when_wiz_inter_is_not_installed() {
+        let plain = egui::Context::default();
+        let _ = plain.run_ui(egui::RawInput::default(), |_| {});
+        assert_eq!(family(&plain, BRAND), FontFamily::Proportional);
+        // Laying the fallback out must not panic. (This crate builds egui
+        // without its bundled fonts, so a plain context has no glyphs.)
+        let _ = width(&plain, heading(&plain, "Settings"));
     }
 
     #[test]
@@ -135,7 +158,11 @@ mod tests {
         assert!(inter_width > 0.0);
         // epaint 0.34 takes advances from the default instance, so every
         // weight lays out like the regular one; only the outlines differ.
-        assert_eq!(width(&wiz, weight(text, BRAND)), inter_width);
+        assert_eq!(width(&wiz, weight(&wiz, text, BRAND)), inter_width);
+        assert_eq!(
+            family(&wiz, BRAND),
+            FontFamily::Name("Wiz Inter Brand".into())
+        );
         assert!(
             (inter_width - default_width).abs() > 1.0,
             "Inter should lay out differently: {inter_width} vs {default_width}"

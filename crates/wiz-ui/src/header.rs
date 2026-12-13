@@ -111,7 +111,7 @@ impl Header {
                 if !compact {
                     ui.add_space(4.0);
                     ui.label(
-                        crate::fonts::weight(self.product.name(), crate::fonts::BRAND)
+                        crate::fonts::weight(ui.ctx(), self.product.name(), crate::fonts::BRAND)
                             .size(18.0)
                             .color(palette.text),
                     );
