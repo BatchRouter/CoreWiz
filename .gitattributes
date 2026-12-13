@@ -1,0 +1,2 @@
+# Count the published research pages as documentation, so GitHub reports the project as Rust.
+research/** linguist-documentation
