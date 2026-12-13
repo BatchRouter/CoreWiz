@@ -1,3 +1,5 @@
+[CoreWiz](../../../README.md#research-and-benchmarks) / [ZipWiz research](../README.md) / Compression experiments
+
 # ZipWiz compression experiments
 
 BatchRouter · Windows x86-64 CPU study · 12 December 2026

@@ -1,8 +1,12 @@
 # CoreWiz
 
-CoreWiz is the Rust library and development workspace for the Wiz suite from [BatchRouter](https://batchrouter.com). It supplies desktop controls, mount handling, shared design guidance and the research behind CopyWiz and ZipWiz.
+CoreWiz gives developers a workspace for building the Wiz tools from [BatchRouter](https://batchrouter.com), with shared Rust controls, mount handling and the research behind the apps.
 
-[Developer website](https://batchrouter.github.io/CoreWiz/) · [Source packages](https://github.com/BatchRouter/CoreWiz/releases) · [Get the apps](https://batchrouter.github.io/StartWiz/)
+[Set up the workspace](#set-up-the-workspace) · [Developer site](https://batchrouter.github.io/CoreWiz/) · [Research](#research-and-benchmarks) · [Wiz downloads](https://batchrouter.github.io/StartWiz/)
+
+![CoreWiz layout with Rust libraries under crates and independent app checkouts under projects.](docs/media/readme.png)
+
+The Cargo workspace builds two libraries in `crates/`, `wiz-ui` (shared controls) and `wiz-mounts` (mount handling). Bootstrap places apps such as CopyWiz and ZipWiz in independent Git checkouts under `projects/`. [Repository inventory](repositories.json)
 
 <a id="set-up-the-workspace"></a>
 
@@ -14,24 +18,29 @@ To install a Wiz application, choose it in [StartWiz](https://batchrouter.github
 git clone https://github.com/BatchRouter/CoreWiz.git && node CoreWiz/scripts/bootstrap.mjs
 ```
 
-The root Cargo workspace builds the shared Rust crates in `crates/`. Bootstrap clones each application under `projects/` with its own Git history and release process. [Repository inventory](repositories.json)
+In Windows PowerShell 5.1, run the two commands on separate lines. Run the second after the clone succeeds.
+
+```powershell
+git clone https://github.com/BatchRouter/CoreWiz.git
+node CoreWiz/scripts/bootstrap.mjs
+```
 
 ## Quick start
 
-From the CoreWiz checkout, pass product names to clone a subset, or ask bootstrap to update eligible checkouts.
+From the CoreWiz checkout, pass product names to clone just the checkouts you need. If the bootstrap already ran, it reuses the existing checkouts.
 
 ```sh
 node scripts/bootstrap.mjs CopyWiz ZipWiz
-node scripts/bootstrap.mjs --update
+git -C projects/CopyWiz rev-parse --abbrev-ref HEAD
 ```
 
-Update mode fast-forwards clean `dev` checkouts tracking `origin/dev` and reports any that need attention. You can run the command again after a failed clone.
+A fresh CopyWiz checkout prints `dev`. The [CopyWiz source build guide](https://github.com/BatchRouter/CopyWiz#build-from-source) has the next steps for compiling that app. Run `node scripts/bootstrap.mjs --update` to fast-forward clean `dev` checkouts tracking `origin/dev`. Bootstrap reports any checkouts that need attention.
 
 <a id="use-the-shared-crates"></a>
 
 ## Features
 
-Add the crates you need at a reviewed CoreWiz revision. Both crates below are version 0.1.0.
+Add the crates you need at a reviewed CoreWiz revision. Both crates below are version 0.1.0. [Source packages and checksums](https://github.com/BatchRouter/CoreWiz/releases)
 
 ```toml
 [dependencies]
@@ -49,7 +58,7 @@ The workspace also carries instructions for product websites, README structure, 
 
 ## Research and benchmarks
 
-CopyWiz investigated how allocation, concurrency and storage affect file copies. The study collects original engineering notes and historical Windows measurements. With the same 18,573-file tree, CopyWiz had the lower median time to process exit on SSD to HDD, and robocopy had the lower median on NVMe. [File-copy study](research/copywiz/README.md) · [Technical report (PDF)](research/copywiz/copywiz-file-copy-study.pdf) · [Published medians](research/copywiz/windows-baseline.csv)
+CopyWiz investigated how allocation, concurrency and storage affect file copies. The study collects original engineering notes and historical Windows measurements. In three cold-source-cache rounds on a Ryzen 5 3600 with Windows 11, the historical CopyWiz build took 28.44 s from SSD to HDD for the 18,573-file tree, compared with 42.19 s for robocopy `/MT:8`. On the NVMe route, the same profiles took 3.55 s and 2.89 s. The medians measure time to process exit. [File-copy study](research/copywiz/README.md) · [Technical report (PDF)](research/copywiz/copywiz-file-copy-study.pdf) · [Published medians](research/copywiz/windows-baseline.csv)
 
 ZipWiz compared existing compressors and file layouts. The study includes Rust experiments, fixture identities, settings and raw benchmark records used to choose which ideas to implement. [Compression study](research/zipwiz/README.md) · [Benchmark method](research/zipwiz/benchmark.md) · [Experimental results](research/zipwiz/combinations/) · [Product plan](research/zipwiz/product-plan.md)
 
@@ -77,15 +86,17 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 
 | Project | Purpose |
 | --- | --- |
-| [SearchWiz](https://github.com/BatchRouter/SearchWiz) | Index and search local file names |
-| [CopyWiz](https://github.com/BatchRouter/CopyWiz) | Copy and verify large file transfers |
-| [SpaceWiz](https://github.com/BatchRouter/SpaceWiz) | Explore disk usage and review cleanup |
-| [ZipWiz](https://github.com/BatchRouter/ZipWiz) | Create, inspect, verify, and extract lossless archives |
-| [McpWiz](https://github.com/BatchRouter/McpWiz) | Use the Wiz command-line tools from an MCP client in a selected folder |
-| [StartWiz](https://github.com/BatchRouter/StartWiz) | Browse the Wiz tools and their installers |
+| [SearchWiz](https://batchrouter.github.io/SearchWiz/) | Index and search local file names |
+| [CopyWiz](https://batchrouter.github.io/CopyWiz/) | Copy and verify large file transfers |
+| [SpaceWiz](https://batchrouter.github.io/SpaceWiz/) | Explore disk usage and review cleanup |
+| [ZipWiz](https://batchrouter.github.io/ZipWiz/) | Create, inspect, verify, and extract lossless archives |
+| [McpWiz](https://batchrouter.github.io/McpWiz/) | Use the Wiz command-line tools from an MCP client in a selected folder |
+| [StartWiz](https://batchrouter.github.io/StartWiz/) | Browse the Wiz tools and their installers |
 
 [Installer portal](https://batchrouter.github.io/StartWiz/) · [BatchRouter](https://batchrouter.com)
 
 ## License
 
 CoreWiz is licensed under Apache License 2.0. [License](LICENSE) · [Wiz UI notice](crates/wiz-ui/NOTICE) · [Wiz Mounts notice](crates/wiz-mounts/NOTICE)
+
+The developer site bundles Inter under the [SIL Open Font License 1.1](site/assets/Inter-LICENSE.txt).

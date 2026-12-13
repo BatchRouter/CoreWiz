@@ -1,3 +1,5 @@
+[CoreWiz](../../README.md#research-and-benchmarks) / ZipWiz research
+
 # ZipWiz: where a new lossless archive can win
 
 BatchRouter research proposal · 12 December 2026
