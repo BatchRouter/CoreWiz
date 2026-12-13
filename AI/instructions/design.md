@@ -20,8 +20,36 @@ Use the same reading order across products. Start each README with its public na
 
 Keep established anchors and detailed product guides accessible. Describe each product in its own words. ZipWiz's public executable is `zwz`; the name of the product and Git repository is ZipWiz.
 
-Use the CopyWiz and SpaceWiz websites for the suite's type scale and navigation. The shared font stack is `Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`. Inter can be locally installed. Use the same fallbacks without requiring a third-party font service. Body text starts at 1rem with 1.6 line height. Headings use weight 680 and a compact 1.08 line height. Use monospace for commands and aligned numeric data.
+Use `--wiz-font` for text and controls and `--wiz-mono` for commands and aligned numeric data. The shared stylesheet loads the bundled Inter variable font and defines a system fallback. Body text starts at 1rem with a 1.6 line height. Headings use weight 680 and a compact 1.08 line height.
 
-Use a centered content width up to 76rem, a product mark and name in the header, visible keyboard focus, a direct route to installation and clear links to the suite and source. Derive backgrounds, interactive accents and icons from the product. CopyWiz uses amber, SpaceWiz and SearchWiz use their mint controls, and ZipWiz uses aquamarine `#57dcca` on dark teal. Test the actual desktop and phone layouts, zoom, keyboard navigation and readable contrast. For applications, use screenshots from a working build.
+Use `--wiz-width` and `--wiz-gutter` for a centered content width up to 76rem and consistent page edges. Keep each product's mark and palette. The shared palette uses blue for CoreWiz and McpWiz, warm gold for StartWiz, mint for SpaceWiz and SearchWiz, amber for CopyWiz, and aquamarine on dark teal for ZipWiz. Test the actual desktop and phone layouts, zoom, keyboard navigation and readable contrast. For applications, use screenshots from a working build.
 
 Expose the relevant how-it-works guide, source, limitations, installation commands and study on each product site. Link benchmark summaries to settings, hardware, workload, executable versions, checks and raw receipts. When the evidence comes from a historic version, label it accordingly. Publish download and package manager links when their targets resolve and their checksums match.
+
+## Shared public navigation
+
+The [presentation sources](../../presentation/) define the static header, footer, stylesheet and [local Inter asset](../../presentation/fonts/SOURCE.md). The header links the product mark to its home, Wiz tools to the StartWiz catalog, and Docs and GitHub to product resources. Its highlighted action opens the product's install, download or workspace setup section. The footer connects the seven public projects and includes BatchRouter attribution, project links and the site's sitemap.
+
+Place the header markers directly after the page's opening body tag. Place the footer markers after its main content. Write each marker on its own line with matching indentation.
+
+```html
+<!-- wiz:header -->
+<!-- /wiz:header -->
+<main id="main" tabindex="-1">
+  <!-- Page content -->
+</main>
+<!-- wiz:footer -->
+<!-- /wiz:footer -->
+```
+
+Give the main landmark a unique ID and `tabindex="-1"` so the first keyboard link can focus it. Keep product section navigation and established anchors inside the page content. The sync script writes the stylesheet link before the closing head tag and resolves paths to the product home, mark, installation section and sitemap from each page. Preserve the marker blocks in each authored page. Archived research evidence stays outside the shared shell's marker blocks and is preserved byte for byte.
+
+From CoreWiz, run the standard-library Python script and its checks. The default workspace is the `projects/` directory created by `node scripts/bootstrap.mjs`. For sibling checkouts, pass `--workspace ..`. Add one or more exact project names to synchronize only those repositories.
+
+```sh
+python scripts/sync-presentation.py
+python scripts/sync-presentation.py --check
+python -B -m unittest discover -s presentation -p "test_*.py"
+```
+
+Commit each product's generated HTML and `assets/wiz-shell.css`, `assets/wiz-inter.woff2` and `assets/Inter-LICENSE.txt` in its owning repository. StartWiz keeps the generated files in `src/` and copies them into the published artifact during its build. Sites serve their own copies with plain HTML and CSS. Edit the CoreWiz sources when changing the shared navigation and run `--check` to detect drift.

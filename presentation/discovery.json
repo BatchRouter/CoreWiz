@@ -1,0 +1,135 @@
+{
+  "origin": "https://batchrouter.github.io/",
+  "projects": {
+    "CoreWiz": {
+      "imageAlt": "CoreWiz workspace setup, Rust crates and research for building the Wiz tools from source.",
+      "pages": {
+        "index.html": {
+          "title": "CoreWiz | Wiz Developer Workspace and Rust Crates",
+          "description": "Set up the Wiz development workspace, find shared Rust crates, and read reproducible research on file copying and compression.",
+          "type": "WebSite",
+          "body": ["workspace", "shared Rust crates", "research"]
+        }
+      }
+    },
+    "StartWiz": {
+      "source": "src",
+      "imageAlt": "StartWiz installers, archives and SHA-256 manifests for Windows, macOS and Linux.",
+      "pages": {
+        "index.html": {
+          "title": "StartWiz | Download the Wiz Tools",
+          "description": "Download SpaceWiz, SearchWiz, CopyWiz, ZipWiz and McpWiz for Windows, macOS and Linux. Find installer options and verify packages with SHA-256 checksums.",
+          "type": "CollectionPage",
+          "body": ["Download the Wiz tools", "SHA-256", "SpaceWiz", "SearchWiz", "CopyWiz", "ZipWiz", "McpWiz"],
+          "renderedBody": ["Windows", "macOS", "Linux"]
+        }
+      }
+    },
+    "SpaceWiz": {
+      "legacyRobots": true,
+      "imageAlt": "SpaceWiz treemap of a sample drive. Media is the largest folder at 32 GB.",
+      "pages": {
+        "index.html": {
+          "title": "SpaceWiz | Visual Disk Space Analyzer",
+          "description": "Find what is filling your drive with SpaceWiz. Explore folders and files in a live disk map on Windows, macOS and Linux.",
+          "type": "SoftwareApplication",
+          "body": ["live disk map", "largest folders", "Windows", "macOS", "Linux"]
+        }
+      }
+    },
+    "SearchWiz": {
+      "legacyRobots": true,
+      "imageAlt": "SearchWiz filename search showing four matches for ‘project’ in a sample index.",
+      "pages": {
+        "index.html": {
+          "title": "SearchWiz | Local File and Folder Name Search",
+          "description": "Find files and folders by name with SearchWiz. Choose what to index and search from the desktop or terminal on Windows, macOS and Linux.",
+          "type": "SoftwareApplication",
+          "body": ["by name", "index", "Windows", "macOS", "Linux"]
+        }
+      }
+    },
+    "CopyWiz": {
+      "imageAlt": "CopyWiz transfer summary showing three example files verified with zero mismatches.",
+      "pages": {
+        "index.html": {
+          "title": "CopyWiz | Copy Files and Verify Transfers",
+          "description": "Copy files on Windows, macOS and Linux. CopyWiz chooses a strategy for your storage, verifies file contents on request, and reports what it preserved.",
+          "type": "SoftwareApplication",
+          "body": ["verify", "storage", "Windows", "macOS", "Linux"]
+        },
+        "research.html": {
+          "title": "File Copy Research and Windows Benchmarks | CopyWiz",
+          "description": "Compare CopyWiz, Robocopy and Xcopy on Windows. Read how the copy planner chooses a strategy and reproduce the file copy benchmark.",
+          "type": "TechArticle",
+          "body": ["research and benchmarks", "Robocopy", "Xcopy", "Windows", "benchmark"]
+        }
+      }
+    },
+    "ZipWiz": {
+      "legacyRobots": true,
+      "imageAlt": "ZipWiz desktop archive manager showing the file list inside the sample Workshop.zwz archive.",
+      "pages": {
+        "index.html": {
+          "title": "ZipWiz | Open, Create and Check Archives",
+          "description": "Browse archive contents, choose a compression preset and verify archives with the ZipWiz desktop app or CLI for Windows, macOS and Linux.",
+          "type": "SoftwareApplication",
+          "body": ["archives", "compression", "Windows", "macOS", "Linux"]
+        },
+        "research/index.html": {
+          "title": "Compression Research and Benchmarks | ZipWiz",
+          "description": "Explore the compression experiments behind ZipWiz. Compare archive sizes and speeds, see which programs were tested, and find the data to reproduce results.",
+          "type": "CollectionPage",
+          "body": ["compression", "benchmark explorer", "reproduce"]
+        },
+        "research/release/index.html": {
+          "title": "ZipWiz 0.1.0 CLI Compression Benchmarks",
+          "description": "Compare archive size, creation time and restore time across four workloads. Timing uses a Windows x64 ZipWiz 0.1.0 release candidate.",
+          "type": "TechArticle",
+          "body": ["release candidate", "ripgrep", "Hamburg", "curl", "Nushell"]
+        },
+        "research/lab/combinations/benchmarks.html": {
+          "title": "Compression Benchmark Explorer | ZipWiz Research",
+          "description": "Explore the Windows compression measurements by workload. Filter the results and compare archive size, creation time and restore time.",
+          "type": "TechArticle",
+          "body": ["workload", "encoded size", "create time", "restore time"]
+        },
+        "research/lab/combinations/combinations.html": {
+          "title": "Archive Layout and Codec Experiments | ZipWiz Research",
+          "description": "Read how the research varied archive layout, metadata encoding and codecs to test ways of reducing archive size, with links to the measurements.",
+          "type": "TechArticle",
+          "body": ["compression combinations", "metadata", "codecs"]
+        },
+        "research/lab/combinations/scores.html": {
+          "title": "Compression Scores Across Workloads | ZipWiz Research",
+          "description": "See how different weights for archive size, creation speed and restore speed change the benchmark rankings across the three workloads.",
+          "type": "TechArticle",
+          "body": ["Scores across workloads", "creation speed", "restore speed"]
+        },
+        "research/lab/combinations/software.html": {
+          "title": "Compression Software Catalog | ZipWiz Research",
+          "description": "Browse archive managers, command-line compressors and specialized tools. Check whether each program has direct results in the compression study.",
+          "type": "CollectionPage",
+          "body": ["compression software", "direct results", "command-line archive tools"]
+        },
+        "research/lab/combinations/top5.html": {
+          "title": "Top 5 Compression Programs in the ZipWiz Study",
+          "description": "See which programs ranked highest across three Windows compression workloads and which produced the smallest archives or fastest restores in the study.",
+          "type": "TechArticle",
+          "body": ["Top 5 compression programs", "3 workloads", "Windows"]
+        }
+      }
+    },
+    "McpWiz": {
+      "imageAlt": "McpWiz connects a local MCP client to the Wiz file tools in a workspace. The tools are read-only by default.",
+      "pages": {
+        "index.html": {
+          "title": "McpWiz | Local MCP Server for the Wiz File Tools",
+          "description": "Connect the Wiz file tools to a local MCP client. Inspect disk usage, find files and read archives in a chosen workspace with read-only defaults.",
+          "type": "SoftwareApplication",
+          "body": ["MCP client", "read-only", "workspace", "Windows", "macOS", "Linux"]
+        }
+      }
+    }
+  }
+}

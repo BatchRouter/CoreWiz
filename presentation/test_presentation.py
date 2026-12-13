@@ -1,0 +1,128 @@
+import contextlib
+from importlib.util import module_from_spec, spec_from_file_location
+from io import StringIO
+from pathlib import Path
+from string import Template
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+
+
+PRESENTATION = Path(__file__).resolve().parent
+SCRIPT = PRESENTATION.parent / "scripts" / "sync-presentation.py"
+SPEC = spec_from_file_location("sync_presentation", SCRIPT)
+sync = module_from_spec(SPEC)
+sys.modules[SPEC.name] = sync
+SPEC.loader.exec_module(sync)
+
+PAGE = """<!doctype html>
+<html lang="en">
+<head>
+  <title>Product study</title>
+</head>
+<body>
+  <!-- wiz:header -->
+  <!-- /wiz:header -->
+  <main id="content" tabindex="-1">
+    <h1>Experiment &amp; method</h1>
+    <section id="download"><a href="../study.html">Study notes</a></section>
+  </main>
+  <!-- wiz:footer -->
+  <!-- /wiz:footer -->
+</body>
+</html>
+"""
+
+
+class SharedPresentationTest(unittest.TestCase):
+    def setUp(self):
+        self.header = Template((PRESENTATION / "header.html").read_text(encoding="utf-8"))
+        self.footer = Template((PRESENTATION / "footer.html").read_text(encoding="utf-8"))
+        self.project = sync.PROJECTS["CopyWiz"]
+
+    def render(self, page, source=PAGE):
+        return sync.render_page(source, self.project, Path(page), self.header, self.footer)
+
+    def test_root_targets_and_second_render(self):
+        rendered = self.render("index.html")
+        for expected in (
+            'class="wiz-brand" href="./"',
+            'href="#content">Skip to content</a>',
+            'href="#download">Install</a>',
+            'href="./research.html">Docs</a>',
+            'href="./sitemap.xml">Sitemap</a>',
+            'href="./assets/wiz-shell.css"',
+            'href="https://batchrouter.github.io/CopyWiz/" aria-current="page"',
+        ):
+            self.assertIn(expected, rendered)
+        for name in sync.PROJECTS:
+            self.assertIn(f'href="{sync.PAGES}/{name}/"', rendered)
+        self.assertEqual(self.render("index.html", source=rendered), rendered)
+
+    def test_nested_links_preserve_unmanaged_content_and_crlf(self):
+        rendered = self.render("research/lab/study.html", PAGE.replace("\n", "\r\n"))
+        for expected in (
+            'class="wiz-brand" href="../../"',
+            'href="../../#download">Install</a>',
+            'href="../../research.html">Docs</a>',
+            'href="../../sitemap.xml">Sitemap</a>',
+            'href="../../assets/wiz-shell.css"',
+            'src="../../assets/copywiz.svg"',
+            '<section id="download"><a href="../study.html">Study notes</a></section>',
+        ):
+            self.assertIn(expected, rendered)
+        self.assertNotIn('aria-current="page"', rendered)
+        self.assertNotIn("\n", rendered.replace("\r\n", ""))
+
+    def test_missing_required_markers_or_focus_target(self):
+        with self.assertRaisesRegex(ValueError, "footer marker pair"):
+            self.render("index.html", PAGE.replace("  <!-- /wiz:footer -->\n", ""))
+        with self.assertRaisesRegex(ValueError, "tabindex"):
+            self.render("index.html", PAGE.replace(' tabindex="-1"', ""))
+        with self.assertRaisesRegex(ValueError, "#download"):
+            self.render("index.html", PAGE.replace(' id="download"', ""))
+
+    def test_metadata_writers_can_use_other_line_endings(self):
+        rendered = self.render("index.html")
+        # A separate metadata or body edit may preserve its own line endings.
+        mixed = rendered.replace("</head>\n", "</head>\r\n")
+        self.assertEqual(self.render("index.html", source=mixed), mixed)
+
+    def test_adjacent_head_and_body_tags(self):
+        rendered = self.render("index.html", source=PAGE.replace("</head>\n<body>", "</head><body>"))
+        self.assertIn('<!-- /wiz:assets -->\n</head><body>', rendered)
+
+    def test_check_sibling_worktree_and_preserve_unbranded_snapshot(self):
+        with TemporaryDirectory() as temporary:
+            workspace = Path(temporary)
+            site = workspace / "CopyWiz" / self.project.site
+            assets = site / "assets"
+            assets.mkdir(parents=True)
+            (assets / self.project.mark).touch()
+            for name in ("index.html", "research.html"):
+                (site / name).write_bytes(PAGE.encode())
+            snapshot = site / "raw.html"
+            original = b"<!doctype html>\r\n<title>Measured output</title>"
+            snapshot.write_bytes(original)
+
+            args = ["--workspace", str(workspace), "CopyWiz"]
+            command_log = StringIO()
+            with contextlib.redirect_stdout(command_log):
+                self.assertEqual(sync.main(["--check", *args]), 1)
+                self.assertFalse((assets / "wiz-shell.css").exists())
+                self.assertEqual(sync.main(args), 0)
+                self.assertEqual(sync.main(["--check", *args]), 0)
+                stylesheet_path = assets / "wiz-shell.css"
+                stylesheet_path.write_bytes(stylesheet_path.read_bytes().replace(b"\n", b"\r\n"))
+                self.assertEqual(sync.main(["--check", *args]), 0)
+                with stylesheet_path.open("ab") as stylesheet:
+                    stylesheet.write(b"/* unrelated edit */")
+                self.assertEqual(sync.main(["--check", *args]), 1)
+            self.assertIn("Drift:", command_log.getvalue())
+            self.assertEqual(snapshot.read_bytes(), original)
+            for name in ("wiz-inter.woff2", "Inter-LICENSE.txt"):
+                self.assertEqual((assets / name).read_bytes(), sync.asset_bytes(PRESENTATION / "fonts" / name))
+
+
+if __name__ == "__main__":
+    unittest.main()
