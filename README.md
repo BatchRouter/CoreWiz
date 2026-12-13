@@ -2,7 +2,7 @@
 
 CoreWiz is the Rust library and development workspace for the Wiz suite from [BatchRouter](https://batchrouter.com). It supplies desktop controls, mount handling, shared design guidance and the research behind CopyWiz and ZipWiz.
 
-[Developer website](https://batchrouter.github.io/CoreWiz/) Â· [Source packages](https://github.com/BatchRouter/CoreWiz/releases) Â· [Get the apps](https://batchrouter.github.io/StartWiz/)
+[Developer website](https://batchrouter.github.io/CoreWiz/) · [Source packages](https://github.com/BatchRouter/CoreWiz/releases) · [Get the apps](https://batchrouter.github.io/StartWiz/)
 
 <a id="set-up-the-workspace"></a>
 
@@ -45,13 +45,13 @@ Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mount
 
 Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies both Cargo source packages and a `SHA256SUMS` manifest. Cargo consumers can use the Git revision directly.
 
-The workspace also carries instructions for product websites, README structure, accessibility, packaging and release verification. [Suite design guidance](AI/instructions/design.md) Â· [Development and releases](AI/instructions/README.md)
+The workspace also carries instructions for product websites, README structure, accessibility, packaging and release verification. [Suite design guidance](AI/instructions/design.md) · [Development and releases](AI/instructions/README.md)
 
 ## Research and benchmarks
 
-CopyWiz investigated how allocation, concurrency and storage affect file copies. The study collects original engineering notes and historical Windows measurements. With the same 18,573-file tree, CopyWiz had the lower median time to process exit on SSD to HDD, and robocopy had the lower median on NVMe. [File-copy study](research/copywiz/README.md) Â· [Technical report (PDF)](research/copywiz/copywiz-file-copy-study.pdf) Â· [Published medians](research/copywiz/windows-baseline.csv)
+CopyWiz investigated how allocation, concurrency and storage affect file copies. The study collects original engineering notes and historical Windows measurements. With the same 18,573-file tree, CopyWiz had the lower median time to process exit on SSD to HDD, and robocopy had the lower median on NVMe. [File-copy study](research/copywiz/README.md) · [Technical report (PDF)](research/copywiz/copywiz-file-copy-study.pdf) · [Published medians](research/copywiz/windows-baseline.csv)
 
-ZipWiz compared existing compressors and file layouts. The study includes Rust experiments, fixture identities, settings and raw benchmark records used to choose which ideas to implement. [Compression study](research/zipwiz/README.md) Â· [Benchmark method](research/zipwiz/benchmark.md) Â· [Experimental results](research/zipwiz/combinations/) Â· [Product plan](research/zipwiz/product-plan.md)
+ZipWiz compared existing compressors and file layouts. The study includes Rust experiments, fixture identities, settings and raw benchmark records used to choose which ideas to implement. [Compression study](research/zipwiz/README.md) · [Benchmark method](research/zipwiz/benchmark.md) · [Experimental results](research/zipwiz/combinations/) · [Product plan](research/zipwiz/product-plan.md)
 
 The suite migration record also describes the measured SearchWiz index-size and indexing-time results, including the machine, fixture and comparison used. [Suite verification](.fleet/wiz-suite.md)
 
@@ -84,8 +84,8 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 | [McpWiz](https://github.com/BatchRouter/McpWiz) | Use the Wiz command-line tools from an MCP client in a selected folder |
 | [StartWiz](https://github.com/BatchRouter/StartWiz) | Browse the Wiz tools and their installers |
 
-[Installer portal](https://batchrouter.github.io/StartWiz/) Â· [BatchRouter](https://batchrouter.com)
+[Installer portal](https://batchrouter.github.io/StartWiz/) · [BatchRouter](https://batchrouter.com)
 
 ## License
 
-CoreWiz is licensed under Apache License 2.0. [License](LICENSE) Â· [Wiz UI notice](crates/wiz-ui/NOTICE) Â· [Wiz Mounts notice](crates/wiz-mounts/NOTICE)
+CoreWiz is licensed under Apache License 2.0. [License](LICENSE) · [Wiz UI notice](crates/wiz-ui/NOTICE) · [Wiz Mounts notice](crates/wiz-mounts/NOTICE)
