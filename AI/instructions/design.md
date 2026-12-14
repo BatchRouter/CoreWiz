@@ -59,3 +59,11 @@ python -B -m unittest discover -s presentation -p "test_*.py"
 ```
 
 Commit each product's generated HTML and `assets/wiz-shell.css`, `assets/wiz-inter.woff2` and `assets/Inter-LICENSE.txt` in its owning repository. StartWiz keeps the generated files in `src/` and copies them into the published artifact during its build. Sites serve their own copies with plain HTML and CSS. Edit the CoreWiz sources when changing the shared navigation and run `--check` to detect drift.
+
+## Desktop settings
+
+Use `wiz_ui::settings::settings_view` for every desktop settings surface. Keep the sidebar on the left with short page names. Give each page a stable ID and searchable keywords for every control, including common synonyms such as “hotkey” and “shortcut”. Group related controls with `settings_card`. Use the product palette and Inter from `configure_product`.
+
+Offer a visible Settings action and Ctrl+, (Command+, on Mac). While open, route Ctrl+F or Command+F to the settings search. Keep focus in the dialog and suspend competing application shortcuts. Keep everyday options first and put tuning controls under Advanced. Explain the effect of changes, indicate when they apply and show failures without discarding the user's choices.
+
+Check keyboard and pointer navigation, empty results, clearing a filter, the narrowest supported window, scrolling and persistence after relaunch. Use an isolated profile for tests.
