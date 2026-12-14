@@ -12,6 +12,24 @@ pub const ACCENT: Color32 = Color32::from_rgb(111, 226, 189);
 
 pub const CONTROL_HEIGHT: f32 = 32.0;
 
+/// Shared logical sizes. Use points in egui and CSS pixels on the web.
+pub mod metrics {
+    /// Ordered spacing scale, from icon insets through section breaks.
+    pub const SPACE: [f32; 9] = [4., 8., 12., 16., 20., 24., 32., 40., 48.];
+    /// Inline gap between a control and its label.
+    pub const GAP: f32 = SPACE[1];
+    /// Horizontal padding for a standard action.
+    pub const ACTION_PADDING: f32 = SPACE[2];
+    /// Standard card inset.
+    pub const CARD_PADDING: f32 = SPACE[3];
+    /// Space between related groups.
+    pub const SECTION_GAP: f32 = SPACE[5];
+    /// Body text and action labels share the same type size.
+    pub const BODY: f32 = 14.;
+    /// Small labels and help text.
+    pub const CAPTION: f32 = 12.;
+}
+
 pub fn text_edit<'a>(ui: &egui::Ui, text: &'a mut String) -> egui::TextEdit<'a> {
     let font = egui::TextStyle::Body.resolve(ui.style());
     let row_height = ui.fonts_mut(|fonts| fonts.row_height(&font));
@@ -80,18 +98,19 @@ fn style(palette: &Palette) -> egui::Style {
         state.bg_stroke = Stroke::new(1.0_f32, palette.line);
         state.corner_radius = CornerRadius::same(7);
     }
-    style.spacing.item_spacing = vec2(9.0, 9.0);
-    style.spacing.button_padding = vec2(12.0, 7.0);
+    style.spacing.item_spacing = vec2(metrics::GAP, metrics::GAP);
+    style.spacing.button_padding = vec2(metrics::ACTION_PADDING, 7.0);
     style.spacing.interact_size.y = CONTROL_HEIGHT;
     style
         .text_styles
-        .insert(egui::TextStyle::Body, FontId::proportional(14.0));
+        .insert(egui::TextStyle::Body, FontId::proportional(metrics::BODY));
     style
         .text_styles
-        .insert(egui::TextStyle::Button, FontId::proportional(14.0));
-    style
-        .text_styles
-        .insert(egui::TextStyle::Small, FontId::proportional(12.0));
+        .insert(egui::TextStyle::Button, FontId::proportional(metrics::BODY));
+    style.text_styles.insert(
+        egui::TextStyle::Small,
+        FontId::proportional(metrics::CAPTION),
+    );
     style
 }
 
@@ -123,9 +142,11 @@ pub mod header;
 pub mod icons;
 pub mod mark;
 pub mod palette;
+pub mod selection;
 pub mod settings;
 
 pub use button::{Button, Role};
 pub use header::{Header, HeaderBar};
 pub use icons::Icon;
 pub use palette::{Palette, Product};
+pub use selection::{checkbox, radio_value, switch, switch_at};

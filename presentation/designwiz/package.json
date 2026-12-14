@@ -1,0 +1,15 @@
+{
+  "name": "@batchrouter/designwiz",
+  "version": "0.1.0",
+  "description": "Shared Wiz product palettes and accessible native HTML controls",
+  "license": "Apache-2.0",
+  "style": "./designwiz.css",
+  "exports": {
+    ".": "./designwiz.css",
+    "./designwiz.css": "./designwiz.css"
+  },
+  "sideEffects": ["*.css"],
+  "files": ["designwiz.css", "LICENSE", "NOTICE", "README.md"],
+  "scripts": { "test": "node test.mjs" },
+  "keywords": ["design-system", "css", "wiz", "accessibility"]
+}

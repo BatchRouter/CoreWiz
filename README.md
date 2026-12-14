@@ -50,6 +50,8 @@ wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "ee83a7
 
 Call `wiz_ui::configure_product` when creating an app's egui context. Use the shared product palette, header, buttons and searchable settings view to keep controls consistent across apps. Use `text_edit` for single-line input and `activity_bar` when a scan has no known total.
 
+Try the [DesignWiz gallery](presentation/designwiz/index.html) locally to compare controls across all 14 palettes. The [component guide](presentation/designwiz/README.md) shows how to use the current checkout's Rust controls and CSS package. Apps pinned to an earlier revision need a dependency update to pick up the new controls.
+
 Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mountinfo fields. Use `is_network_linux_mount` with the raw Linux source field or `is_network_filesystem` with a Unix filesystem type.
 
 Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies both Cargo source packages and a `SHA256SUMS` manifest. Cargo consumers can use the Git revision directly.
