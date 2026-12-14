@@ -1,0 +1,365 @@
+//! The shared, per-user ShellWiz palette and live updates for Wiz apps.
+
+use std::{
+    cell::Cell,
+    env,
+    fs::{self, File, OpenOptions},
+    io::{self, ErrorKind, Read, Write},
+    path::{Path, PathBuf},
+    sync::atomic::{AtomicU64, Ordering},
+    time::{Duration, Instant},
+};
+
+use egui::{Context, Id, Plugin, Ui};
+
+use crate::{Palette, Product};
+
+const DEFAULT: &str = "default";
+const MAX_BYTES: u64 = 64;
+const POLL_INTERVAL: Duration = Duration::from_secs(1);
+
+static NEXT_FILE: AtomicU64 = AtomicU64::new(0);
+
+thread_local! {
+    static CURRENT: Cell<Option<Product>> = const { Cell::new(None) };
+}
+
+/// Return the user's current override. A missing file and the explicit
+/// app-default preference both return `None`.
+pub fn read() -> io::Result<Option<Product>> {
+    preference_path().map_or(Ok(None), |path| read_path(&path))
+}
+
+/// Store the selected palette. `None` lets each app use its own colors, and
+/// persists that choice across ShellWiz launches.
+pub fn write(selected: Option<Product>) -> io::Result<()> {
+    save(&writable_path()?, selected, false)
+}
+
+/// Give a new ShellWiz profile a shared palette. Calling this again preserves
+/// the user's existing preference, including a reset to app defaults.
+pub fn initialize(default: Product) -> io::Result<()> {
+    save(&writable_path()?, Some(default), true)
+}
+
+fn writable_path() -> io::Result<PathBuf> {
+    preference_path().ok_or_else(|| {
+        io::Error::new(
+            ErrorKind::NotFound,
+            "No per-user settings directory is available",
+        )
+    })
+}
+
+pub(crate) fn preference_path() -> Option<PathBuf> {
+    #[cfg(target_os = "windows")]
+    let directory = absolute_env("LOCALAPPDATA").map(|path| path.join("ShellWiz"));
+    #[cfg(target_os = "macos")]
+    let directory =
+        absolute_env("HOME").map(|path| path.join("Library/Application Support/ShellWiz"));
+    #[cfg(not(any(target_os = "windows", target_os = "macos")))]
+    let directory = absolute_env("XDG_CONFIG_HOME")
+        .or_else(|| absolute_env("HOME").map(|path| path.join(".config")))
+        .map(|path| path.join("shellwiz"));
+
+    directory.map(|path| path.join("theme.txt"))
+}
+
+fn absolute_env(key: &str) -> Option<PathBuf> {
+    env::var_os(key)
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+}
+
+fn read_path(path: &Path) -> io::Result<Option<Product>> {
+    let file = match File::open(path) {
+        Ok(file) => file,
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(None),
+        Err(error) => return Err(error),
+    };
+    let mut value = String::new();
+    file.take(MAX_BYTES + 1).read_to_string(&mut value)?;
+    if value.len() as u64 <= MAX_BYTES {
+        let key = value.trim();
+        if key == DEFAULT {
+            return Ok(None);
+        }
+        if let Some(product) = Product::ALL
+            .into_iter()
+            .find(|product| product.key() == key)
+        {
+            return Ok(Some(product));
+        }
+    }
+    Err(io::Error::new(
+        ErrorKind::InvalidData,
+        "Unknown ShellWiz theme",
+    ))
+}
+
+fn save(path: &Path, selected: Option<Product>, initialize: bool) -> io::Result<()> {
+    if initialize {
+        match fs::symlink_metadata(path) {
+            Ok(_) => return Ok(()),
+            Err(error) if error.kind() == ErrorKind::NotFound => {}
+            Err(error) => return Err(error),
+        }
+    }
+    let directory = path.parent().expect("theme path has a parent");
+    fs::create_dir_all(directory)?;
+    let (temporary, mut file) = loop {
+        let id = NEXT_FILE.fetch_add(1, Ordering::Relaxed);
+        let temporary = directory.join(format!(".theme-{}-{id}.tmp", std::process::id()));
+        match OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&temporary)
+        {
+            Ok(file) => break (temporary, file),
+            Err(error) if error.kind() == ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(error),
+        }
+    };
+
+    let result =
+        writeln!(file, "{}", selected.map_or(DEFAULT, Product::key)).and_then(|_| file.sync_all());
+    drop(file);
+    let result = result.and_then(|()| {
+        if initialize {
+            // Publish a complete file and let an existing preference win
+            // if another process saved while we were preparing our default.
+            match fs::hard_link(&temporary, path) {
+                Err(error) if error.kind() == ErrorKind::AlreadyExists => Ok(()),
+                result => result,
+            }
+        } else {
+            fs::rename(&temporary, path)
+        }
+    });
+    let _ = fs::remove_file(temporary);
+    result
+}
+
+/// The current override for this context. Reading this value performs no I/O.
+pub fn selected(context: &Context) -> Option<Product> {
+    context.data(|data| data.get_temp(selection_id()))
+}
+
+/// Paint using the override most recently applied on this UI thread.
+/// For code with an egui context, prefer [`crate::palette`].
+pub fn current(fallback: Product) -> Palette {
+    CURRENT.get().unwrap_or(fallback).palette()
+}
+
+/// Apply a selection immediately without writing it to disk. When following
+/// the shared preference, a future refresh reconciles this with the saved value.
+pub fn apply(context: &Context, fallback: Product, selected: Option<Product>) {
+    set_palette(context, fallback, selected);
+    context.request_repaint();
+}
+
+pub(crate) fn configure(context: &Context, product: Product, source: Option<PathBuf>) {
+    let selected = source
+        .as_deref()
+        .and_then(|path| read_path(path).ok().flatten());
+    set_palette(context, product, selected);
+    let next_poll = Instant::now() + POLL_INTERVAL;
+    if context
+        .with_plugin(|plugin: &mut ThemeRefresh| {
+            plugin.source.clone_from(&source);
+            plugin.product = product;
+            plugin.next_poll = next_poll;
+        })
+        .is_none()
+    {
+        context.add_plugin(ThemeRefresh {
+            product,
+            source,
+            next_poll,
+        });
+    }
+}
+
+fn selection_id() -> Id {
+    Id::new("wiz_ui_theme")
+}
+
+pub(crate) fn clear(context: &Context) {
+    context.with_plugin(|plugin: &mut ThemeRefresh| plugin.source = None);
+    context.data_mut(|data| data.remove::<Product>(selection_id()));
+    CURRENT.set(None);
+}
+
+fn set_palette(context: &Context, fallback: Product, selected: Option<Product>) {
+    let palette = selected.unwrap_or(fallback).palette();
+    context.global_style_mut(|style| {
+        let visuals = &mut style.visuals;
+        crate::set_palette_colors(visuals, &palette);
+        visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0_f32, palette.line);
+        visuals.hyperlink_color = palette.accent;
+    });
+    context.data_mut(|data| {
+        data.insert_temp(crate::palette_id(), palette);
+        if let Some(product) = selected {
+            data.insert_temp(selection_id(), product);
+        } else {
+            data.remove::<Product>(selection_id());
+        }
+    });
+    CURRENT.set(selected);
+}
+
+struct ThemeRefresh {
+    product: Product,
+    source: Option<PathBuf>,
+    next_poll: Instant,
+}
+
+impl Plugin for ThemeRefresh {
+    fn debug_name(&self) -> &'static str {
+        "Wiz theme"
+    }
+
+    fn on_begin_pass(&mut self, ui: &mut Ui) {
+        let context = ui.ctx().clone();
+        if let Some(source) = &self.source {
+            let now = Instant::now();
+            if now >= self.next_poll {
+                self.next_poll = now + POLL_INTERVAL;
+                if let Ok(updated) = read_path(source)
+                    && updated != selected(&context)
+                {
+                    set_palette(&context, self.product, updated);
+                    ui.set_style(context.global_style());
+                }
+            }
+            // Keep refreshing when the app is idle. No filesystem reads occur
+            // in the normal widget path or during animations between polls.
+            context.request_repaint_after(self.next_poll.saturating_duration_since(now));
+        }
+        CURRENT.set(selected(&context));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    struct Fixture(PathBuf);
+
+    impl Fixture {
+        fn new() -> Self {
+            loop {
+                let id = NEXT_FILE.fetch_add(1, Ordering::Relaxed);
+                let path =
+                    env::temp_dir().join(format!("wiz-theme-test-{}-{id}", std::process::id()));
+                match fs::create_dir(&path) {
+                    Ok(()) => return Self(path),
+                    Err(error) if error.kind() == ErrorKind::AlreadyExists => {}
+                    Err(error) => panic!("Could not create theme fixture: {error}"),
+                }
+            }
+        }
+
+        fn preference(&self) -> PathBuf {
+            self.0.join("theme.txt")
+        }
+    }
+
+    impl Drop for Fixture {
+        fn drop(&mut self) {
+            let _ = fs::remove_file(self.preference());
+            let _ = fs::remove_dir(&self.0);
+        }
+    }
+
+    #[test]
+    fn first_launch_and_explicit_reset_preserve_user_intent() {
+        let fixture = Fixture::new();
+        let path = fixture.preference();
+        assert_eq!(read_path(&path).unwrap(), None);
+
+        save(&path, Some(Product::CoreWiz), true).unwrap();
+        assert_eq!(read_path(&path).unwrap(), Some(Product::CoreWiz));
+        save(&path, Some(Product::WatchWiz), false).unwrap();
+        save(&path, Some(Product::CoreWiz), true).unwrap();
+        assert_eq!(read_path(&path).unwrap(), Some(Product::WatchWiz));
+
+        save(&path, None, false).unwrap();
+        save(&path, Some(Product::CoreWiz), true).unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "default\n");
+        assert_eq!(read_path(&path).unwrap(), None);
+        assert_eq!(fs::read_dir(fixture.0.as_path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn palette_keys_round_trip_and_invalid_files_are_rejected() {
+        let fixture = Fixture::new();
+        let path = fixture.preference();
+        for product in Product::ALL {
+            save(&path, Some(product), false).unwrap();
+            assert_eq!(read_path(&path).unwrap(), Some(product));
+        }
+        for invalid in [String::new(), "unknown".into(), " ".repeat(128)] {
+            fs::write(&path, invalid).unwrap();
+            assert_eq!(read_path(&path).unwrap_err().kind(), ErrorKind::InvalidData);
+        }
+    }
+
+    fn check_next_frame(context: &Context, fallback: Product, override_theme: Option<Product>) {
+        context.with_plugin(|plugin: &mut ThemeRefresh| plugin.next_poll = Instant::now());
+        let output = context.run_ui(Default::default(), |ui| {
+            let expected = override_theme.unwrap_or(fallback).palette();
+            assert_eq!(crate::palette(context), expected);
+            assert_eq!(current(fallback), expected);
+            assert_eq!(ui.visuals().panel_fill, expected.bg);
+            assert_eq!(selected(context), override_theme);
+        });
+        if context
+            .with_plugin(|plugin: &mut ThemeRefresh| plugin.source.is_some())
+            .unwrap_or(false)
+        {
+            assert!(output.viewport_output[&egui::ViewportId::ROOT].repaint_delay <= POLL_INTERVAL);
+        }
+    }
+
+    #[test]
+    fn following_context_refreshes_and_local_preview_is_independent() {
+        let fixture = Fixture::new();
+        let path = fixture.preference();
+        let app = Context::default();
+        let preview = Context::default();
+        let fallback = Product::DiskWiz;
+        crate::configure_product_with_source(&app, fallback, Some(path.clone()));
+        crate::configure_product_local(&preview, Product::CoreWiz);
+        check_next_frame(&app, fallback, None);
+
+        app.global_style_mut(|style| style.spacing.item_spacing.x = 23.0);
+        save(&path, Some(Product::GrepWiz), false).unwrap();
+        check_next_frame(&app, fallback, Some(Product::GrepWiz));
+        assert_eq!(app.global_style().spacing.item_spacing.x, 23.0);
+        check_next_frame(&preview, Product::CoreWiz, None);
+
+        fs::write(&path, b"broken").unwrap();
+        check_next_frame(&app, fallback, Some(Product::GrepWiz));
+        save(&path, None, false).unwrap();
+        check_next_frame(&app, fallback, None);
+
+        crate::configure(&app);
+        save(&path, Some(Product::WatchWiz), false).unwrap();
+        let _ = app.run_ui(Default::default(), |_| {
+            assert_eq!(selected(&app), None);
+            assert_eq!(crate::palette(&app), Palette::LEGACY);
+        });
+    }
+
+    #[test]
+    fn preview_application_is_immediate_and_never_touches_storage() {
+        let context = Context::default();
+        crate::configure_product_local(&context, Product::CoreWiz);
+        apply(&context, Product::CoreWiz, Some(Product::ZipWiz));
+        check_next_frame(&context, Product::CoreWiz, Some(Product::ZipWiz));
+        apply(&context, Product::CoreWiz, None);
+        check_next_frame(&context, Product::CoreWiz, None);
+    }
+}

@@ -126,6 +126,7 @@ dependencies = [
  "ahash",
  "ecolor",
  "emath",
+ "epaint_default_fonts",
  "font-types",
  "log",
  "nohash-hasher",
@@ -136,6 +137,12 @@ dependencies = [
  "smallvec",
  "vello_cpu",
 ]
+
+[[package]]
+name = "epaint_default_fonts"
+version = "0.34.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "f8970033a4282a7bcf899b38b5ed3a58b732fe093d03785d58648515d8d309da"
 
 [[package]]
 name = "euclid"
@@ -543,11 +550,11 @@ checksum = "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5"
 
 [[package]]
 name = "wiz-mounts"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "wiz-ui"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "egui",
 ]

@@ -13,9 +13,9 @@ use crate::icons::{self, Icon};
 use crate::palette::{Palette, blend};
 
 const RADIUS: u8 = 7;
-const PADDING: f32 = 12.0;
+const PADDING: f32 = crate::metrics::ACTION_PADDING;
 const ICON_PADDING: f32 = 10.0;
-const GAP: f32 = 7.0;
+const GAP: f32 = crate::metrics::GAP;
 const CHEVRON: f32 = 14.0;
 
 /// What the button does, which sets its emphasis.

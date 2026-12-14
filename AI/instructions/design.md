@@ -12,6 +12,12 @@ Every Wiz desktop app opens with the [shared header](../../crates/wiz-ui/src/hea
 
 Use `wiz_ui::Button` for header and toolbar actions: **primary** for the one main action (accent fill), **secondary** for other actions, **quiet** for low-emphasis actions and menus, and **tab** for view switches. Give each button an icon and a label; icon-only buttons are for familiar controls such as Back or Close, and their label becomes the tooltip. Draw icons from the [shared set](../../crates/wiz-ui/src/icons.rs) rather than per-app drawings: one 24-unit grid, one stroke weight, outlined, with at most one part in the detail colour. Add a missing icon to the shared set. Draw product marks with `wiz_ui::mark`, which redraws each website mark, its tile colour and border included, as vectors.
 
+## Selection controls and spacing
+
+Use the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to review product colours and interaction states. Keep desktop components in `crates/wiz-ui` and their HTML equivalents in DesignWiz. Run the DesignWiz parity tests after changing either set of tokens.
+
+Use `wiz_ui::checkbox` for independent choices, `radio_value` for one choice in a group and `switch` for a setting that takes effect immediately. In fixed layouts use `switch_at` with a full-width hit area. Keep labels clickable, keep focus visible and check both keyboard and pointer activation. Use `wiz_ui::CONTROL_HEIGHT` for 32-point rows and `wiz_ui::metrics` for 8-point label gaps, 12-point action padding, 16-point card padding and 24-point section gaps.
+
 ## Product sites and READMEs
 
 Use the same reading order across products. Start each README with its public name, the job it does, BatchRouter attribution, and links to the product site and downloads or source. Use these second-level headings in order.
@@ -64,6 +70,12 @@ Commit each product's generated HTML and `assets/wiz-shell.css`, `assets/wiz-int
 
 Use `wiz_ui::settings::settings_view` for every desktop settings surface. Keep the sidebar on the left with short page names. Give each page a stable ID and searchable keywords for every control, including common synonyms such as “hotkey” and “shortcut”. Group related controls with `settings_card`. Use the product palette and Inter from `configure_product`.
 
+Offer the shared palette under Appearance. `configure_product` loads the per-user ShellWiz override and refreshes it while the app runs. Palette selection changes UI colors across apps, while each app retains its own product name, mark and workflows. A missing override or the explicit default setting uses each product's palette. The preference is stored in `theme.txt` under `%LOCALAPPDATA%\ShellWiz` on Windows, `~/Library/Application Support/ShellWiz` on macOS, and `$XDG_CONFIG_HOME/shellwiz` or `~/.config/shellwiz` on Linux.
+
+Read the current selection with `wiz_ui::theme::selected(ctx)`. Call `theme::write(Some(product))` to save a shared palette or `theme::write(None)` to restore app defaults. After a successful write, use `theme::apply(ctx, fallback, selected)` to update the current view immediately. Keep the previous selection and show an actionable error if saving fails. Custom drawing should use `wiz_ui::palette(ctx)` when the context is available, or `theme::current(fallback)` on the context's UI thread. Use `configure_product_local` when a test or preview needs a fixed palette.
+
 Offer a visible Settings action and Ctrl+, (Command+, on Mac). While open, route Ctrl+F or Command+F to the settings search. Keep focus in the dialog and suspend competing application shortcuts. Keep everyday options first and put tuning controls under Advanced. Explain the effect of changes, indicate when they apply and show failures without discarding the user's choices.
 
 Check keyboard and pointer navigation, empty results, clearing a filter, the narrowest supported window, scrolling and persistence after relaunch. Use an isolated profile for tests.
+
+The [DesignWiz settings example](https://github.com/BatchRouter/DesignWiz#quick-start) shows how the sidebar, search and grouped cards work in HTML. Its palette picker and gallery swatches stay in sync within the preview.

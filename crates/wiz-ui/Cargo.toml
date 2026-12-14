@@ -8,6 +8,11 @@ license-file.workspace = true
 repository.workspace = true
 homepage.workspace = true
 publish = false
+# The website parity test reads both stylesheets from the CoreWiz checkout.
+exclude = ["tests/website_palette.rs"]
 
 [dependencies]
 egui = { version = "0.34.3", default-features = false }
+
+[dev-dependencies]
+egui = { version = "0.34.3", default-features = false, features = ["default_fonts"] }
