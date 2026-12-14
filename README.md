@@ -27,6 +27,8 @@ node CoreWiz/scripts/bootstrap.mjs
 
 ## Quick start
 
+The workspace also includes four preview projects. Run `node scripts/bootstrap.mjs ShellWiz FileWiz KeyWiz DesignWiz` to check out their independent repositories. Preview projects join the public website navigation once their sites and discovery metadata are ready.
+
 From the CoreWiz checkout, pass product names to clone just the checkouts you need. If the bootstrap already ran, it reuses the existing checkouts.
 
 ```sh

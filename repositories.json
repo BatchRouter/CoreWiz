@@ -15,7 +15,9 @@
     { "name": "HashWiz", "repository": "BatchRouter/HashWiz" },
     { "name": "WatchWiz", "repository": "BatchRouter/WatchWiz" },
     { "name": "BenchWiz", "repository": "BatchRouter/BenchWiz" },
-    { "name": "DocWiz", "repository": "BatchRouter/DocWiz" },
+    { "name": "DocWiz", "repository": "BatchRouter/DocWiz" }
+  ],
+  "previewProjects": [
     { "name": "DesignWiz", "repository": "BatchRouter/DesignWiz" },
     { "name": "FileWiz", "repository": "BatchRouter/FileWiz" },
     { "name": "KeyWiz", "repository": "BatchRouter/KeyWiz" },
