@@ -192,6 +192,9 @@ test("unconfigured, offline, private, non-HTTPS and out-of-scope pages stay dorm
     { href: "http://batchrouter.github.io/StartWiz/" },
     { href: "https://batchrouter.github.io:444/StartWiz/" },
     { href: "https://batchrouter.github.io.example/StartWiz/" },
+    { href: origin + "/other/" },
+    { href: origin + "/other/index.html" },
+    { href: origin + "/index.htm" },
     { href: origin + "/StartWiz-preview/" },
     { href: origin + "/ZipWiz/research/lab/combinations/unknown.html" },
     { href: origin + "/ZipWiz/research/lab/combinations/index.html" },
@@ -214,6 +217,26 @@ test("unconfigured, offline, private, non-HTTPS and out-of-scope pages stay dorm
     assert.equal(env.requests.length, 0);
     assert.equal(env.commands().length, 0);
     assert.equal(env.cookieWrites.length, 0);
+  }
+});
+
+test("the two landing URLs share the canonical Wiz catalog page view", () => {
+  for (const path of ["/", "/index.html"]) {
+    const env = environment({ href: origin + path + "?local=value#heading" });
+    assert.ok(visiblePrompt(env));
+    assert.equal(env.requests.length, 0);
+    accept(env);
+    env.load();
+    assert.deepEqual(env.events(), [["event", "page_view", {
+      page_location: origin + "/",
+      page_title: "Wiz tools",
+      page_referrer: "about:blank",
+      ignore_referrer: true,
+      send_to: measurementId,
+      wiz_site: "wiz",
+      wiz_page: "/",
+      wiz_product: "wiz",
+    }]]);
   }
 });
 
