@@ -13,10 +13,17 @@ pub enum Product {
     CopyWiz,
     ZipWiz,
     McpWiz,
+    DiskWiz,
+    ApiWiz,
+    GrepWiz,
+    HashWiz,
+    WatchWiz,
+    BenchWiz,
+    DocWiz,
 }
 
 impl Product {
-    pub const ALL: [Self; 7] = [
+    pub const ALL: [Self; 14] = [
         Self::CoreWiz,
         Self::StartWiz,
         Self::SpaceWiz,
@@ -24,6 +31,13 @@ impl Product {
         Self::CopyWiz,
         Self::ZipWiz,
         Self::McpWiz,
+        Self::DiskWiz,
+        Self::ApiWiz,
+        Self::GrepWiz,
+        Self::HashWiz,
+        Self::WatchWiz,
+        Self::BenchWiz,
+        Self::DocWiz,
     ];
 
     /// The public product name.
@@ -36,6 +50,13 @@ impl Product {
             Self::CopyWiz => "CopyWiz",
             Self::ZipWiz => "ZipWiz",
             Self::McpWiz => "McpWiz",
+            Self::DiskWiz => "DiskWiz",
+            Self::ApiWiz => "ApiWiz",
+            Self::GrepWiz => "GrepWiz",
+            Self::HashWiz => "HashWiz",
+            Self::WatchWiz => "WatchWiz",
+            Self::BenchWiz => "BenchWiz",
+            Self::DocWiz => "DocWiz",
         }
     }
 
@@ -49,6 +70,13 @@ impl Product {
             Self::CopyWiz => "copywiz",
             Self::ZipWiz => "zipwiz",
             Self::McpWiz => "mcpwiz",
+            Self::DiskWiz => "diskwiz",
+            Self::ApiWiz => "apiwiz",
+            Self::GrepWiz => "grepwiz",
+            Self::HashWiz => "hashwiz",
+            Self::WatchWiz => "watchwiz",
+            Self::BenchWiz => "benchwiz",
+            Self::DocWiz => "docwiz",
         }
     }
 
@@ -61,6 +89,13 @@ impl Product {
             Self::CopyWiz => Palette::new(0x17130e, 0x201a12, 0x3d3224, 0xd2c3ad, 0xffc46b),
             Self::ZipWiz => Palette::new(0x0e1a20, 0x13252a, 0x2e5056, 0xb3cfd0, 0x57dcca),
             Self::McpWiz => Palette::new(0x0c1421, 0x111c2c, 0x334968, 0xadbed7, 0x8ab8ff),
+            Self::DiskWiz => Palette::new(0x101b23, 0x182833, 0x315062, 0xb0cad4, 0x6ed3f0),
+            Self::ApiWiz => Palette::new(0x101c20, 0x17292c, 0x335256, 0xb2cbcb, 0x73e3ec),
+            Self::GrepWiz => Palette::new(0x1d1613, 0x2a211c, 0x553b2f, 0xd4bab0, 0xffa97e),
+            Self::HashWiz => Palette::new(0x1d1a11, 0x2a2517, 0x544730, 0xd4c9a9, 0xf7d56f),
+            Self::WatchWiz => Palette::new(0x1e1518, 0x2b1d23, 0x52363d, 0xd4b9bd, 0xf79a9a),
+            Self::BenchWiz => Palette::new(0x131b14, 0x1e2a20, 0x39543d, 0xb9cbb4, 0x9bdc91),
+            Self::DocWiz => Palette::new(0x101820, 0x192630, 0x30404e, 0xafc2cf, 0x82c9ff),
         }
     }
 }

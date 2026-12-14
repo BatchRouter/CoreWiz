@@ -135,6 +135,88 @@ pub fn paint(painter: &Painter, rect: Rect, product: Product) {
                 accent,
             );
         }
+        Product::DiskWiz => {
+            ink.framed((12.0, 16.0, 40.0, 32.0), tile, 4.0, accent);
+            ink.line(&[(12.0, 36.0), (52.0, 36.0)], 4.0, accent);
+            ink.line(&[(19.0, 42.0), (25.0, 42.0)], 3.0, accent);
+            painter.circle_filled(ink.at(44.0, 42.0), 2.4 * ink.scale, accent);
+        }
+        Product::ApiWiz => {
+            ink.line(&[(15.0, 23.0), (48.0, 23.0)], 4.5, accent);
+            ink.line(&[(41.0, 16.0), (48.0, 23.0), (41.0, 30.0)], 4.5, accent);
+            ink.line(&[(49.0, 41.0), (16.0, 41.0)], 4.5, accent);
+            ink.line(&[(23.0, 34.0), (16.0, 41.0), (23.0, 48.0)], 4.5, accent);
+        }
+        Product::GrepWiz => {
+            ink.line(
+                &[(18.0, 17.0), (12.0, 17.0), (12.0, 47.0), (18.0, 47.0)],
+                4.0,
+                accent,
+            );
+            ink.line(
+                &[(46.0, 17.0), (52.0, 17.0), (52.0, 47.0), (46.0, 47.0)],
+                4.0,
+                accent,
+            );
+            ink.line(&[(22.0, 25.0), (42.0, 25.0)], 3.5, accent);
+            ink.line(&[(22.0, 33.0), (35.0, 33.0)], 3.5, accent);
+            ink.line(&[(22.0, 41.0), (39.0, 41.0)], 3.5, accent);
+        }
+        Product::HashWiz => {
+            ink.line(&[(28.0, 15.0), (21.0, 49.0)], 4.0, accent);
+            ink.line(&[(43.0, 15.0), (36.0, 49.0)], 4.0, accent);
+            ink.line(&[(16.0, 26.0), (50.0, 26.0)], 4.0, accent);
+            ink.line(&[(14.0, 38.0), (48.0, 38.0)], 4.0, accent);
+        }
+        Product::WatchWiz => {
+            ink.line(
+                &[
+                    (10.0, 32.0),
+                    (21.0, 32.0),
+                    (27.0, 19.0),
+                    (35.0, 46.0),
+                    (42.0, 31.0),
+                    (54.0, 31.0),
+                ],
+                4.0,
+                accent,
+            );
+        }
+        Product::BenchWiz => {
+            ink.line(&[(13.0, 16.0), (13.0, 49.0), (53.0, 49.0)], 3.5, accent);
+            ink.fill(20.0, 34.0, 7.0, 10.0, 2.0, accent);
+            ink.fill(31.0, 26.0, 7.0, 18.0, 2.0, accent);
+            ink.fill(42.0, 17.0, 7.0, 27.0, 2.0, accent);
+        }
+        Product::DocWiz => {
+            ink.line(
+                &[
+                    (32.0, 21.0),
+                    (23.0, 16.0),
+                    (12.0, 16.0),
+                    (12.0, 45.0),
+                    (23.0, 45.0),
+                    (32.0, 50.0),
+                ],
+                4.0,
+                accent,
+            );
+            ink.line(
+                &[
+                    (32.0, 21.0),
+                    (41.0, 16.0),
+                    (52.0, 16.0),
+                    (52.0, 45.0),
+                    (41.0, 45.0),
+                    (32.0, 50.0),
+                    (32.0, 21.0),
+                ],
+                4.0,
+                accent,
+            );
+            ink.line(&[(19.0, 28.0), (24.0, 28.0)], 3.0, accent);
+            ink.line(&[(40.0, 28.0), (45.0, 28.0)], 3.0, accent);
+        }
     }
 }
 
@@ -148,6 +230,16 @@ const fn tile(product: Product) -> (Color32, Option<Color32>) {
         Product::McpWiz => (hex(0x111c2c), Some(hex(0x39557f))),
         Product::CoreWiz => (hex(0x202d43), Some(hex(0x82c9ff))),
         Product::StartWiz => (hex(0x3c3724), Some(hex(0xf7d56f))),
+        Product::DiskWiz
+        | Product::ApiWiz
+        | Product::GrepWiz
+        | Product::HashWiz
+        | Product::WatchWiz
+        | Product::BenchWiz
+        | Product::DocWiz => {
+            let palette = product.palette();
+            (palette.panel, Some(palette.line))
+        }
     }
 }
 
