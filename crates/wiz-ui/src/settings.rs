@@ -520,6 +520,45 @@ mod tests {
     }
 
     #[test]
+    fn find_shortcut_then_arrow_keys_navigate_the_filtered_list() {
+        let context = egui::Context::default();
+        let mut state = SettingsState::default();
+        let key = |key, modifiers| Event::Key {
+            key,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers,
+        };
+        let mut frame = |events| {
+            let input = egui::RawInput {
+                events,
+                ..Default::default()
+            };
+            let mut shown = None;
+            let _ = context.run_ui(input, |ui| {
+                shown = settings_view(ui, &mut state, &PAGES, |_, id| id.to_owned());
+            });
+            shown
+        };
+        frame(vec![]);
+        frame(vec![key(Key::F, Modifiers::COMMAND)]);
+        assert_eq!(
+            frame(vec![Event::Text("folder".into())]).as_deref(),
+            Some("sources")
+        );
+        assert_eq!(
+            frame(vec![key(Key::ArrowDown, Modifiers::NONE)]).as_deref(),
+            Some("storage")
+        );
+        assert_eq!(
+            frame(vec![key(Key::ArrowUp, Modifiers::NONE)]).as_deref(),
+            Some("sources")
+        );
+        assert_eq!(state.query(), "folder");
+    }
+
+    #[test]
     fn a_settings_view_draws_without_a_window() {
         let context = egui::Context::default();
         let mut state = SettingsState::default();
