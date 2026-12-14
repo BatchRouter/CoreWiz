@@ -53,11 +53,14 @@ class SharedPresentationTest(unittest.TestCase):
             'href="./research.html">Docs</a>',
             'href="./sitemap.xml">Sitemap</a>',
             'href="./assets/wiz-shell.css"',
+            'href="./assets/wiz-analytics.css"',
+            '<script defer src="./assets/wiz-analytics.js" data-measurement-id="G-6HKJ3SD5HG"></script>',
             'href="https://batchrouter.github.io/CopyWiz/" aria-current="page"',
         ):
             self.assertIn(expected, rendered)
         for name in sync.PROJECTS:
             self.assertIn(f'href="{sync.PAGES}/{name}/"', rendered)
+        self.assertEqual(rendered.count('data-measurement-id='), 1)
         self.assertEqual(self.render("index.html", source=rendered), rendered)
 
     def test_nested_links_preserve_unmanaged_content_and_crlf(self):
@@ -68,6 +71,8 @@ class SharedPresentationTest(unittest.TestCase):
             'href="../../research.html">Docs</a>',
             'href="../../sitemap.xml">Sitemap</a>',
             'href="../../assets/wiz-shell.css"',
+            'href="../../assets/wiz-analytics.css"',
+            '<script defer src="../../assets/wiz-analytics.js" data-measurement-id="G-6HKJ3SD5HG"></script>',
             'src="../../assets/copywiz.svg"',
             '<section id="download"><a href="../study.html">Study notes</a></section>',
         ):
@@ -113,16 +118,18 @@ class SharedPresentationTest(unittest.TestCase):
                 self.assertFalse((assets / "wiz-shell.css").exists())
                 self.assertEqual(sync.main(args), 0)
                 self.assertEqual(sync.main(["--check", *args]), 0)
-                stylesheet_path = assets / "wiz-shell.css"
-                stylesheet_path.write_bytes(stylesheet_path.read_bytes().replace(b"\n", b"\r\n"))
+                for filename in sync.TEXT_ASSETS:
+                    asset = assets / filename
+                    self.assertEqual(asset.read_bytes(), sync.asset_bytes(PRESENTATION / sync.ASSETS[filename]))
+                    asset.write_bytes(asset.read_bytes().replace(b"\n", b"\r\n"))
                 self.assertEqual(sync.main(["--check", *args]), 0)
-                with stylesheet_path.open("ab") as stylesheet:
-                    stylesheet.write(b"/* unrelated edit */")
+                with (assets / "wiz-analytics.js").open("ab") as loader:
+                    loader.write(b"/* unrelated edit */")
                 self.assertEqual(sync.main(["--check", *args]), 1)
             self.assertIn("Drift:", command_log.getvalue())
             self.assertEqual(snapshot.read_bytes(), original)
             for name in ("wiz-inter.woff2", "Inter-LICENSE.txt"):
-                self.assertEqual((assets / name).read_bytes(), sync.asset_bytes(PRESENTATION / "fonts" / name))
+                self.assertEqual(sync.asset_bytes(assets / name), sync.asset_bytes(PRESENTATION / "fonts" / name))
 
     def test_project_inventory_matches_navigation_and_discovery(self):
         repositories = json.loads((PRESENTATION.parent / "repositories.json").read_text(encoding="utf-8"))
@@ -149,6 +156,8 @@ class SharedPresentationTest(unittest.TestCase):
                 self.assertEqual(sync.main(args), 0)
                 self.assertEqual(sync.main(["--check", *args]), 0)
             self.assertEqual(page.read_bytes(), original)
+            for filename in sync.ANALYTICS_ASSETS:
+                self.assertFalse((site / "assets" / filename).exists())
             self.assertEqual(
                 (site / "assets" / "docwiz.svg").read_bytes(),
                 sync.asset_bytes(PRESENTATION / "marks" / "docwiz.svg"),
