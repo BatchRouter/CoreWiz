@@ -9,6 +9,8 @@ python3 scripts/sync-discovery.py --write
 python3 scripts/sync-discovery.py --check
 ```
 
+DocWiz generates its own guides, metadata and sitemap from its documentation sources. Run the DocWiz build to regenerate them. The discovery script checks that generated output against the inventory and preserves its guide-specific structured data.
+
 Check staged site files when a publish workflow transforms them. For example, run `npm run build` in StartWiz and check its actual output. Once Pages deploys the changes, check the HTTPS responses, static page metadata, crawlable links, sitemaps and social images.
 
 ```sh

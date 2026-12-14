@@ -28,33 +28,56 @@ pub fn text_edit<'a>(ui: &egui::Ui, text: &'a mut String) -> egui::TextEdit<'a> 
         .vertical_align(egui::Align::Center)
 }
 
+/// Apply the original Wiz style: the shared defaults with the mint accent.
 pub fn configure(context: &egui::Context) {
-    let style = egui::Style {
+    context.set_global_style(style(&Palette::LEGACY));
+    context.data_mut(|data| data.insert_temp(palette_id(), Palette::LEGACY));
+}
+
+/// Apply the shared style in `product`'s colours and the websites' Inter
+/// typeface. Shared controls such as [`Header`] and [`Button`] then draw in
+/// that palette.
+pub fn configure_product(context: &egui::Context, product: Product) {
+    fonts::install(context);
+    let palette = product.palette();
+    let mut style = style(&palette);
+    style.visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, palette.line);
+    style.visuals.hyperlink_color = palette.accent;
+    context.set_global_style(style);
+    context.data_mut(|data| data.insert_temp(palette_id(), palette));
+}
+
+/// The palette set by [`configure_product`] or [`configure`].
+pub fn palette(context: &egui::Context) -> Palette {
+    context
+        .data(|data| data.get_temp(palette_id()))
+        .unwrap_or(Palette::LEGACY)
+}
+
+fn palette_id() -> egui::Id {
+    egui::Id::new("wiz_ui_palette")
+}
+
+fn style(palette: &Palette) -> egui::Style {
+    let mut style = egui::Style {
         visuals: egui::Visuals::dark(),
         ..Default::default()
     };
-    let mut style = style;
-    style.visuals.panel_fill = BG;
-    style.visuals.window_fill = PANEL;
-    style.visuals.extreme_bg_color = BG;
-    style.visuals.faint_bg_color = SURFACE;
-    style.visuals.override_text_color = Some(TEXT);
-    style.visuals.selection.bg_fill = ACCENT.gamma_multiply(0.25);
-    style.visuals.selection.stroke = Stroke::new(1.0_f32, ACCENT);
+    style.visuals.panel_fill = palette.bg;
+    style.visuals.window_fill = palette.panel;
+    style.visuals.extreme_bg_color = palette.bg;
+    style.visuals.faint_bg_color = palette.surface;
+    style.visuals.override_text_color = Some(palette.text);
+    style.visuals.selection.bg_fill = palette.accent.gamma_multiply(0.25);
+    style.visuals.selection.stroke = Stroke::new(1.0_f32, palette.accent);
     for (state, fill) in [
-        (&mut style.visuals.widgets.inactive, SURFACE),
-        (
-            &mut style.visuals.widgets.hovered,
-            Color32::from_rgb(43, 55, 66),
-        ),
-        (
-            &mut style.visuals.widgets.active,
-            Color32::from_rgb(49, 72, 72),
-        ),
+        (&mut style.visuals.widgets.inactive, palette.surface),
+        (&mut style.visuals.widgets.hovered, palette.hover),
+        (&mut style.visuals.widgets.active, palette.active),
     ] {
         state.bg_fill = fill;
         state.weak_bg_fill = fill;
-        state.bg_stroke = Stroke::new(1.0_f32, LINE);
+        state.bg_stroke = Stroke::new(1.0_f32, palette.line);
         state.corner_radius = CornerRadius::same(7);
     }
     style.spacing.item_spacing = vec2(9.0, 9.0);
@@ -69,7 +92,7 @@ pub fn configure(context: &egui::Context) {
     style
         .text_styles
         .insert(egui::TextStyle::Small, FontId::proportional(12.0));
-    context.set_global_style(style);
+    style
 }
 
 /// Activity track for a filesystem walk whose final entry count is still unknown.
@@ -86,9 +109,23 @@ pub fn activity_bar(ui: &mut egui::Ui) {
         let left = track.left() + offset * (track.width() - width);
         let marker =
             egui::Rect::from_min_size(egui::pos2(left, track.top()), vec2(width, track.height()));
-        ui.painter().rect_filled(track, 2, LINE);
-        ui.painter().rect_filled(marker, 2, ACCENT);
+        let palette = palette(ui.ctx());
+        ui.painter().rect_filled(track, 2, palette.line);
+        ui.painter().rect_filled(marker, 2, palette.accent);
         ui.ctx()
             .request_repaint_after(std::time::Duration::from_millis(66));
     }
 }
+
+pub mod button;
+pub mod fonts;
+pub mod header;
+pub mod icons;
+pub mod mark;
+pub mod palette;
+pub mod settings;
+
+pub use button::{Button, Role};
+pub use header::{Header, HeaderBar};
+pub use icons::Icon;
+pub use palette::{Palette, Product};

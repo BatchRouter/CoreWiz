@@ -8,6 +8,13 @@
     { "name": "SpaceWiz", "repository": "BatchRouter/SpaceWiz" },
     { "name": "ZipWiz", "repository": "BatchRouter/ZipWiz" },
     { "name": "McpWiz", "repository": "BatchRouter/McpWiz" },
-    { "name": "StartWiz", "repository": "BatchRouter/StartWiz" }
+    { "name": "StartWiz", "repository": "BatchRouter/StartWiz" },
+    { "name": "DiskWiz", "repository": "BatchRouter/DiskWiz" },
+    { "name": "ApiWiz", "repository": "BatchRouter/ApiWiz" },
+    { "name": "GrepWiz", "repository": "BatchRouter/GrepWiz" },
+    { "name": "HashWiz", "repository": "BatchRouter/HashWiz" },
+    { "name": "WatchWiz", "repository": "BatchRouter/WatchWiz" },
+    { "name": "BenchWiz", "repository": "BatchRouter/BenchWiz" },
+    { "name": "DocWiz", "repository": "BatchRouter/DocWiz" }
   ]
 }
