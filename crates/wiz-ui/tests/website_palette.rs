@@ -1,4 +1,4 @@
-//! Workspace integration check for the shared websites and the DesignWiz package.
+//! Workspace integration check for the shared websites. DesignWiz checks its CSS separately.
 
 use egui::Color32;
 use wiz_ui::Product;
@@ -37,11 +37,4 @@ fn check_stylesheet(css: &str) {
 #[test]
 fn palettes_match_the_website_stylesheet() {
     check_stylesheet(include_str!("../../../presentation/wiz-shell.css"));
-}
-
-#[test]
-fn palettes_match_the_designwiz_package() {
-    check_stylesheet(include_str!(
-        "../../../presentation/designwiz/designwiz.css"
-    ));
 }

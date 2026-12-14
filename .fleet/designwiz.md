@@ -1,6 +1,11 @@
 # DesignWiz in CoreWiz
 
-The shared library belongs to CoreWiz. The web package and an interactive gallery sit alongside its presentation assets. The Windows consumer is the local ShellWiz prototype. Existing application revisions remain pinned.
+CoreWiz owns the desktop controls. [DesignWiz](https://github.com/BatchRouter/DesignWiz) owns the web package and interactive gallery. ShellWiz, FileWiz and KeyWiz each have a separate repository.
+
+- [x] Add per-user ShellWiz color sharing in 0.2.0. Tests cover a new profile, persisted app defaults, invalid preferences, live refresh and isolated previews.
+- [x] Document the settings layout, shared preference and custom painting APIs. The DesignWiz repository now owns the web parity test. The website integration test stays in CoreWiz.
+
+## Initial control checks
 
 - [x] Inventory and ownership. The coordinator checked the upstream dev branch at a357711 and assigned separate Rust, HTML and consumer work.
 - [x] Desktop controls. The surfaces worker wrote the selection module. The coordinator integrated it into wiz-ui with spacing tokens. Tests cover disabled, pointer, keyboard, accessibility and narrow states.

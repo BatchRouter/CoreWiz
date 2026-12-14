@@ -318,7 +318,7 @@ mod tests {
 
     fn context() -> Context {
         let context = Context::default();
-        crate::configure_product(&context, crate::Product::CoreWiz);
+        crate::configure_product_local(&context, crate::Product::CoreWiz);
         context.enable_accesskit();
         context
     }
