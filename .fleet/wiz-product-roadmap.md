@@ -4,7 +4,7 @@ The suite should let someone answer a question, preview the work and repeat it f
 
 ## Development results · December 14, 2026
 
-Checked items describe verified development behavior. Downloads still come from the published release channels. New tools are local prototypes until they pass the distribution checks in W11.
+Checked items describe verified development behavior. Downloads still come from the published release channels. New tools enter the installer catalog after the distribution checks in W11.
 
 | Workflow | Evidence | Still to check |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ Checked items describe verified development behavior. Downloads still come from 
 
 ### Documentation and packaging
 
-DocWiz includes a local home page, eleven tool guides and 114 searchable entries. Edge checks covered 320, 390 and 1440 pixel layouts, keyboard navigation, clipboard actions and local files. The four prototype installers passed fresh install, upgrade and digest rejection cases with Windows and Linux fixtures. Keep them out of the public download catalog until native macOS checks and tagged releases exist.
+DocWiz includes a searchable home page and thirteen tool guides. Edge checks covered 320, 390 and 1440 pixel layouts, keyboard navigation, clipboard actions and local files. The first four command installers passed fresh install, upgrade and digest rejection cases with Windows and Linux fixtures. Keep them out of the public download catalog until native macOS checks and tagged releases exist.
 
 ## What goes where
 
@@ -38,8 +38,8 @@ DocWiz includes a local home page, eleven tool guides and 114 searchable entries
 | Compress, split or recover files | ZipWiz · `zwz` | Archive creation, inspection, testing, split volumes, recovery and format conversion |
 | See what just changed | WatchWiz · `watchwiz` | Delimited event streams, include/exclude rules, burst handling, bounded waits and polling fallback |
 | Compare two approaches | BenchWiz · `benchwiz` | Command timing, file I/O, comparisons, machine-readable measurements and benchmark reports |
-| Find the process using a local port | **PortWiz** · proposed `portwiz` | TCP listeners and UDP endpoints, PID, executable, local bind address, live refresh and filters |
-| Plan a disk layout | **DiskWiz** · proposed `diskwiz` | Physical devices, containers, partitions, filesystems, unallocated regions and queued changes |
+| Exercise a web API | [ApiWiz](https://batchrouter.github.io/ApiWiz/) · `apiwiz` | Request composition, environments, reusable collections and response inspection |
+| Plan a disk layout | [DiskWiz](https://batchrouter.github.io/DiskWiz/) · `diskwiz` | Physical devices, containers, partitions, filesystems, unallocated regions and queued changes |
 | Get started or automate | StartWiz, DocWiz, McpWiz | StartWiz installs. DocWiz explains. McpWiz provides bounded tools to agents. CoreWiz owns common Rust components and design rules. |
 
 ### Decisions on the rest of the shortlist
@@ -52,7 +52,7 @@ DocWiz includes a local home page, eleven tool guides and 114 searchable entries
 | ReplaceWiz, CountWiz, basic LogWiz | GrepWiz modes. Preview replacements first. WatchWiz handles follow and rotation. |
 | SplitWiz | ZipWiz volumes with per-part verification. |
 | BatchWiz | Plan bulk renames alongside CopyWiz file operations. Require conflict, cycle, case-only rename and undo tests. |
-| NetWiz, ProcWiz | Start with PortWiz local process ownership. Decide on wider resource monitoring from measured demand. |
+| NetWiz, ProcWiz | Defer PortWiz and wider process monitoring until a concrete need arises. |
 | DataWiz, JsonWiz, SortWiz | One later streaming data tool with projection, filtering and external sort. Benchmark beyond RAM first. |
 | ImageWiz, ThumbWiz, MetaWiz, MediaWiz | One later media pipeline with format adapters, metadata preview and batch conversion. |
 | RepoWiz, BuildWiz, EnvWiz | Start with DocWiz recipes using existing tools and BenchWiz. Extract a product if repeated workflows need state. |
@@ -84,13 +84,15 @@ DocWiz includes a local home page, eleven tool guides and 114 searchable entries
 - [ ] **W10** DocWiz. Ship a searchable, keyboard-accessible guide for each product with install, verification, first result, recipes, examples, JSON schemas, error recovery, supported platforms and release links. Separate examples that need a development build. Test copied commands on clean fixtures.
 - [ ] **W11** Publish each ready tool from a public Apache-2.0 repository after Windows, Linux and macOS package tests, checksum verification and a clean install. Connect the verified assets to StartWiz and DocWiz. Require an actual binary and supported version before advertising a backend to agents.
 
-### Wave 3 · PortWiz
+### Wave 3 · ApiWiz
 
-- [ ] **P01** Build a Rust read-only snapshot of local listening endpoints. Return protocol, local address, port, PID, optional process name and observation time. Distinguish wildcard, loopback and interface-specific bindings. Mark unavailable fields explicitly.
-- [ ] **P02** Implement native Windows, Linux and macOS adapters. Test IPv4 and IPv6, multiple listeners, shared ports, permission failures, process exit and PID reuse with child processes bound to temporary loopback ports.
-- [ ] **P03** Support a single-port query, sortable TUI, live updates and JSON. The first screen answers which app owns the requested port. Keep MCP limited to bounded local lookups. Benchmark snapshot latency and correctness against each operating system's own listing.
+- [ ] **A01** Compose HTTP requests in a native desktop client and CLI. Exercise GET and POST against a local fixture. Display status, timing, response headers, body and JSON with visible truncation.
+- [ ] **A02** Save collections and resolve variables explicitly. Keep credentials out of exports and disable implicit process variable access for imported requests. Check invalid URLs, response limits, TLS validation and request timeouts.
+- [ ] **A03** Exercise GUI and CLI packaging on Windows, Linux and macOS. Verify the docs against a loopback example and check the settings sidebar against the other desktop tools.
 
 ### Wave 4 · DiskWiz
+
+The 0.1.0 scope is read-only inspection of physical disks, partition planning, JSON export and creation of new GPT image files. Plan operations do not change a physical disk. The later qualification steps below describe future work.
 
 The desktop starts with a proportional disk map and a text table. Selecting an extent shows the physical device, stable identity, partition boundaries, volume, mount, filesystem, encryption status and supported actions. A second pane compares the current layout with the proposed layout. Users can reorder or discard pending steps before applying.
 
@@ -115,5 +117,5 @@ Use the same inputs, modes, thread budgets and verification for every performanc
 
 1. **Why is this drive full?** Open SpaceWiz, drill into a folder, group duplicate candidates with HashWiz, then preview a verified CopyWiz sync to a scratch destination.
 2. **Where did the build fail?** Watch a workspace, find error lines with GrepWiz, compare two build commands with BenchWiz and open the relevant DocWiz troubleshooting page.
-3. **Which local server is using this port?** Ask PortWiz for a local listener, inspect its owner and observe the next restart without changing the process.
+3. **What does the local API return?** Open a saved ApiWiz request, set a loopback base URL, inspect the JSON and repeat the request in the terminal.
 4. **Will this partition fit?** Choose a disposable disk image, plan a new volume in a free region, inspect the before-and-after map, apply in the image laboratory and verify preserved files.
