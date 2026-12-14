@@ -123,6 +123,7 @@ pub mod header;
 pub mod icons;
 pub mod mark;
 pub mod palette;
+pub mod settings;
 
 pub use button::{Button, Role};
 pub use header::{Header, HeaderBar};

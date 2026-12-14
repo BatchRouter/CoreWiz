@@ -33,6 +33,7 @@ class Project:
     site: str = "site"
     articles: tuple[str, ...] = ()
     license: str = "LICENSE"
+    shared_navigation: bool = True
 
 
 PROJECTS = {
@@ -62,6 +63,13 @@ PROJECTS = {
             "CoreWiz", "corewiz-mark.png", f"{GITHUB}/CoreWiz/blob/main/AI/instructions/README.md",
             "Set up", "setup",
         ),
+        Project("DiskWiz", "diskwiz.svg", f"{PAGES}/DocWiz/diskwiz/", "Install", "install", site="docs"),
+        Project("ApiWiz", "apiwiz.svg", f"{PAGES}/DocWiz/apiwiz/", "Install", "install", site="docs"),
+        Project("GrepWiz", "grepwiz.svg", f"{PAGES}/DocWiz/grepwiz/", "Install", "install", site="docs"),
+        Project("HashWiz", "hashwiz.svg", f"{PAGES}/DocWiz/hashwiz/", "Install", "install", site="docs"),
+        Project("WatchWiz", "watchwiz.svg", f"{PAGES}/DocWiz/watchwiz/", "Install", "install", site="docs"),
+        Project("BenchWiz", "benchwiz.svg", f"{PAGES}/DocWiz/benchwiz/", "Install", "install", site="docs"),
+        Project("DocWiz", "docwiz.svg", "#tools", "Guides", "tools", shared_navigation=False),
     )
 }
 
@@ -166,8 +174,7 @@ def render_page(source, project, page, header, footer):
 def plan_project(root, project, header, footer):
     site = root / project.site
     mark = site / "assets" / project.mark
-    if not mark.is_file():
-        raise ValueError(f"missing product mark {mark}")
+    canonical_mark = PRESENTATION / "marks" / project.mark
     required = {site / name for name in ("index.html", *project.articles)}
     for path in sorted(required):
         if not path.is_file():
@@ -176,6 +183,13 @@ def plan_project(root, project, header, footer):
         raise ValueError(f"missing local Docs destination {project.docs}")
 
     output = {}
+    if canonical_mark.is_file():
+        output[mark] = asset_bytes(canonical_mark)
+    elif not mark.is_file():
+        raise ValueError(f"missing product mark {mark}")
+    if not project.shared_navigation:
+        return output
+
     shell_markers = (*markers("header"), *markers("footer"), *markers("assets"))
     for path in sorted(site.rglob("*.html")):
         source = path.read_bytes().decode("utf-8")
@@ -192,7 +206,7 @@ def plan_project(root, project, header, footer):
 def asset_bytes(path):
     data = path.read_bytes()
     # Git can translate text files to CRLF in a Windows checkout.
-    return data.replace(b"\r\n", b"\n") if path.name in TEXT_ASSETS else data
+    return data.replace(b"\r\n", b"\n") if path.name in TEXT_ASSETS or path.suffix == ".svg" else data
 
 
 def main(argv=None):
@@ -201,7 +215,7 @@ def main(argv=None):
     parser.add_argument("--workspace", type=Path, default=CORE / "projects",
                         help="directory containing the other public checkouts (default: CoreWiz/projects)")
     parser.add_argument("projects", nargs="*", metavar="PROJECT",
-                        help="public project name(s), or all seven by default")
+                        help="public project name(s), or all sites by default")
     args = parser.parse_args(argv)
     if unknown := set(args.projects).difference(PROJECTS):
         parser.error(f"unknown project(s): {', '.join(sorted(unknown))}")
@@ -223,6 +237,7 @@ def main(argv=None):
         if args.check:
             print(f"Drift: {path}")
         else:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(output[path])
             print(f"Updated {path}")
     if args.check:

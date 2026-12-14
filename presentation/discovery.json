@@ -18,9 +18,9 @@
       "pages": {
         "index.html": {
           "title": "StartWiz | Download the Wiz Tools",
-          "description": "Download SpaceWiz, SearchWiz, CopyWiz, ZipWiz and McpWiz for Windows, macOS and Linux. Find installer options and verify packages with SHA-256 checksums.",
+          "description": "Download the Wiz tools for Windows, macOS and Linux. Find installers, portable archives and SHA-256 checksums, and read the DocWiz manuals.",
           "type": "CollectionPage",
-          "body": ["Download the Wiz tools", "SHA-256", "SpaceWiz", "SearchWiz", "CopyWiz", "ZipWiz", "McpWiz"],
+          "body": ["Download the Wiz tools", "SHA-256", "SpaceWiz", "SearchWiz", "CopyWiz", "ZipWiz", "McpWiz", "DiskWiz", "ApiWiz", "GrepWiz", "HashWiz", "WatchWiz", "BenchWiz", "DocWiz"],
           "renderedBody": ["Windows", "macOS", "Linux"]
         }
       }
@@ -128,6 +128,174 @@
           "description": "Connect the Wiz file tools to a local MCP client. Inspect disk usage, find files and read archives in a chosen workspace with read-only defaults.",
           "type": "SoftwareApplication",
           "body": ["MCP client", "read-only", "workspace", "Windows", "macOS", "Linux"]
+        }
+      }
+    },
+    "DiskWiz": {
+      "source": "docs",
+      "legacyRobots": true,
+      "imageAlt": "DiskWiz disk inventory and GPT partition planning tools.",
+      "pages": {
+        "index.html": {
+          "title": "DiskWiz | Disk Inventory and GPT Image Planner",
+          "description": "Inspect disk layouts, plan GPT partitions, and write new disk images with DiskWiz on Windows, macOS and Linux.",
+          "type": "SoftwareApplication",
+          "body": ["read-only disk inventory", "GPT image", "Windows", "macOS", "Linux"]
+        }
+      }
+    },
+    "ApiWiz": {
+      "source": "docs",
+      "legacyRobots": true,
+      "imageAlt": "ApiWiz desktop and terminal client for HTTP requests and collections.",
+      "pages": {
+        "index.html": {
+          "title": "ApiWiz | Desktop and CLI HTTP Client",
+          "description": "Build HTTP requests, inspect responses, and run named collections with ApiWiz on Windows, macOS and Linux.",
+          "type": "SoftwareApplication",
+          "body": ["HTTP requests", "inspect responses", "Windows", "macOS", "Linux"]
+        }
+      }
+    },
+    "GrepWiz": {
+      "source": "docs",
+      "legacyRobots": true,
+      "imageAlt": "GrepWiz searches file contents from the terminal.",
+      "pages": {
+        "index.html": {
+          "title": "GrepWiz | Search File Contents",
+          "description": "Find text and regular expressions across files, include nearby lines and preview substitutions from a terminal.",
+          "type": "SoftwareApplication",
+          "body": ["Search inside files", "replacement", "JSON Lines", "Windows", "macOS", "Linux"]
+        }
+      }
+    },
+    "HashWiz": {
+      "source": "docs",
+      "legacyRobots": true,
+      "imageAlt": "HashWiz creates and verifies file checksums and detects identical files.",
+      "pages": {
+        "index.html": {
+          "title": "HashWiz | File Checksums and Duplicate Reports",
+          "description": "Calculate BLAKE3 or SHA-256 digests, verify portable manifests and find identical file contents with HashWiz.",
+          "type": "SoftwareApplication",
+          "body": ["Hash and verify your files", "Portable manifests", "Exact duplicates", "Windows", "macOS", "Linux"]
+        }
+      }
+    },
+    "WatchWiz": {
+      "source": "docs",
+      "legacyRobots": true,
+      "imageAlt": "WatchWiz reports filesystem events from local paths.",
+      "pages": {
+        "index.html": {
+          "title": "WatchWiz | Watch Filesystem Changes",
+          "description": "Observe filtered file and folder events with native notifications or polling and print events as text or JSON lines.",
+          "type": "SoftwareApplication",
+          "body": ["See files change live", "JSON Lines", "Native notifications or polling", "Windows", "macOS", "Linux"]
+        }
+      }
+    },
+    "BenchWiz": {
+      "source": "docs",
+      "legacyRobots": true,
+      "imageAlt": "BenchWiz measures repeated command runs and sequential file I/O.",
+      "pages": {
+        "index.html": {
+          "title": "BenchWiz | Run Command and Storage Benchmarks",
+          "description": "Measure commands and sequential file I/O, compare results across repeated runs and save machine-readable BenchWiz reports.",
+          "type": "SoftwareApplication",
+          "body": ["Measure what your commands do", "temporary-file I/O", "Median, MAD and p95", "Windows", "macOS", "Linux"]
+        }
+      }
+    },
+    "DocWiz": {
+      "generated": true,
+      "imageAlt": "DocWiz documentation for the Wiz file tools",
+      "pages": {
+        "index.html": {
+          "title": "DocWiz | Wiz tools documentation",
+          "description": "Install and use the Wiz file tools. Find command references, tutorials, troubleshooting and local MCP setup for Windows, macOS and Linux.",
+          "type": "WebSite",
+          "body": ["Wiz tools documentation", "Find your tool"]
+        },
+        "spacewiz/index.html": {
+          "title": "SpaceWiz | See what fills your drive | DocWiz",
+          "description": "Explore a live disk map, review caches and installed apps, or scan a folder from your terminal.",
+          "type": "TechArticle",
+          "body": ["See what fills your drive"]
+        },
+        "searchwiz/index.html": {
+          "title": "SearchWiz | Find files by name | DocWiz",
+          "description": "Index folders you choose and find files from the desktop or a terminal, even while the index is building.",
+          "type": "TechArticle",
+          "body": ["Find files by name"]
+        },
+        "copywiz/index.html": {
+          "title": "CopyWiz | Copy and verify files | DocWiz",
+          "description": "Move a working copy across drives or filesystems with content verification and a transfer report.",
+          "type": "TechArticle",
+          "body": ["Copy and verify files"]
+        },
+        "zipwiz/index.html": {
+          "title": "ZipWiz | Create and check archives | DocWiz",
+          "description": "Browse members, compress files, test integrity and extract what you need from an archive.",
+          "type": "TechArticle",
+          "body": ["Create and check archives"]
+        },
+        "grepwiz/index.html": {
+          "title": "GrepWiz | Search inside files | DocWiz",
+          "description": "Search text or regular expressions across a tree, print surrounding lines and preview substitutions.",
+          "type": "TechArticle",
+          "body": ["Search inside files"]
+        },
+        "hashwiz/index.html": {
+          "title": "HashWiz | Verify files and find duplicates | DocWiz",
+          "description": "Compute BLAKE3 or SHA-256, check a portable manifest and report identical file contents.",
+          "type": "TechArticle",
+          "body": ["Verify files and find duplicates"]
+        },
+        "watchwiz/index.html": {
+          "title": "WatchWiz | Watch files change | DocWiz",
+          "description": "Stream filtered filesystem events from native notifications or poll an unreliable mount.",
+          "type": "TechArticle",
+          "body": ["Watch files change"]
+        },
+        "benchwiz/index.html": {
+          "title": "BenchWiz | Time commands and storage | DocWiz",
+          "description": "Run repeatable process timings, compare samples and measure sequential writes and reads.",
+          "type": "TechArticle",
+          "body": ["Time commands and storage"]
+        },
+        "diskwiz/index.html": {
+          "title": "DiskWiz | Inspect disks and plan partitions | DocWiz",
+          "description": "Read inventory and partition geometry, rehearse a change, and write a fresh GPT image to inspect.",
+          "type": "TechArticle",
+          "body": ["Inspect disks and plan partitions"]
+        },
+        "apiwiz/index.html": {
+          "title": "ApiWiz | Send and inspect HTTP requests | DocWiz",
+          "description": "Use a desktop request editor or a terminal, reuse saved requests, and inspect bounded response bodies.",
+          "type": "TechArticle",
+          "body": ["Send and inspect HTTP requests"]
+        },
+        "mcpwiz/index.html": {
+          "title": "McpWiz | Connect a local MCP client | DocWiz",
+          "description": "Expose Wiz commands to an MCP client within a workspace you choose, with read-only defaults.",
+          "type": "TechArticle",
+          "body": ["Connect a local MCP client"]
+        },
+        "startwiz/index.html": {
+          "title": "StartWiz | Download the Wiz tools | DocWiz",
+          "description": "Choose an operating system, find the right installer and verify it against the release checksum.",
+          "type": "TechArticle",
+          "body": ["Download the Wiz tools"]
+        },
+        "corewiz/index.html": {
+          "title": "CoreWiz | Build with the shared Rust crates | DocWiz",
+          "description": "Set up the development workspace and use shared UI controls, mount handling and reproducible research.",
+          "type": "TechArticle",
+          "body": ["Build with the shared Rust crates"]
         }
       }
     }

@@ -1,6 +1,7 @@
 import contextlib
 from importlib.util import module_from_spec, spec_from_file_location
 from io import StringIO
+import json
 from pathlib import Path
 from string import Template
 import sys
@@ -122,6 +123,36 @@ class SharedPresentationTest(unittest.TestCase):
             self.assertEqual(snapshot.read_bytes(), original)
             for name in ("wiz-inter.woff2", "Inter-LICENSE.txt"):
                 self.assertEqual((assets / name).read_bytes(), sync.asset_bytes(PRESENTATION / "fonts" / name))
+
+    def test_project_inventory_matches_navigation_and_discovery(self):
+        repositories = json.loads((PRESENTATION.parent / "repositories.json").read_text(encoding="utf-8"))
+        discovery = json.loads((PRESENTATION / "discovery.json").read_text(encoding="utf-8"))
+        self.assertEqual(
+            {entry["name"] for entry in repositories["projects"]} | {"CoreWiz"},
+            sync.PROJECTS.keys(),
+        )
+        self.assertEqual(discovery["projects"].keys(), sync.PROJECTS.keys())
+        for name, project in sync.PROJECTS.items():
+            self.assertEqual(discovery["projects"][name].get("source", "site"), project.site, name)
+
+    def test_installs_canonical_mark_and_preserves_generated_navigation(self):
+        with TemporaryDirectory() as temporary:
+            site = Path(temporary) / "DocWiz" / "site"
+            site.mkdir(parents=True)
+            page = site / "index.html"
+            original = b'<!doctype html><main><button type="button">Search guides</button></main>'
+            page.write_bytes(original)
+            args = ["--workspace", temporary, "DocWiz"]
+            with contextlib.redirect_stdout(StringIO()):
+                self.assertEqual(sync.main(["--check", *args]), 1)
+                self.assertFalse((site / "assets").exists())
+                self.assertEqual(sync.main(args), 0)
+                self.assertEqual(sync.main(["--check", *args]), 0)
+            self.assertEqual(page.read_bytes(), original)
+            self.assertEqual(
+                (site / "assets" / "docwiz.svg").read_bytes(),
+                sync.asset_bytes(PRESENTATION / "marks" / "docwiz.svg"),
+            )
 
 
 if __name__ == "__main__":

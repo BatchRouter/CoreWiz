@@ -103,8 +103,8 @@ node CoreWiz/scripts/bootstrap.mjs</code></pre>
       <div class="crate-grid">
         <article class="crate-card">
           <h3><code>wiz-ui</code></h3>
-          <p>Common egui styling and controls, including the Wiz palette, a consistent input height, and an activity bar for scans without a known total.</p>
-          <pre><code>wiz_ui::configure(&amp;ctx);</code></pre>
+          <p>Shared egui palettes, product headers, buttons and searchable settings. Use the activity bar when a scan has no known total.</p>
+          <pre><code>wiz_ui::configure_product(&amp;ctx, wiz_ui::Product::ApiWiz);</code></pre>
           <a class="text-link" href="https://github.com/BatchRouter/CoreWiz/blob/main/crates/wiz-ui/src/lib.rs">Wiz UI source and API</a>
         </article>
         <article class="crate-card">
@@ -117,8 +117,8 @@ node CoreWiz/scripts/bootstrap.mjs</code></pre>
       <div class="code-panel dependencies">
         <div class="code-heading"><h3>Cargo.toml</h3></div>
         <pre><code>[dependencies]
-wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "e28436fcc2e226fb1561e2c6e492fb004a4aa8f3" }
-wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "e28436fcc2e226fb1561e2c6e492fb004a4aa8f3" }</code></pre>
+wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "ee83a7718440c640d2f76b5dea577452fb3665d4" }
+wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "ee83a7718440c640d2f76b5dea577452fb3665d4" }</code></pre>
       </div>
       <p class="section-note"><a class="text-link" href="https://github.com/BatchRouter/CoreWiz/releases">Crate releases and SHA-256 checksums</a></p>
     </section>
@@ -176,6 +176,13 @@ wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "e28436
         <li><a href="https://batchrouter.github.io/ZipWiz/">ZipWiz</a><p>Create, browse, test, and extract archives.</p></li>
         <li><a href="https://batchrouter.github.io/McpWiz/">McpWiz</a><p>Run the Wiz tools from an MCP client in a selected folder.</p></li>
         <li><a href="https://batchrouter.github.io/StartWiz/">StartWiz</a><p>Find Wiz tools and their installers.</p></li>
+        <li><a href="https://batchrouter.github.io/DiskWiz/">DiskWiz</a><p>Inspect disk layouts and plan GPT partitions in new images.</p></li>
+        <li><a href="https://batchrouter.github.io/ApiWiz/">ApiWiz</a><p>Build HTTP requests, inspect responses and run collections.</p></li>
+        <li><a href="https://batchrouter.github.io/GrepWiz/">GrepWiz</a><p>Search inside files with literals or regular expressions.</p></li>
+        <li><a href="https://batchrouter.github.io/HashWiz/">HashWiz</a><p>Verify file digests and find identical files.</p></li>
+        <li><a href="https://batchrouter.github.io/WatchWiz/">WatchWiz</a><p>Stream filesystem events with notifications or polling.</p></li>
+        <li><a href="https://batchrouter.github.io/BenchWiz/">BenchWiz</a><p>Measure repeated commands and sequential file I/O.</p></li>
+        <li><a href="https://batchrouter.github.io/DocWiz/">DocWiz</a><p>Find complete usage guides and command references.</p></li>
       </ul>
       <p class="section-note"><a class="text-link" href="https://github.com/BatchRouter/CoreWiz/blob/main/repositories.json">Repository inventory</a></p>
     </section>
@@ -210,6 +217,13 @@ wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "e28436
             <li><a href="https://batchrouter.github.io/ZipWiz/">ZipWiz</a></li>
             <li><a href="https://batchrouter.github.io/McpWiz/">McpWiz</a></li>
             <li><a href="https://batchrouter.github.io/CoreWiz/" aria-current="page">CoreWiz</a></li>
+            <li><a href="https://batchrouter.github.io/DiskWiz/">DiskWiz</a></li>
+            <li><a href="https://batchrouter.github.io/ApiWiz/">ApiWiz</a></li>
+            <li><a href="https://batchrouter.github.io/GrepWiz/">GrepWiz</a></li>
+            <li><a href="https://batchrouter.github.io/HashWiz/">HashWiz</a></li>
+            <li><a href="https://batchrouter.github.io/WatchWiz/">WatchWiz</a></li>
+            <li><a href="https://batchrouter.github.io/BenchWiz/">BenchWiz</a></li>
+            <li><a href="https://batchrouter.github.io/DocWiz/">DocWiz</a></li>
           </ul>
         </nav>
         <nav class="wiz-project-links" aria-label="Project links">
