@@ -108,6 +108,12 @@ function environment({
 
   const storage = new Map(storedChoice ? [[choiceKey, storedChoice]] : []);
   const window = new EventTarget();
+  const requestQueues = [];
+  const headAppend = document.head.append.bind(document.head);
+  document.head.append = (...children) => {
+    requestQueues.push(Array.from(window.wizAnalyticsLayer ?? [], line => structuredClone(Array.from(line))));
+    headAppend(...children);
+  };
   window.doNotTrack = doNotTrack;
   window.localStorage = {
     getItem: key => {
@@ -147,7 +153,7 @@ function environment({
   }
   return {
     window, document, commands, events, options, button, click, load, storage, run, link, installButton,
-    cookieWrites, navigator,
+    cookieWrites, navigator, requestQueues,
     requests: document.head.children,
     advance: milliseconds => { time += milliseconds; },
   };
@@ -306,7 +312,17 @@ test("explicit acceptance loads a single tag and sends one sanitized manual page
   const request = env.requests[0];
   assert.equal(request.src, `https://www.googletagmanager.com/gtag/js?id=${measurementId}&l=wizAnalyticsLayer`);
   assert.equal(request.referrerPolicy, "no-referrer");
+  assert.equal(env.window[disableFlag], true);
+  const [beforeRequest] = env.requestQueues;
+  assert.deepEqual(beforeRequest.map(([command]) => command), ["consent", "set", "set", "set"]);
+  const defaults = beforeRequest.at(-1)[1];
+  assert.equal(defaults.send_page_view, false);
+  assert.equal(defaults.page_location, `${origin}/DocWiz/grepwiz/`);
+  assert.equal(defaults.page_referrer, "about:blank");
+  assert.equal(defaults.cookie_prefix, "wiz");
+  assert.equal(defaults.cookie_domain, "none");
   env.load();
+  assert.equal(env.window[disableFlag], false);
   const config = env.commands().find(([type]) => type === "config")[2];
   assert.equal(config.send_page_view, false);
   assert.equal(config.allow_google_signals, false);
@@ -317,8 +333,12 @@ test("explicit acceptance loads a single tag and sends one sanitized manual page
   assert.equal(config.cookie_expires, 90 * 86400);
   const consent = env.commands().find(([type]) => type === "consent")[2];
   assert.deepEqual(consent, {
-    analytics_storage: "granted", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
+    analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied",
   });
+  assert.deepEqual(
+    env.commands().find(([type, mode]) => type === "consent" && mode === "update"),
+    ["consent", "update", { analytics_storage: "granted" }],
+  );
   assert.deepEqual(env.events(), [["event", "page_view", {
     page_location: `${origin}/DocWiz/grepwiz/`,
     page_title: "DocWiz · GrepWiz",
@@ -364,11 +384,12 @@ test("withdrawal clears only Wiz cookies and blocks subsequent sends without a G
 test("a cross-tab change before script load drops queued actions and keeps the tag disabled", () => {
   const env = environment({ storedChoice: `${measurementId}:accepted` });
   const target = env.link("https://github.com/BatchRouter/DiskWiz/releases/download/v0.1.0/diskwiz.zip");
+  const [beforeRequest] = env.requestQueues;
   env.document.emit("click", { target, isTrusted: true });
   env.window.emit("storage", { key: choiceKey, newValue: `${measurementId}:declined` });
   env.load();
   assert.equal(env.window[disableFlag], true);
-  assert.deepEqual(env.commands(), []);
+  assert.deepEqual(env.commands(), beforeRequest);
   assert.equal(env.requests.length, 1);
 });
 
