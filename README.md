@@ -44,11 +44,11 @@ Add the crates you need at a reviewed CoreWiz revision. Both crates below are ve
 
 ```toml
 [dependencies]
-wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "e28436fcc2e226fb1561e2c6e492fb004a4aa8f3" }
-wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "e28436fcc2e226fb1561e2c6e492fb004a4aa8f3" }
+wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "ee83a7718440c640d2f76b5dea577452fb3665d4" }
+wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "ee83a7718440c640d2f76b5dea577452fb3665d4" }
 ```
 
-Call `wiz_ui::configure` once when creating the app's egui context. Use the shared palette and `CONTROL_HEIGHT` for built-in widgets, `text_edit` for single-line input, and `activity_bar` when a scan has no known total.
+Call `wiz_ui::configure_product` when creating an app's egui context. Use the shared product palette, header, buttons and searchable settings view to keep controls consistent across apps. Use `text_edit` for single-line input and `activity_bar` when a scan has no known total.
 
 Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mountinfo fields. Use `is_network_linux_mount` with the raw Linux source field or `is_network_filesystem` with a Unix filesystem type.
 
@@ -92,8 +92,15 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 | [ZipWiz](https://batchrouter.github.io/ZipWiz/) | Create, inspect, verify, and extract lossless archives |
 | [McpWiz](https://batchrouter.github.io/McpWiz/) | Use the Wiz command-line tools from an MCP client in a selected folder |
 | [StartWiz](https://batchrouter.github.io/StartWiz/) | Browse the Wiz tools and their installers |
+| [DiskWiz](https://batchrouter.github.io/DiskWiz/) | Inspect disk inventories and plan GPT layouts in new image files |
+| [ApiWiz](https://batchrouter.github.io/ApiWiz/) | Build HTTP requests, inspect responses and run request collections |
+| [GrepWiz](https://batchrouter.github.io/GrepWiz/) | Search file contents with literal text and regular expressions |
+| [HashWiz](https://batchrouter.github.io/HashWiz/) | Generate digests, verify manifests and find identical files |
+| [WatchWiz](https://batchrouter.github.io/WatchWiz/) | Observe filesystem changes with notifications or polling |
+| [BenchWiz](https://batchrouter.github.io/BenchWiz/) | Measure repeated commands and sequential file I/O |
+| [DocWiz](https://batchrouter.github.io/DocWiz/) | Find usage guides and command references for the Wiz tools |
 
-[Installer portal](https://batchrouter.github.io/StartWiz/) · [BatchRouter](https://batchrouter.com)
+[Installer catalog](https://batchrouter.github.io/StartWiz/) · [Wiz manuals](https://batchrouter.github.io/DocWiz/) · [BatchRouter](https://batchrouter.com)
 
 ## License
 

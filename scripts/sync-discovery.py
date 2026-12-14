@@ -225,7 +225,7 @@ def public_file(url, types):
         return response.read()
 
 
-def check_page(source, values, evidence, sitemap_url):
+def check_page(source, values, evidence, sitemap_url, *, generated=False):
     head = HEAD.search(source)
     if not head:
         return ["missing explicit HTML head"], set()
@@ -240,12 +240,31 @@ def check_page(source, values, evidence, sitemap_url):
         elif key == "title":
             value = unescape(value)
         found[key].append(value)
-    errors = [f"expected exactly one correct {key}" for key, value in values.items() if found[key] != [value]]
-    errors.extend(f"unexpected metadata field: {key}" for key in found.keys() - values.keys())
+    if generated:
+        # A product generator can provide richer structured data and its own
+        # markup. Verify the canonical metadata without rewriting that output.
+        required = {
+            "title", "description", "canonical", "og:type", "og:site_name",
+            "og:title", "og:description", "og:url", "og:image",
+            "og:image:width", "og:image:height", "og:image:alt", "twitter:card",
+        }
+        errors = [f"expected exactly one correct {key}" for key in sorted(required) if found[key] != [values[key]]]
+        schema_values = found["jsonld"]
+        schema = schema_values[0] if len(schema_values) == 1 else None
+        if not isinstance(schema, dict) or any(
+            schema.get(key) != values["jsonld"][key]
+            for key in ("@context", "@type", "url", "description")
+        ):
+            errors.append("expected structured data for this canonical page")
+        if any(NON_INDEXABLE.search(value or "") for value in found["robots"]):
+            errors.append("robots meta tag prevents indexing")
+    else:
+        errors = [f"expected exactly one correct {key}" for key, value in values.items() if found[key] != [value]]
+        errors.extend(f"unexpected metadata field: {key}" for key in found.keys() - values.keys())
+        markers = [line.strip() for line in MARKER.findall(head[1])]
+        if markers != ["<!-- wiz:seo -->", "<!-- /wiz:seo -->"]:
+            errors.append("expected one managed metadata block in the head")
     errors.extend(f"{key} meta tag prevents indexing" for key in metadata_head.index_restrictions)
-    markers = [line.strip() for line in MARKER.findall(head[1])]
-    if markers != ["<!-- wiz:seo -->", "<!-- /wiz:seo -->"]:
-        errors.append("expected one managed metadata block in the head")
     body = Body(source[head.end():])
     body_text = " ".join(" ".join(body.parts).casefold().split())
     for phrase in evidence:
@@ -284,6 +303,8 @@ def unreachable_pages(base, graph):
 
 def project_discovery(name, site, base, directory, *, write=False, published=False, staged=False):
     errors, graph = [], {}
+    generated_site = site.get("generated", False)
+    write = write and not generated_site
 
     def read(filename, url, types):
         return public_file(url, types) if published else (directory / filename).read_bytes()
@@ -304,7 +325,7 @@ def project_discovery(name, site, base, directory, *, write=False, published=Fal
             evidence = page["body"]
             if staged or published:
                 evidence = [*evidence, *page.get("renderedBody", [])]
-            messages, graph[url] = check_page(source, values, evidence, sitemap_url)
+            messages, graph[url] = check_page(source, values, evidence, sitemap_url, generated=generated_site)
             errors.extend(f"{label}: {message}" for message in messages)
         except (OSError, ValueError) as error:
             errors.append(f"{label}: {error}")
