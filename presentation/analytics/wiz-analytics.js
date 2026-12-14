@@ -14,8 +14,26 @@
   for (const [name, key] of productByName) {
     if (name !== "DocWiz") routes.set(`/DocWiz/${key}/`, name);
   }
+  routes.set("/CopyWiz/research.html", "CopyWiz");
+  for (const route of [
+    "/ZipWiz/research/",
+    "/ZipWiz/research/release/",
+    "/ZipWiz/research/lab/combinations/benchmarks.html",
+    "/ZipWiz/research/lab/combinations/combinations.html",
+    "/ZipWiz/research/lab/combinations/scores.html",
+    "/ZipWiz/research/lab/combinations/software.html",
+    "/ZipWiz/research/lab/combinations/top5.html",
+  ]) {
+    routes.set(route, "ZipWiz");
+  }
 
-  const path = location.pathname;
+  function canonicalPath(pathname) {
+    const indexSuffix = "/index.html";
+    const canonical = pathname.endsWith(indexSuffix) ? `${pathname.slice(0, -indexSuffix.length)}/` : pathname;
+    return routes.has(canonical) ? canonical : null;
+  }
+
+  const path = canonicalPath(location.pathname);
   const pageName = location.origin === origin && routes.get(path);
   if (!pageName) return;
   const site = path.startsWith("/DocWiz/") ? "docwiz" : productByName.get(pageName);
@@ -79,7 +97,7 @@
 
   function available() {
     return navigator.onLine !== false && !hasPrivacySignal()
-      && location.origin === origin && location.pathname === path;
+      && location.origin === origin && canonicalPath(location.pathname) === path;
   }
 
   function mayCollect() {

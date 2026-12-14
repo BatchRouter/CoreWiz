@@ -193,9 +193,14 @@ test("unconfigured, offline, private, non-HTTPS and out-of-scope pages stay dorm
     { href: "https://batchrouter.github.io:444/StartWiz/" },
     { href: "https://batchrouter.github.io.example/StartWiz/" },
     { href: origin + "/StartWiz-preview/" },
-    { href: origin + "/ZipWiz/research/" },
+    { href: origin + "/ZipWiz/research/lab/combinations/unknown.html" },
+    { href: origin + "/ZipWiz/research/lab/combinations/index.html" },
+    { href: origin + "/ZipWiz/research/lab/combinations/scores.html/index.html" },
+    { href: origin + "/CopyWiz/research.html/index.html" },
     { href: origin + "/DocWiz/privacy/" },
+    { href: origin + "/DocWiz/privacy/index.html" },
     { href: origin + "/DocWiz/unknown/" },
+    { href: origin + "/DocWiz/unknown/index.html" },
     { href: origin + "/docwiz/grepwiz/" },
     { navigatorOptions: { onLine: false } },
     { navigatorOptions: { doNotTrack: "1" } },
@@ -209,6 +214,48 @@ test("unconfigured, offline, private, non-HTTPS and out-of-scope pages stay dorm
     assert.equal(env.requests.length, 0);
     assert.equal(env.commands().length, 0);
     assert.equal(env.cookieWrites.length, 0);
+  }
+});
+
+test("sitemapped research pages mount consent and retain their exact canonical paths", () => {
+  const expected = [
+    ["/CopyWiz/research.html", "copywiz"],
+    ["/ZipWiz/research/", "zipwiz"],
+    ["/ZipWiz/research/release/", "zipwiz"],
+    ["/ZipWiz/research/lab/combinations/benchmarks.html", "zipwiz"],
+    ["/ZipWiz/research/lab/combinations/combinations.html", "zipwiz"],
+    ["/ZipWiz/research/lab/combinations/scores.html", "zipwiz"],
+    ["/ZipWiz/research/lab/combinations/software.html", "zipwiz"],
+    ["/ZipWiz/research/lab/combinations/top5.html", "zipwiz"],
+  ];
+  for (const [path, product] of expected) {
+    const env = environment({ href: origin + path + "?local=value#heading" });
+    assert.ok(visiblePrompt(env), path);
+    assert.equal(env.requests.length, 0);
+    accept(env);
+    env.load();
+    const [[, event, fields]] = env.events();
+    assert.equal(event, "page_view");
+    assert.equal(fields.wiz_site, product);
+    assert.equal(fields.wiz_product, product);
+    assert.equal(fields.wiz_page, path);
+    assert.equal(fields.page_location, origin + path);
+  }
+});
+
+test("index.html aliases work only on existing directory routes and report the slash path", () => {
+  for (const path of [
+    "/StartWiz/", "/CopyWiz/", "/ZipWiz/research/", "/ZipWiz/research/release/",
+    "/DocWiz/", "/DocWiz/zipwiz/",
+  ]) {
+    const env = environment({ href: origin + path + "index.html?local=value#heading" });
+    assert.ok(visiblePrompt(env), path);
+    accept(env);
+    env.load();
+    const [[, event, fields]] = env.events();
+    assert.equal(event, "page_view");
+    assert.equal(fields.wiz_page, path);
+    assert.equal(fields.page_location, origin + path);
   }
 });
 
