@@ -15,12 +15,18 @@ PRESENTATION = CORE / "presentation"
 PAGES = "https://batchrouter.github.io"
 GITHUB = "https://github.com/BatchRouter"
 SUITE = f"{PAGES}/StartWiz/#downloads"
+MEASUREMENT_ID = "G-6HKJ3SD5HG"
+ANALYTICS_ASSETS = {
+    "wiz-analytics.css": "analytics/wiz-analytics.css",
+    "wiz-analytics.js": "analytics/wiz-analytics.js",
+}
 ASSETS = {
     "wiz-shell.css": "wiz-shell.css",
     "wiz-inter.woff2": "fonts/wiz-inter.woff2",
     "Inter-LICENSE.txt": "fonts/Inter-LICENSE.txt",
+    **ANALYTICS_ASSETS,
 }
-TEXT_ASSETS = {"wiz-shell.css", "Inter-LICENSE.txt"}
+TEXT_ASSETS = {"wiz-shell.css", "Inter-LICENSE.txt", *ANALYTICS_ASSETS}
 
 
 @dataclass(frozen=True)
@@ -107,7 +113,7 @@ def fill_block(source, name, content):
     return source[:match.start()] + block + source[match.end():]
 
 
-def asset_link(source, href, newline):
+def asset_link(source, prefix, newline):
     start, end = markers("assets")
     if start not in source and end not in source:
         head_end = re.search(r"^([ \t]*)</head>", source, flags=re.MULTILINE | re.IGNORECASE)
@@ -116,7 +122,11 @@ def asset_link(source, href, newline):
         indent = head_end[1] + "  "
         empty_block = f"{indent}{start}{newline}{indent}{end}{newline}"
         source = source[:head_end.start()] + empty_block + source[head_end.start():]
-    return fill_block(source, "assets", f'<link rel="stylesheet" href="{href}">')
+    return fill_block(source, "assets", "\n".join((
+        f'<link rel="stylesheet" href="{prefix}assets/wiz-shell.css">',
+        f'<link rel="stylesheet" href="{prefix}assets/wiz-analytics.css">',
+        f'<script defer src="{prefix}assets/wiz-analytics.js" data-measurement-id="{MEASUREMENT_ID}"></script>',
+    )))
 
 
 def product_links(current):
@@ -168,7 +178,7 @@ def render_page(source, project, page, header, footer):
     newline = "\r\n" if "\r\n" in source else "\n"
     source = fill_block(source, "header", header.substitute(values))
     source = fill_block(source, "footer", footer.substitute(values))
-    return asset_link(source, f"{prefix}assets/wiz-shell.css", newline)
+    return asset_link(source, prefix, newline)
 
 
 def plan_project(root, project, header, footer):
@@ -229,6 +239,9 @@ def main(argv=None):
         root = CORE if name == "CoreWiz" else args.workspace.resolve() / name
         output.update(plan_project(root, project, header, footer))
         for filename, data in assets.items():
+            # DocWiz stages analytics for Pages separately from its offline site.
+            if filename in ANALYTICS_ASSETS and not project.shared_navigation:
+                continue
             output[root / project.site / "assets" / filename] = data
 
     read_output = asset_bytes if args.check else Path.read_bytes

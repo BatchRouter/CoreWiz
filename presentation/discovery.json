@@ -14,11 +14,12 @@
     },
     "StartWiz": {
       "source": "src",
+      "generated": true,
       "imageAlt": "StartWiz installers, archives and SHA-256 manifests for Windows, macOS and Linux.",
       "pages": {
         "index.html": {
-          "title": "StartWiz | Download the Wiz Tools",
-          "description": "Download the Wiz tools for Windows, macOS and Linux. Find installers, portable archives and SHA-256 checksums, and read the DocWiz manuals.",
+          "title": "Wiz Tools for Windows, macOS and Linux | StartWiz",
+          "description": "Find open-source tools for disk usage, file search, checksums, archives and API testing. Download for Windows, macOS and Linux.",
           "type": "CollectionPage",
           "body": ["Download the Wiz tools", "SHA-256", "SpaceWiz", "SearchWiz", "CopyWiz", "ZipWiz", "McpWiz", "DiskWiz", "ApiWiz", "GrepWiz", "HashWiz", "WatchWiz", "BenchWiz", "DocWiz"],
           "renderedBody": ["Windows", "macOS", "Linux"]
@@ -215,9 +216,15 @@
       "pages": {
         "index.html": {
           "title": "DocWiz | Wiz tools documentation",
-          "description": "Install and use the Wiz file tools. Find command references, tutorials, troubleshooting and local MCP setup for Windows, macOS and Linux.",
+          "description": "Find files by name or content, check disk space, verify copies and archives, and connect an MCP client. Wiz guides for Windows, macOS and Linux.",
           "type": "WebSite",
           "body": ["Wiz tools documentation", "Find your tool"]
+        },
+        "privacy/index.html": {
+          "title": "Wiz website privacy and analytics | DocWiz",
+          "description": "Learn which Wiz websites offer optional Google Analytics, what it measures and how to withdraw your consent.",
+          "type": "WebPage",
+          "body": ["Google Analytics", "change your choice"]
         },
         "spacewiz/index.html": {
           "title": "SpaceWiz | See what fills your drive | DocWiz",
