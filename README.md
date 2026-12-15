@@ -54,7 +54,7 @@ wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "1022a6
 
 Call `wiz_ui::configure_product` when creating an app's egui context. Use the shared product palette, header, buttons and searchable settings view to keep controls consistent across apps. Use `text_edit` for single-line input and `activity_bar` when a scan has no known total.
 
-Try the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to compare controls across all 14 palettes. In 0.2.0, `configure_product` follows the signed-in user's [ShellWiz](https://github.com/BatchRouter/ShellWiz) color preference. Apps use their own palettes when the user chooses app colors or has never opened ShellWiz. See the [settings and theme guide](AI/instructions/design.md#desktop-settings) for custom painting and isolated tests.
+Try the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to compare controls across all 17 product palettes. In 0.2.0, `configure_product` follows the signed-in user's [ShellWiz](https://github.com/BatchRouter/ShellWiz) color preference. Apps use their own palettes when the user chooses app colors or has never opened ShellWiz. See the [settings and theme guide](AI/instructions/design.md#desktop-settings) for custom painting and isolated tests.
 
 Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mountinfo fields. Use `is_network_linux_mount` with the raw Linux source field or `is_network_filesystem` with a Unix filesystem type.
 
