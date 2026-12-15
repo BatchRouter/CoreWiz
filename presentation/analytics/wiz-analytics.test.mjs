@@ -176,7 +176,10 @@ test("the public product homepages and known DocWiz guides offer an equal opt-in
     "CoreWiz", "StartWiz", "SpaceWiz", "SearchWiz", "CopyWiz", "ZipWiz", "McpWiz",
     "DiskWiz", "ApiWiz", "GrepWiz", "HashWiz", "WatchWiz", "BenchWiz", "DocWiz",
   ];
-  const routes = [...["FileWiz", "KeyWiz", "ShellWiz", ...products].map(name => `/${name}/`), "/DocWiz/zipwiz/", "/DocWiz/corewiz/"];
+  const routes = [
+    ...["FileWiz", "KeyWiz", "ShellWiz", ...products].map(name => `/${name}/`),
+    ...products.map(name => `/DocWiz/${name.toLowerCase()}/`),
+  ];
   for (const route of routes) {
     const env = environment({ href: origin + route });
     const prompt = env.options("prompt");
@@ -275,7 +278,7 @@ test("sitemapped research pages mount consent and retain their exact canonical p
 test("index.html aliases work only on existing directory routes and report the slash path", () => {
   for (const path of [
     "/StartWiz/", "/CopyWiz/", "/ZipWiz/research/", "/ZipWiz/research/release/",
-    "/DocWiz/", "/DocWiz/zipwiz/",
+    "/DocWiz/", "/DocWiz/zipwiz/", "/DocWiz/docwiz/",
   ]) {
     const env = environment({ href: origin + path + "index.html?local=value#heading" });
     assert.ok(visiblePrompt(env), path);

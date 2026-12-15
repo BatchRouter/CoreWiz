@@ -3,6 +3,7 @@ from importlib.util import module_from_spec, spec_from_file_location
 from io import StringIO
 import json
 from pathlib import Path
+import re
 from string import Template
 import sys
 from tempfile import TemporaryDirectory
@@ -141,6 +142,15 @@ class SharedPresentationTest(unittest.TestCase):
         self.assertEqual(discovery["projects"].keys(), sync.PROJECTS.keys())
         for name, project in sync.PROJECTS.items():
             self.assertEqual(discovery["projects"][name].get("source", "site"), project.site, name)
+        public = set(sync.PROJECTS) | {entry["name"] for entry in repositories["previewProjects"]}
+        self.assertEqual(
+            set(re.findall(rf'href="{re.escape(sync.PAGES)}/([^/]+)/"', sync.product_links("CoreWiz"))),
+            public,
+        )
+        self.assertEqual(
+            discovery["projects"]["DocWiz"]["pages"].keys(),
+            {"index.html", "privacy/index.html"} | {f"{name.lower()}/index.html" for name in public},
+        )
 
     def test_installs_canonical_mark_and_preserves_generated_navigation(self):
         with TemporaryDirectory() as temporary:

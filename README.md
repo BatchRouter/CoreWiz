@@ -96,7 +96,7 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 | [CopyWiz](https://batchrouter.github.io/CopyWiz/) | Copy and verify large file transfers |
 | [SpaceWiz](https://batchrouter.github.io/SpaceWiz/) | Explore disk usage and review cleanup |
 | [ZipWiz](https://batchrouter.github.io/ZipWiz/) | Create, inspect, verify, and extract lossless archives |
-| [McpWiz](https://batchrouter.github.io/McpWiz/) | Use the Wiz command-line tools from an MCP client in a selected folder |
+| [McpWiz](https://batchrouter.github.io/McpWiz/) | Look up Wiz guides, check available tools, and inspect a selected workspace from an MCP client |
 | [StartWiz](https://batchrouter.github.io/StartWiz/) | Browse the Wiz tools and their installers |
 | [DiskWiz](https://batchrouter.github.io/DiskWiz/) | Inspect disk inventories and plan GPT layouts in new image files |
 | [ApiWiz](https://batchrouter.github.io/ApiWiz/) | Build HTTP requests, inspect responses and run request collections |
@@ -105,6 +105,10 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 | [WatchWiz](https://batchrouter.github.io/WatchWiz/) | Observe filesystem changes with notifications or polling |
 | [BenchWiz](https://batchrouter.github.io/BenchWiz/) | Measure repeated commands and sequential file I/O |
 | [DocWiz](https://batchrouter.github.io/DocWiz/) | Find usage guides and command references for the Wiz tools |
+| [DesignWiz](https://batchrouter.github.io/DesignWiz/) | Try the shared web colors, icons, controls and settings |
+| [FileWiz](https://batchrouter.github.io/FileWiz/) | Browse and preview files in a tabbed Windows file manager |
+| [KeyWiz](https://batchrouter.github.io/KeyWiz/) | Set keyboard shortcuts for ShellWiz actions on Windows |
+| [ShellWiz](https://batchrouter.github.io/ShellWiz/) | Customize the Windows taskbar and window layouts |
 
 [Installer catalog](https://batchrouter.github.io/StartWiz/) · [Wiz manuals](https://batchrouter.github.io/DocWiz/) · [BatchRouter](https://batchrouter.com)
 
