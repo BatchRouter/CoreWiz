@@ -303,6 +303,36 @@
           "description": "Set up the development workspace and use shared UI controls, mount handling and reproducible research.",
           "type": "TechArticle",
           "body": ["Build with the shared Rust crates"]
+        },
+        "designwiz/index.html": {
+          "title": "DesignWiz | Reuse the Wiz web styles | DocWiz",
+          "description": "Try the shared colors, icons, controls and settings patterns in an interactive gallery.",
+          "type": "TechArticle",
+          "body": ["Reuse the Wiz web styles"]
+        },
+        "filewiz/index.html": {
+          "title": "FileWiz | Browse and preview files in tabs | DocWiz",
+          "description": "Use a tabbed Windows file manager with local folder filters, familiar shortcuts and a preview pane.",
+          "type": "TechArticle",
+          "body": ["Browse and preview files in tabs"]
+        },
+        "keywiz/index.html": {
+          "title": "KeyWiz | Set shortcuts for Wiz actions | DocWiz",
+          "description": "Edit the keys ShellWiz uses to open the launcher, folders and desktop controls.",
+          "type": "TechArticle",
+          "body": ["Set shortcuts for Wiz actions"]
+        },
+        "shellwiz/index.html": {
+          "title": "ShellWiz | Personalize the Windows taskbar | DocWiz",
+          "description": "Find and pin apps, change the taskbar layout, and choose a shared theme for compatible Wiz apps.",
+          "type": "TechArticle",
+          "body": ["Personalize the Windows taskbar"]
+        },
+        "docwiz/index.html": {
+          "title": "DocWiz | Search the Wiz manuals online or offline | DocWiz",
+          "description": "Find a working example, check a command or download the guides for a computer without internet access.",
+          "type": "TechArticle",
+          "body": ["Search the Wiz manuals online or offline"]
         }
       }
     }

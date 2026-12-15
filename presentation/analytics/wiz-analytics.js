@@ -13,7 +13,7 @@
   const routes = new Map(products.map(name => [`/${name}/`, name]));
   routes.set("/", "Wiz tools");
   for (const [name, key] of productByName) {
-    if (name !== "DocWiz") routes.set(`/DocWiz/${key}/`, name);
+    routes.set(`/DocWiz/${key}/`, name);
   }
   for (const name of ["FileWiz", "KeyWiz", "ShellWiz"]) {
     routes.set("/" + name + "/", name);
