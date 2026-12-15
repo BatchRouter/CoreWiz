@@ -23,10 +23,11 @@ pub enum Product {
     WatchWiz,
     BenchWiz,
     DocWiz,
+    ExeWiz,
 }
 
 impl Product {
-    pub const ALL: [Self; 17] = [
+    pub const ALL: [Self; 18] = [
         Self::CoreWiz,
         Self::ShellWiz,
         Self::StartWiz,
@@ -44,6 +45,7 @@ impl Product {
         Self::WatchWiz,
         Self::BenchWiz,
         Self::DocWiz,
+        Self::ExeWiz,
     ];
 
     /// The public product name.
@@ -66,6 +68,7 @@ impl Product {
             Self::WatchWiz => "WatchWiz",
             Self::BenchWiz => "BenchWiz",
             Self::DocWiz => "DocWiz",
+            Self::ExeWiz => "ExeWiz",
         }
     }
 
@@ -89,6 +92,7 @@ impl Product {
             Self::WatchWiz => "watchwiz",
             Self::BenchWiz => "benchwiz",
             Self::DocWiz => "docwiz",
+            Self::ExeWiz => "exewiz",
         }
     }
 
@@ -111,6 +115,7 @@ impl Product {
             Self::WatchWiz => Palette::new(0x1e1518, 0x2b1d23, 0x52363d, 0xd4b9bd, 0xf79a9a),
             Self::BenchWiz => Palette::new(0x131b14, 0x1e2a20, 0x39543d, 0xb9cbb4, 0x9bdc91),
             Self::DocWiz => Palette::new(0x101820, 0x192630, 0x30404e, 0xafc2cf, 0x82c9ff),
+            Self::ExeWiz => Palette::new(0x0e1a20, 0x13252a, 0x2e5056, 0xb3cfd0, 0x57dcca),
         }
     }
 }
