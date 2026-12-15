@@ -1,8 +1,14 @@
+<p align="center">
+  <img src="../../.github/wiz-mark.svg" width="96" height="96" alt="">
+</p>
+
+<h1 align="center">Shared Wiz instructions</h1>
+
+<p align="center">Guides for the CoreWiz workspace, product presentation, and releases.</p>
+
 [CoreWiz](../../README.md) / Shared Wiz instructions
 
-# Shared Wiz instructions
-
-Use these guides when a change touches the CoreWiz workspace, an app’s public presentation, or a release. The product’s own repository documents its build, install and verification steps.
+The product’s own repository documents its build, install and verification steps.
 
 | Work | Guide |
 | --- | --- |

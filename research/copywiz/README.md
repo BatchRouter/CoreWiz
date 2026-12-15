@@ -1,6 +1,12 @@
-[CoreWiz](../../README.md#research-and-benchmarks) / CopyWiz research
+<p align="center">
+  <img src="../../presentation/marks/copywiz.svg" width="96" height="96" alt="">
+</p>
 
-# CopyWiz file-copy research
+<h1 align="center">CopyWiz file-copy research</h1>
+
+<p align="center">How file size, concurrency and storage affect copy performance.</p>
+
+[CoreWiz](../../README.md#research-and-benchmarks) / CopyWiz research
 
 The CopyWiz project investigated how file size, concurrency and storage change copy performance. BatchRouter publishes the four original engineering notes, a Windows experiment log, a reusable benchmark harness, and the 18 baseline medians collected here. [Technical report (PDF)](copywiz-file-copy-study.pdf) · [Published medians (CSV)](windows-baseline.csv) · [External research](references.md)
 
