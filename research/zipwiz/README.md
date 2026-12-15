@@ -1,6 +1,12 @@
-[CoreWiz](../../README.md#research-and-benchmarks) / ZipWiz research
+<p align="center">
+  <img src="../../presentation/marks/zipwiz.svg" width="96" height="96" alt="">
+</p>
 
-# ZipWiz: where a new lossless archive can win
+<h1 align="center">ZipWiz: where a new lossless archive can win</h1>
+
+<p align="center">Research and experiments for a seekable, streaming lossless archive.</p>
+
+[CoreWiz](../../README.md#research-and-benchmarks) / ZipWiz research
 
 BatchRouter research proposal · 12 December 2026
 

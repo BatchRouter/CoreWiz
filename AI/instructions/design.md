@@ -10,7 +10,9 @@ Use each product's public Wiz name consistently across UI, metadata and support 
 
 Every Wiz desktop app opens with the [shared header](../../crates/wiz-ui/src/header.rs): the product mark and name on the left, then the app's view tabs or primary actions, and its secondary actions and menus on the right. Call `wiz_ui::configure_product` with the app's `Product` at startup so the header, buttons and scan feedback use that product's palette and the sites' Inter typeface ([fonts](../../crates/wiz-ui/src/fonts.rs)). Set emphasis with `wiz_ui::fonts::weight` (regular 400, labels 600, headings 680, product name 740) rather than egui's `strong()`, which only changes colour. The header matches the site header: page background with a line below, the 32 point site mark and the product name at 18 points and weight 740. The [palette tokens](../../crates/wiz-ui/src/palette.rs) match the websites' `data-wiz-product` colours in `presentation/wiz-shell.css`, and a test fails when they drift apart.
 
-Use `wiz_ui::Button` for header and toolbar actions: **primary** for the one main action (accent fill), **secondary** for other actions, **quiet** for low-emphasis actions and menus, and **tab** for view switches. Give each button an icon and a label; icon-only buttons are for familiar controls such as Back or Close, and their label becomes the tooltip. Draw icons from the [shared set](../../crates/wiz-ui/src/icons.rs) rather than per-app drawings: one 24-unit grid, one stroke weight, outlined, with at most one part in the detail colour. Add a missing icon to the shared set. Draw product marks with `wiz_ui::mark`. [DesignWiz marks](https://github.com/BatchRouter/DesignWiz/tree/main/marks) are the source for app, README, catalog and site artwork. Keep action icons separate from product marks.
+Use `wiz_ui::Button` for header and toolbar actions: **primary** for the one main action (accent fill), **secondary** for other actions, **quiet** for low-emphasis actions and menus, and **tab** for view switches. Give each button an icon and a label; icon-only buttons are for familiar controls such as Back or Close, and their label becomes the tooltip. Draw icons from the [shared set](../../crates/wiz-ui/src/icons.rs) rather than per-app drawings: one 24-unit grid, one stroke weight, outlined, with at most one part in the detail colour. Add a missing icon to the shared set.
+
+Use the multicolor Wiz Sunset product artwork for the app header, launcher, installer, README, catalog and site favicon. Draw desktop header marks with `wiz_ui::mark` and install the matching PNG, ICO or ICNS for platform packaging. The artwork keeps its own colors when a user changes the app palette. Use the [canonical 32-unit SVG marks](https://github.com/BatchRouter/DesignWiz/tree/v0.5.0/marks) and the [DesignWiz v0.5.0 downloads](https://github.com/BatchRouter/DesignWiz/releases/tag/v0.5.0).
 
 ## Selection controls and spacing
 
@@ -20,7 +22,7 @@ Use `wiz_ui::checkbox` for independent choices, `radio_value` for one choice in 
 
 ## Product sites and READMEs
 
-Use the same reading order across products. Open with the DesignWiz mark beside the public name, a one-line benefit and the shortest verified install command. Name its platform above the command. Give web projects a direct open or local run step. Put the site, BatchRouter credit and deeper guides after the first command. Keep the following sections in this reading order where applicable.
+Use the same reading order across products. Open each product and package README with a centered 96 × 96 product mark, centered public name, and a centered one-line benefit. Give the mark empty alternative text when the adjacent heading identifies it. Follow the introduction with the shortest verified install command. Name its platform above the command. Give web projects a direct open or local run step. Put the site, BatchRouter credit and deeper guides after the first command. Keep the following sections in this reading order where applicable.
 
 1. **Install** gives one usable terminal command for each supported OS. Name the shell or package manager it requires, what gets installed, and how to verify the result. A developer workspace or site should explain how to obtain or run its own source.
 2. **Quick start** takes the reader from installed software to one useful result with real paths and the actual executable name.
@@ -82,7 +84,16 @@ The [DesignWiz settings example](https://github.com/BatchRouter/DesignWiz#quick-
 
 ## Product identity checks
 
-Use the [icon gallery](https://batchrouter.github.io/DesignWiz/#marks) to check silhouettes at 16, 32 and 48 pixels. Publish the matching SVG locally in each project. Keep README marks at `.github/wiz-mark.svg` and site marks with the site's offline assets. Sync the three standalone preview sites explicitly with `python scripts/sync-presentation.py --workspace .. ShellWiz FileWiz KeyWiz`.
+Use the [icon gallery](https://batchrouter.github.io/DesignWiz/#marks) to check silhouettes at 16, 32 and 48 pixels. Publish the matching SVG locally in each project. Keep README marks at `.github/wiz-mark.svg` and link to that copy from nested package READMEs. Use the same SVG in the site header and favicon. Sync the three standalone preview sites explicitly with `python scripts/sync-presentation.py --workspace .. ShellWiz FileWiz KeyWiz`.
+
+Import changed SVGs from the matching DesignWiz checkout. The importer also stages CoreWiz's site assets, previews and lossless 16, 32, 64, 128 and 256 pixel desktop textures. The desktop runtime picks the smallest texture that fits the mark's physical display size within the renderer's texture limit.
+
+```sh
+python scripts/sync-product-marks.py --design ../DesignWiz --browser /path/to/chromium
+python scripts/sync-product-marks.py --design ../DesignWiz --browser /path/to/chromium --check
+```
+
+Install Pillow for the raster import and use the same Chromium and Pillow versions when comparing PNG bytes. The two CoreWiz preview images are rendered from the [HTML templates](../../presentation/cards/) using the imported mark and bundled Inter. Use `--svg-only` to synchronize or check the SVG copies without raster tools.
 
 Show the desktop workflow near the top of each desktop product site. Use a clean capture with demonstration files or an explicitly labeled illustration accurate to the current controls. Keep the primary action and image accessible at 360px. Link graphs to the workload, units and source measurements. Retain unfavorable results and identify older builds.
 

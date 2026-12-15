@@ -1,6 +1,12 @@
-[CoreWiz](../../../README.md#research-and-benchmarks) / [ZipWiz research](../README.md) / Compression experiments
+<p align="center">
+  <img src="../../../presentation/marks/zipwiz.svg" width="96" height="96" alt="">
+</p>
 
-# ZipWiz compression experiments
+<h1 align="center">ZipWiz compression experiments</h1>
+
+<p align="center">Benchmark results for 80 executable Rust compression recipes.</p>
+
+[CoreWiz](../../../README.md#research-and-benchmarks) / [ZipWiz research](../README.md) / Compression experiments
 
 BatchRouter · Windows x86-64 CPU study · 12 December 2026
 
