@@ -44,12 +44,12 @@ A fresh CopyWiz checkout prints `dev`. The [CopyWiz source build guide](https://
 
 ## Features
 
-Add the crates you need at a reviewed CoreWiz revision. The example uses the previous stable release. Use the 0.2.0 source for live ShellWiz colors and selection controls. [Source packages and checksums](https://github.com/BatchRouter/CoreWiz/releases)
+Add the crates you need at a reviewed CoreWiz revision. The pinned source includes the shared Wiz icons, live ShellWiz colors and selection controls. [Source packages and checksums](https://github.com/BatchRouter/CoreWiz/releases)
 
 ```toml
 [dependencies]
-wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "ee83a7718440c640d2f76b5dea577452fb3665d4" }
-wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "ee83a7718440c640d2f76b5dea577452fb3665d4" }
+wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "1022a620393220e1c6d7d99c4d95ce9057c34fcc" }
+wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "1022a620393220e1c6d7d99c4d95ce9057c34fcc" }
 ```
 
 Call `wiz_ui::configure_product` when creating an app's egui context. Use the shared product palette, header, buttons and searchable settings view to keep controls consistent across apps. Use `text_edit` for single-line input and `activity_bar` when a scan has no known total.
