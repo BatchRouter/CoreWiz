@@ -176,7 +176,7 @@ test("the public product homepages and known DocWiz guides offer an equal opt-in
     "CoreWiz", "StartWiz", "SpaceWiz", "SearchWiz", "CopyWiz", "ZipWiz", "McpWiz",
     "DiskWiz", "ApiWiz", "GrepWiz", "HashWiz", "WatchWiz", "BenchWiz", "DocWiz",
   ];
-  const routes = [...products.map(name => `/${name}/`), "/DocWiz/zipwiz/", "/DocWiz/corewiz/"];
+  const routes = [...["FileWiz", "KeyWiz", "ShellWiz", ...products].map(name => `/${name}/`), "/DocWiz/zipwiz/", "/DocWiz/corewiz/"];
   for (const route of routes) {
     const env = environment({ href: origin + route });
     const prompt = env.options("prompt");

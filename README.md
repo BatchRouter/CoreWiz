@@ -1,18 +1,12 @@
-# CoreWiz
+<h1><img src=".github/wiz-mark.svg" width="42" height="42" alt=""> CoreWiz</h1>
 
-CoreWiz gives developers a workspace for building the Wiz tools from [BatchRouter](https://batchrouter.com), with shared Rust controls, mount handling and the research behind the apps.
-
-[Set up the workspace](#set-up-the-workspace) · [Developer site](https://batchrouter.github.io/CoreWiz/) · [Research](#research-and-benchmarks) · [Wiz downloads](https://batchrouter.github.io/StartWiz/)
-
-![CoreWiz layout with Rust libraries under crates and independent app checkouts under projects.](docs/media/readme.png)
-
-The Cargo workspace builds two libraries in `crates/`, `wiz-ui` (shared controls) and `wiz-mounts` (mount handling). Bootstrap places apps such as CopyWiz and ZipWiz in independent Git checkouts under `projects/`. [Repository inventory](repositories.json)
+Set up one workspace for the Wiz suite, its shared Rust crates, and reproducible research.
 
 <a id="set-up-the-workspace"></a>
 
 ## Install
 
-To install a Wiz application, choose it in [StartWiz](https://batchrouter.github.io/StartWiz/). For the development workspace, use Git and Node.js 22 or later. Run this line from the parent directory where you want the checkout. It works in PowerShell 7, Bash and zsh on Windows, Linux and macOS.
+Use Git and Node.js 22 or later. Run this line from the parent directory where you want the checkout. It works in PowerShell 7, Bash and zsh on Windows, Linux and macOS.
 
 ```sh
 git clone https://github.com/BatchRouter/CoreWiz.git && node CoreWiz/scripts/bootstrap.mjs
@@ -24,6 +18,14 @@ In Windows PowerShell 5.1, run the two commands on separate lines. Run the secon
 git clone https://github.com/BatchRouter/CoreWiz.git
 node CoreWiz/scripts/bootstrap.mjs
 ```
+
+Looking for an app? Find its installer in [StartWiz](https://batchrouter.github.io/StartWiz/).
+
+[Website](https://batchrouter.github.io/CoreWiz/) · [Downloads](https://batchrouter.github.io/StartWiz/#downloads) · [Docs](https://github.com/BatchRouter/CoreWiz/tree/dev/AI/instructions) · [Contribute](CONTRIBUTING.md)
+
+![CoreWiz layout with Rust libraries under crates and independent app checkouts under projects.](docs/media/readme.png)
+
+The Cargo workspace builds two libraries in `crates/`, `wiz-ui` (shared controls) and `wiz-mounts` (mount handling). Bootstrap places apps such as CopyWiz and ZipWiz in independent Git checkouts under `projects/`. [Repository inventory](repositories.json)
 
 ## Quick start
 
