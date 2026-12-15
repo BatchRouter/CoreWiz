@@ -45,7 +45,7 @@ class Project:
 PROJECTS = {
     project.name: project
     for project in (
-        Project("StartWiz", "startwiz-mark.png", "#verify", "Downloads", "downloads", site="src"),
+        Project("StartWiz", "startwiz.svg", "#verify", "Downloads", "downloads", site="src"),
         Project("SpaceWiz", "spacewiz.svg", f"{GITHUB}/SpaceWiz#readme", "Download", "download"),
         Project("SearchWiz", "searchwiz.svg", f"{GITHUB}/SearchWiz#readme", "Install", "install"),
         Project(
@@ -53,7 +53,7 @@ PROJECTS = {
             articles=("research.html",), license="LICENSE-APACHE",
         ),
         Project(
-            "ZipWiz", "zipwiz.png", "#features", "Download", "download",
+            "ZipWiz", "zipwiz.svg", "#features", "Download", "download",
             articles=(
                 "research/index.html",
                 "research/release/index.html",
@@ -64,9 +64,9 @@ PROJECTS = {
                 "research/lab/combinations/top5.html",
             ),
         ),
-        Project("McpWiz", "mcpwiz.png", f"{GITHUB}/McpWiz/blob/main/docs/clients.md", "Install", "install"),
+        Project("McpWiz", "mcpwiz.svg", f"{GITHUB}/McpWiz/blob/main/docs/clients.md", "Install", "install"),
         Project(
-            "CoreWiz", "corewiz-mark.png", f"{GITHUB}/CoreWiz/blob/main/AI/instructions/README.md",
+            "CoreWiz", "corewiz.svg", f"{GITHUB}/CoreWiz/blob/main/AI/instructions/README.md",
             "Set up", "setup",
         ),
         Project("DiskWiz", "diskwiz.svg", f"{PAGES}/DocWiz/diskwiz/", "Install", "install", site="docs"),
@@ -129,9 +129,16 @@ def asset_link(source, prefix, newline):
     )))
 
 
+# Standalone Windows previews use the shared shell but have no DocWiz guide or workspace entry.
+PREVIEWS = {
+    name: Project(name, name.lower() + ".svg", f"{GITHUB}/{name}#readme", "Quick start", "quick-start", site="docs")
+    for name in ("ShellWiz", "FileWiz", "KeyWiz")
+}
+
+
 def product_links(current):
     links = []
-    for name in PROJECTS:
+    for name in (*PROJECTS, *PREVIEWS, "DesignWiz"):
         selected = ' aria-current="page"' if name == current else ""
         links.append(f'          <li><a href="{PAGES}/{name}/"{selected}>{name}</a></li>')
     return "\n".join(links)
@@ -227,7 +234,7 @@ def main(argv=None):
     parser.add_argument("projects", nargs="*", metavar="PROJECT",
                         help="public project name(s), or all sites by default")
     args = parser.parse_args(argv)
-    if unknown := set(args.projects).difference(PROJECTS):
+    if unknown := set(args.projects).difference(PROJECTS, PREVIEWS):
         parser.error(f"unknown project(s): {', '.join(sorted(unknown))}")
 
     header = Template((PRESENTATION / "header.html").read_text(encoding="utf-8"))
@@ -235,7 +242,7 @@ def main(argv=None):
     assets = {name: asset_bytes(PRESENTATION / path) for name, path in ASSETS.items()}
     output = {}
     for name in (dict.fromkeys(args.projects) if args.projects else PROJECTS):
-        project = PROJECTS[name]
+        project = (PROJECTS | PREVIEWS)[name]
         root = CORE if name == "CoreWiz" else args.workspace.resolve() / name
         output.update(plan_project(root, project, header, footer))
         for filename, data in assets.items():

@@ -10,7 +10,7 @@ Use each product's public Wiz name consistently across UI, metadata and support 
 
 Every Wiz desktop app opens with the [shared header](../../crates/wiz-ui/src/header.rs): the product mark and name on the left, then the app's view tabs or primary actions, and its secondary actions and menus on the right. Call `wiz_ui::configure_product` with the app's `Product` at startup so the header, buttons and scan feedback use that product's palette and the sites' Inter typeface ([fonts](../../crates/wiz-ui/src/fonts.rs)). Set emphasis with `wiz_ui::fonts::weight` (regular 400, labels 600, headings 680, product name 740) rather than egui's `strong()`, which only changes colour. The header matches the site header: page background with a line below, the 32 point site mark and the product name at 18 points and weight 740. The [palette tokens](../../crates/wiz-ui/src/palette.rs) match the websites' `data-wiz-product` colours in `presentation/wiz-shell.css`, and a test fails when they drift apart.
 
-Use `wiz_ui::Button` for header and toolbar actions: **primary** for the one main action (accent fill), **secondary** for other actions, **quiet** for low-emphasis actions and menus, and **tab** for view switches. Give each button an icon and a label; icon-only buttons are for familiar controls such as Back or Close, and their label becomes the tooltip. Draw icons from the [shared set](../../crates/wiz-ui/src/icons.rs) rather than per-app drawings: one 24-unit grid, one stroke weight, outlined, with at most one part in the detail colour. Add a missing icon to the shared set. Draw product marks with `wiz_ui::mark`, which redraws each website mark, its tile colour and border included, as vectors.
+Use `wiz_ui::Button` for header and toolbar actions: **primary** for the one main action (accent fill), **secondary** for other actions, **quiet** for low-emphasis actions and menus, and **tab** for view switches. Give each button an icon and a label; icon-only buttons are for familiar controls such as Back or Close, and their label becomes the tooltip. Draw icons from the [shared set](../../crates/wiz-ui/src/icons.rs) rather than per-app drawings: one 24-unit grid, one stroke weight, outlined, with at most one part in the detail colour. Add a missing icon to the shared set. Draw product marks with `wiz_ui::mark`. [DesignWiz marks](https://github.com/BatchRouter/DesignWiz/tree/main/marks) are the source for app, README, catalog and site artwork. Keep action icons separate from product marks.
 
 ## Selection controls and spacing
 
@@ -20,7 +20,7 @@ Use `wiz_ui::checkbox` for independent choices, `radio_value` for one choice in 
 
 ## Product sites and READMEs
 
-Use the same reading order across products. Start each README with its public name, the job it does, BatchRouter attribution, and links to the product site and downloads or source. Use these second-level headings in order.
+Use the same reading order across products. Open with the DesignWiz mark beside the public name, a one-line benefit and the shortest verified install command. Name its platform above the command. Give web projects a direct open or local run step. Put the site, BatchRouter credit and deeper guides after the first command. Keep the following sections in this reading order where applicable.
 
 1. **Install** gives one usable terminal command for each supported OS. Name the shell or package manager it requires, what gets installed, and how to verify the result. A developer workspace or site should explain how to obtain or run its own source.
 2. **Quick start** takes the reader from installed software to one useful result with real paths and the actual executable name.
@@ -79,3 +79,9 @@ Offer a visible Settings action and Ctrl+, (Command+, on Mac). While open, route
 Check keyboard and pointer navigation, empty results, clearing a filter, the narrowest supported window, scrolling and persistence after relaunch. Use an isolated profile for tests.
 
 The [DesignWiz settings example](https://github.com/BatchRouter/DesignWiz#quick-start) shows how the sidebar, search and grouped cards work in HTML. Its palette picker and gallery swatches stay in sync within the preview.
+
+## Product identity checks
+
+Use the [icon gallery](https://batchrouter.github.io/DesignWiz/#marks) to check silhouettes at 16, 32 and 48 pixels. Publish the matching SVG locally in each project. Keep README marks at `.github/wiz-mark.svg` and site marks with the site's offline assets. Sync the three standalone preview sites explicitly with `python scripts/sync-presentation.py --workspace .. ShellWiz FileWiz KeyWiz`.
+
+Show the desktop workflow near the top of each desktop product site. Use a clean capture with demonstration files or an explicitly labeled illustration accurate to the current controls. Keep the primary action and image accessible at 360px. Link graphs to the workload, units and source measurements. Retain unfavorable results and identify older builds.
