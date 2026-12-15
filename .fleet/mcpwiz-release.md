@@ -1,4 +1,14 @@
-# McpWiz 0.1.0
+# McpWiz releases
+
+## McpWiz 0.2.0
+
+The [0.2.0 release](https://github.com/BatchRouter/McpWiz/releases/tag/v0.2.0) connects MCP clients to the public Wiz catalog. [Client setup](https://github.com/BatchRouter/McpWiz/blob/v0.2.0/docs/clients.md) and [tool reference](https://github.com/BatchRouter/McpWiz/blob/v0.2.0/docs/tools.md) describe all 21 operations and their permissions.
+
+- [x] M08 Matched `wiz_status` and `wiz_guide` to all 18 public projects. The [SDK tests](https://github.com/BatchRouter/McpWiz/tree/v0.2.0/tests/e2e) exercise 11 published CLIs, workspace boundaries, write permissions and approved local GETs. The three Windows desktop launchers were also verified on a separate desktop.
+- [x] M09 The [promotion](https://github.com/BatchRouter/McpWiz/pull/15) and [release](https://github.com/BatchRouter/McpWiz/actions/runs/49465489206) passed six native builds and six bundle installation checks. All nine public assets matched their digests. The registry bundle matched the published SHA-256. A default connection lists 13 operations, increasing to 17 with writes enabled. Network and desktop actions require separate configuration.
+- [x] M10 Checked the [McpWiz site](https://batchrouter.github.io/McpWiz/), all 20 pages in [DocWiz 0.1.2](https://github.com/BatchRouter/DocWiz/releases/tag/v0.1.2) online and offline, and the [StartWiz 0.2.1](https://github.com/BatchRouter/StartWiz/releases/tag/v0.2.1) catalog and launchers. An isolated Linux installation selected McpWiz and GrepWiz together, then found a known line through the MCP server.
+
+## McpWiz 0.1.0
 
 Build a local Rust MCP server for using the public Wiz suite from an AI client. Publish source, versioned binaries and a documentation website under BatchRouter. Keep inputs, dependencies and examples within public Wiz, publicly licensed sources and synthetic fixtures.
 
