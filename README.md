@@ -52,19 +52,21 @@ Add the crates you need at a reviewed CoreWiz revision. The pinned source includ
 
 ```toml
 [dependencies]
-wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "f0d560a65992b2117b7525a9a88bfa2523e6e41b" }
-wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "f0d560a65992b2117b7525a9a88bfa2523e6e41b" }
+wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "1fa481a1c7085cf87942520ec73e61e03dbf0997" }
+wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "1fa481a1c7085cf87942520ec73e61e03dbf0997" }
 ```
 
 Call `wiz_ui::configure_product` when creating an app's egui context. Use the shared product palette, header, buttons and searchable settings view to keep controls consistent across apps. Use `text_edit` for single-line input and `activity_bar` when a scan has no known total.
 
-Try the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to compare controls across all 17 product palettes. The shared header uses the [Sunset product artwork from DesignWiz v0.5.0](https://github.com/BatchRouter/DesignWiz/releases/tag/v0.5.0). In 0.2.0, `configure_product` follows the signed-in user's [ShellWiz](https://github.com/BatchRouter/ShellWiz) color preference. Apps use their own palettes when the user chooses app colors or has never opened ShellWiz. See the [settings and theme guide](AI/instructions/design.md#desktop-settings) for custom painting and isolated tests.
+Try the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to compare controls across all 18 product palettes. The shared header uses the [Sunset product artwork from DesignWiz](https://batchrouter.github.io/DesignWiz/#wiz-sunset). In 0.2.0, `configure_product` follows the signed-in user's [ShellWiz](https://github.com/BatchRouter/ShellWiz) color preference. Apps use their own palettes when the user chooses app colors or has never opened ShellWiz. See the [settings and theme guide](AI/instructions/design.md#desktop-settings) for custom painting and isolated tests.
 
 Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mountinfo fields. Use `is_network_linux_mount` with the raw Linux source field or `is_network_filesystem` with a Unix filesystem type.
 
 Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies both Cargo source packages and a `SHA256SUMS` manifest. Cargo consumers can use the Git revision directly.
 
 The workspace also carries instructions for product websites, README structure, accessibility, packaging and release verification. [Suite design guidance](AI/instructions/design.md) · [Development and releases](AI/instructions/README.md)
+
+CoreWiz 0.3.0 adds `Product::ExeWiz`. Update exhaustive matches on `wiz_ui::Product` to handle the new variant.
 
 ## Research and benchmarks
 
@@ -113,6 +115,7 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 | [FileWiz](https://batchrouter.github.io/FileWiz/) | Browse and preview files in a tabbed Windows file manager |
 | [KeyWiz](https://batchrouter.github.io/KeyWiz/) | Set keyboard shortcuts for ShellWiz actions on Windows |
 | [ShellWiz](https://batchrouter.github.io/ShellWiz/) | Customize the Windows taskbar and window layouts |
+| [ExeWiz](https://batchrouter.github.io/ExeWiz/) | Package, run and install apps and games from an .ewz file |
 
 [Installer catalog](https://batchrouter.github.io/StartWiz/) · [Wiz manuals](https://batchrouter.github.io/DocWiz/) · [BatchRouter](https://batchrouter.com)
 

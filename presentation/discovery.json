@@ -328,6 +328,12 @@
           "type": "TechArticle",
           "body": ["Personalize the Windows taskbar"]
         },
+        "exewiz/index.html": {
+          "title": "ExeWiz | Open and build .ewz packages | DocWiz",
+          "description": "Open Wiz online installers, or create and inspect portable app packages with a native launcher and command-line tools.",
+          "type": "TechArticle",
+          "body": ["Open and build .ewz packages"]
+        },
         "docwiz/index.html": {
           "title": "DocWiz | Search the Wiz manuals online or offline | DocWiz",
           "description": "Find a working example, check a command or download the guides for a computer without internet access.",

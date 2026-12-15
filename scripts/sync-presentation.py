@@ -134,6 +134,7 @@ PREVIEWS = {
     name: Project(name, name.lower() + ".svg", f"{GITHUB}/{name}#readme", "Quick start", "quick-start", site="docs")
     for name in ("ShellWiz", "FileWiz", "KeyWiz")
 }
+PREVIEWS["ExeWiz"] = Project("ExeWiz", "exewiz.svg", f"{PAGES}/DocWiz/exewiz/", "Download", "download")
 
 
 def product_links(current):
