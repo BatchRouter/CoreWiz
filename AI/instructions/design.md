@@ -12,6 +12,10 @@ Every Wiz desktop app opens with the [shared header](../../crates/wiz-ui/src/hea
 
 Use `wiz_ui::Button` for header and toolbar actions: **primary** for the one main action (accent fill), **secondary** for other actions, **quiet** for low-emphasis actions and menus, and **tab** for view switches. Give each button an icon and a label; icon-only buttons are for familiar controls such as Back or Close, and their label becomes the tooltip. Draw icons from the [shared set](../../crates/wiz-ui/src/icons.rs) rather than per-app drawings: one 24-unit grid, one stroke weight, outlined, with at most one part in the detail colour. Add a missing icon to the shared set. Draw product marks with `wiz_ui::mark`. [DesignWiz marks](https://github.com/BatchRouter/DesignWiz/tree/main/marks) are the source for app, README, catalog and site artwork. Keep action icons separate from product marks.
 
+### Window outlines
+
+On Windows, install a single [WindowBorder](../../crates/wiz-ui/src/window_border.rs) on each decorated app window during creation and update it from the root UI. Use the active palette accent on focus and the divider colour otherwise. Windows owns the physical edge and corner mask. Leave high contrast, menus, splash screens and detached overlays to the platform. Keep panel rules on their inward-facing edges so they never double the window outline.
+
 ### Integrated title bar preview
 
 For a window with app menus, use [WizTitleBar](../../crates/wiz-ui/src/title_bar.rs) in place of the standard header. Keep the product mark, name, menu triggers and Settings in the 36-point title row. Put frequent task actions in the toolbar below. Leave a blank area for dragging, and collapse menus before they reach the window controls.
