@@ -129,7 +129,7 @@ def asset_link(source, prefix, newline):
     )))
 
 
-# Standalone Windows previews use the shared shell but have no DocWiz guide or workspace entry.
+# Standalone Windows previews use the shared shell and live outside the default workspace.
 PREVIEWS = {
     name: Project(name, name.lower() + ".svg", f"{GITHUB}/{name}#readme", "Quick start", "quick-start", site="docs")
     for name in ("ShellWiz", "FileWiz", "KeyWiz")
