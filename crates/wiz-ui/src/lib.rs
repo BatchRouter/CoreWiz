@@ -166,9 +166,19 @@ pub mod palette;
 pub mod selection;
 pub mod settings;
 pub mod theme;
+pub mod title_bar;
+#[cfg(windows)]
+pub mod window_border;
+#[cfg(windows)]
+pub mod window_frame;
 
 pub use button::{Button, Role};
 pub use header::{Header, HeaderBar};
 pub use icons::Icon;
 pub use palette::{Palette, Product};
 pub use selection::{checkbox, radio_value, switch, switch_at};
+pub use title_bar::{TitleBarHitRects, TitleBarMode, TitleBarResponse, WizTitleBar};
+#[cfg(windows)]
+pub use window_border::WindowBorder;
+#[cfg(windows)]
+pub use window_frame::WindowFrame;

@@ -12,6 +12,18 @@ Every Wiz desktop app opens with the [shared header](../../crates/wiz-ui/src/hea
 
 Use `wiz_ui::Button` for header and toolbar actions: **primary** for the one main action (accent fill), **secondary** for other actions, **quiet** for low-emphasis actions and menus, and **tab** for view switches. Give each button an icon and a label; icon-only buttons are for familiar controls such as Back or Close, and their label becomes the tooltip. Draw icons from the [shared set](../../crates/wiz-ui/src/icons.rs) rather than per-app drawings: one 24-unit grid, one stroke weight, outlined, with at most one part in the detail colour. Add a missing icon to the shared set. Draw product marks with `wiz_ui::mark`. [DesignWiz marks](https://github.com/BatchRouter/DesignWiz/tree/main/marks) are the source for app, README, catalog and site artwork. Keep action icons separate from product marks.
 
+### Window outlines
+
+On Windows, install a single [WindowBorder](../../crates/wiz-ui/src/window_border.rs) on each decorated app window during creation and update it from the root UI. Use the active palette accent on focus and the divider colour otherwise. Windows owns the physical edge and corner mask. Leave high contrast, menus, splash screens and detached overlays to the platform. Keep panel rules on their inward-facing edges so they never double the window outline.
+
+### Integrated title bar preview
+
+For a window with app menus, use [WizTitleBar](../../crates/wiz-ui/src/title_bar.rs) in place of the standard header. Keep the product mark, name, menu triggers and Settings in the 36-point title row. Put frequent task actions in the toolbar below. Leave a blank area for dragging, and collapse menus before they reach the window controls.
+
+On Windows, keep decorations enabled. Install [WindowFrame](../../crates/wiz-ui/src/window_frame.rs) on the window thread when the app starts and keep the guard with that window. Pass the optional guard to `WizTitleBar::window_frame`, then pass the returned hit rectangles and current pixels per point to `WindowFrame::update` after layout on every frame. If installation fails, keep the operating system caption. Offer **Use system title bar** in Appearance.
+
+Keep the native traffic lights visible on macOS and reserve their space. Use system decorations on Linux unless the app provides full resizing and window manager integration. Check compact widths, keyboard focus, scale changes, maximized bounds, double-click, dragging, and controls with a modal open before adopting this pattern.
+
 ## Selection controls and spacing
 
 Use the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to review product colours and interaction states. Keep desktop components in `crates/wiz-ui` and their HTML equivalents in DesignWiz. Run the DesignWiz parity tests after changing either set of tokens.
