@@ -7,8 +7,11 @@ use egui::Color32;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Product {
     CoreWiz,
+    ShellWiz,
     StartWiz,
+    KeyWiz,
     SpaceWiz,
+    FileWiz,
     SearchWiz,
     CopyWiz,
     ZipWiz,
@@ -23,10 +26,13 @@ pub enum Product {
 }
 
 impl Product {
-    pub const ALL: [Self; 14] = [
+    pub const ALL: [Self; 17] = [
         Self::CoreWiz,
+        Self::ShellWiz,
         Self::StartWiz,
+        Self::KeyWiz,
         Self::SpaceWiz,
+        Self::FileWiz,
         Self::SearchWiz,
         Self::CopyWiz,
         Self::ZipWiz,
@@ -44,8 +50,11 @@ impl Product {
     pub const fn name(self) -> &'static str {
         match self {
             Self::CoreWiz => "CoreWiz",
+            Self::ShellWiz => "ShellWiz",
             Self::StartWiz => "StartWiz",
+            Self::KeyWiz => "KeyWiz",
             Self::SpaceWiz => "SpaceWiz",
+            Self::FileWiz => "FileWiz",
             Self::SearchWiz => "SearchWiz",
             Self::CopyWiz => "CopyWiz",
             Self::ZipWiz => "ZipWiz",
@@ -64,8 +73,11 @@ impl Product {
     pub const fn key(self) -> &'static str {
         match self {
             Self::CoreWiz => "corewiz",
+            Self::ShellWiz => "shellwiz",
             Self::StartWiz => "startwiz",
+            Self::KeyWiz => "keywiz",
             Self::SpaceWiz => "spacewiz",
+            Self::FileWiz => "filewiz",
             Self::SearchWiz => "searchwiz",
             Self::CopyWiz => "copywiz",
             Self::ZipWiz => "zipwiz",
@@ -83,8 +95,11 @@ impl Product {
     pub const fn palette(self) -> Palette {
         match self {
             Self::CoreWiz => Palette::new(0x111821, 0x192532, 0x344658, 0xb6c8d9, 0x82c9ff),
+            Self::ShellWiz => Palette::new(0x111821, 0x192532, 0x344658, 0xb6c8d9, 0x82c9ff),
             Self::StartWiz => Palette::new(0x171916, 0x242720, 0x494637, 0xcecbb8, 0xf7d56f),
+            Self::KeyWiz => Palette::new(0x171916, 0x242720, 0x494637, 0xcecbb8, 0xf7d56f),
             Self::SpaceWiz => Palette::new(0x101818, 0x172121, 0x2a3b35, 0xa4b8af, 0x78e7bb),
+            Self::FileWiz => Palette::new(0x101818, 0x172121, 0x2a3b35, 0xa4b8af, 0x78e7bb),
             Self::SearchWiz => Palette::new(0x11151c, 0x171c25, 0x2d3643, 0xacbbca, 0x6fe2bd),
             Self::CopyWiz => Palette::new(0x17130e, 0x201a12, 0x3d3224, 0xd2c3ad, 0xffc46b),
             Self::ZipWiz => Palette::new(0x0e1a20, 0x13252a, 0x2e5056, 0xb3cfd0, 0x57dcca),
