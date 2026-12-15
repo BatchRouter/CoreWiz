@@ -48,8 +48,8 @@ Add the crates you need at a reviewed CoreWiz revision. The pinned source includ
 
 ```toml
 [dependencies]
-wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "1022a620393220e1c6d7d99c4d95ce9057c34fcc" }
-wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "1022a620393220e1c6d7d99c4d95ce9057c34fcc" }
+wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "f0d560a65992b2117b7525a9a88bfa2523e6e41b" }
+wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "f0d560a65992b2117b7525a9a88bfa2523e6e41b" }
 ```
 
 Call `wiz_ui::configure_product` when creating an app's egui context. Use the shared product palette, header, buttons and searchable settings view to keep controls consistent across apps. Use `text_edit` for single-line input and `activity_bar` when a scan has no known total.
