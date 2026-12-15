@@ -51,8 +51,10 @@ class SharedPresentationTest(unittest.TestCase):
         for expected in (
             'class="wiz-brand" href="./"',
             'href="#content">Skip to content</a>',
-            'href="#download">Install</a>',
-            'href="./research.html">Docs</a>',
+            'href="#download"><svg ',
+            'data-wiz-nav-icon="file-installer"',
+            'href="https://batchrouter.github.io/DocWiz/copywiz/"><svg ',
+            'data-wiz-nav-icon="file-document"',
             'href="./sitemap.xml">Sitemap</a>',
             'href="./assets/wiz-shell.css"',
             'href="./assets/wiz-analytics.css"',
@@ -69,8 +71,8 @@ class SharedPresentationTest(unittest.TestCase):
         rendered = self.render("research/lab/study.html", PAGE.replace("\n", "\r\n"))
         for expected in (
             'class="wiz-brand" href="../../"',
-            'href="../../#download">Install</a>',
-            'href="../../research.html">Docs</a>',
+            'href="../../#download"><svg ',
+            'href="https://batchrouter.github.io/DocWiz/copywiz/"><svg ',
             'href="../../sitemap.xml">Sitemap</a>',
             'href="../../assets/wiz-shell.css"',
             'href="../../assets/wiz-analytics.css"',
@@ -187,6 +189,71 @@ class SharedPresentationTest(unittest.TestCase):
             sync.asset_bytes(sync.CORE / ".github" / "wiz-mark.svg"),
             sync.asset_bytes(marks / "corewiz.svg"),
         )
+
+
+
+class NavigationOnlyTest(unittest.TestCase):
+    def test_scoped_plan_and_idempotent_apply(self):
+        with TemporaryDirectory() as temporary:
+            site = Path(temporary) / "BenchWiz" / "docs"
+            site.mkdir(parents=True)
+            index = site / "index.html"
+            archived = site / "benchmark.html"
+            before = (
+                '<!doctype html>\n'
+                '<nav class="wiz-frame wiz-nav" aria-label="Main navigation">\n'
+                '  <a class="wiz-brand" href="./"><img src="assets/benchwiz.svg" alt="">BenchWiz</a>\n'
+                '  <a href="manual.html" data-tracking="doc">Docs</a>\n'
+                '  <a href="https://github.com/BatchRouter/BenchWiz">GitHub</a>\n'
+                '  <a class="wiz-action" href="#install">Install</a>\n'
+                '</nav>\n'
+                '<main><a href="manual.html">Local manual</a></main>\n'
+            ).replace("\n", "\r\n").encode()
+            index.write_bytes(before)
+            archived.write_bytes(before)
+            args = ["--workspace", temporary, "--navigation-only", "BenchWiz"]
+            with contextlib.redirect_stdout(StringIO()):
+                self.assertEqual(sync.main(["--check", *args]), 1)
+                self.assertEqual(index.read_bytes(), before)
+                self.assertEqual(sync.main(args), 0)
+                self.assertEqual(sync.main(["--check", *args]), 0)
+
+            after = index.read_bytes()
+            self.assertEqual(archived.read_bytes(), before)
+            self.assertEqual(set(site.iterdir()), {index, archived})
+            self.assertIn(b'href="https://batchrouter.github.io/DocWiz/benchwiz/" data-tracking="doc"', after)
+            self.assertIn(b'aria-hidden="true" focusable="false"', after)
+            self.assertIn(b'<main><a href="manual.html">Local manual</a></main>', after)
+            self.assertIn(b'<img src="assets/benchwiz.svg" alt="">BenchWiz', after)
+            self.assertNotIn(b"\n", after.replace(b"\r\n", b""))
+
+    def test_design_masthead_and_docwiz_search(self):
+        masthead = '<header class="masthead"><p class="wiz-caption">Pattern library <span>v0.5.1</span></p></header>'
+        rendered = sync.decorate_design_masthead(masthead)
+        self.assertIn('/DocWiz/designwiz/', rendered)
+        self.assertIn('Pattern library <span>v0.5.1</span>', rendered)
+        self.assertEqual(sync.decorate_design_masthead(rendered), rendered)
+        with TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            (root / "templates").mkdir()
+            (root / "src").mkdir()
+            (root / "templates" / "home.html").write_text(
+                '<button type="button" data-search-open hidden>Search guides</button>', encoding="utf-8"
+            )
+            (root / "templates" / "page.html").write_text(
+                '<nav class="wiz-nav"><a href="$root#tools">All tools</a></nav>', encoding="utf-8"
+            )
+            rust = root / "src" / "main.rs"
+            rust.write_text(
+                'const BUTTON: &str = r#"<button type="button" data-search-open>Search</button>"#;', encoding="utf-8"
+            )
+            result = sync.plan_navigation(root, "DocWiz")
+            self.assertIn(b'r##"<button', result[rust])
+            self.assertIn(b'data-wiz-nav-icon="search"', result[rust])
+            self.assertIn(b'</button>"##;', result[rust])
+            for path, contents in result.items():
+                path.write_bytes(contents)
+            self.assertEqual(sync.plan_navigation(root, "DocWiz"), result)
 
 
 if __name__ == "__main__":
