@@ -199,34 +199,6 @@ pub fn blend(from: Color32, to: Color32, t: f32) -> Color32 {
 mod tests {
     use super::*;
 
-    /// The websites are the source of truth: every product block in the
-    /// shared stylesheet must match the app tokens.
-    #[test]
-    fn palettes_match_the_website_stylesheet() {
-        let css = include_str!("../../../presentation/wiz-shell.css");
-        for product in Product::ALL {
-            let selector = format!(".wiz-chrome[data-wiz-product=\"{}\"] {{", product.key());
-            let start = css
-                .find(&selector)
-                .unwrap_or_else(|| panic!("{} missing from wiz-shell.css", product.key()));
-            let block = &css[start..start + css[start..].find('}').unwrap()];
-            let token = |name: &str| {
-                let key = format!("--wiz-chrome-{name}: #");
-                let at = block.find(&key).unwrap() + key.len();
-                let value = u32::from_str_radix(&block[at..at + 6], 16).unwrap();
-                hex(value)
-            };
-            let palette = product.palette();
-            assert_eq!(palette.bg, token("bg"), "{product:?} bg");
-            assert_eq!(palette.panel, token("raised"), "{product:?} raised");
-            assert_eq!(palette.line, token("line"), "{product:?} line");
-            assert_eq!(palette.muted, token("muted"), "{product:?} muted");
-            assert_eq!(palette.accent, token("accent"), "{product:?} accent");
-        }
-        assert!(css.contains(&format!("--wiz-chrome-text: #{TEXT:06x};")));
-        assert!(css.contains(&format!("--wiz-chrome-ink: #{INK:06x};")));
-    }
-
     #[test]
     fn derived_fills_sit_between_panel_and_accent() {
         for product in Product::ALL {

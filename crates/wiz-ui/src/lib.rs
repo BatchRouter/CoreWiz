@@ -12,6 +12,24 @@ pub const ACCENT: Color32 = Color32::from_rgb(111, 226, 189);
 
 pub const CONTROL_HEIGHT: f32 = 32.0;
 
+/// Shared logical sizes. Use points in egui and CSS pixels on the web.
+pub mod metrics {
+    /// Ordered spacing scale, from icon insets through section breaks.
+    pub const SPACE: [f32; 9] = [4., 8., 12., 16., 20., 24., 32., 40., 48.];
+    /// Inline gap between a control and its label.
+    pub const GAP: f32 = SPACE[1];
+    /// Horizontal padding for a standard action.
+    pub const ACTION_PADDING: f32 = SPACE[2];
+    /// Standard card inset.
+    pub const CARD_PADDING: f32 = SPACE[3];
+    /// Space between related groups.
+    pub const SECTION_GAP: f32 = SPACE[5];
+    /// Body text and action labels share the same type size.
+    pub const BODY: f32 = 14.;
+    /// Small labels and help text.
+    pub const CAPTION: f32 = 12.;
+}
+
 pub fn text_edit<'a>(ui: &egui::Ui, text: &'a mut String) -> egui::TextEdit<'a> {
     let font = egui::TextStyle::Body.resolve(ui.style());
     let row_height = ui.fonts_mut(|fonts| fonts.row_height(&font));
@@ -30,24 +48,35 @@ pub fn text_edit<'a>(ui: &egui::Ui, text: &'a mut String) -> egui::TextEdit<'a> 
 
 /// Apply the original Wiz style: the shared defaults with the mint accent.
 pub fn configure(context: &egui::Context) {
+    theme::clear(context);
     context.set_global_style(style(&Palette::LEGACY));
     context.data_mut(|data| data.insert_temp(palette_id(), Palette::LEGACY));
 }
 
-/// Apply the shared style in `product`'s colours and the websites' Inter
-/// typeface. Shared controls such as [`Header`] and [`Button`] then draw in
-/// that palette.
+/// Apply the shared style and Inter typeface. The app follows the per-user
+/// ShellWiz theme when one is saved and uses `product`'s palette otherwise.
+/// The theme refreshes automatically during standard egui UI passes.
 pub fn configure_product(context: &egui::Context, product: Product) {
-    fonts::install(context);
-    let palette = product.palette();
-    let mut style = style(&palette);
-    style.visuals.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, palette.line);
-    style.visuals.hyperlink_color = palette.accent;
-    context.set_global_style(style);
-    context.data_mut(|data| data.insert_temp(palette_id(), palette));
+    configure_product_with_source(context, product, theme::preference_path());
 }
 
-/// The palette set by [`configure_product`] or [`configure`].
+/// Configure the product's palette without reading or following ShellWiz.
+/// Use this for deterministic tests or previews.
+pub fn configure_product_local(context: &egui::Context, product: Product) {
+    configure_product_with_source(context, product, None);
+}
+
+fn configure_product_with_source(
+    context: &egui::Context,
+    product: Product,
+    source: Option<std::path::PathBuf>,
+) {
+    fonts::install(context);
+    context.set_global_style(style(&product.palette()));
+    theme::configure(context, product, source);
+}
+
+/// The effective palette for this context.
 pub fn palette(context: &egui::Context) -> Palette {
     context
         .data(|data| data.get_temp(palette_id()))
@@ -63,36 +92,47 @@ fn style(palette: &Palette) -> egui::Style {
         visuals: egui::Visuals::dark(),
         ..Default::default()
     };
-    style.visuals.panel_fill = palette.bg;
-    style.visuals.window_fill = palette.panel;
-    style.visuals.extreme_bg_color = palette.bg;
-    style.visuals.faint_bg_color = palette.surface;
-    style.visuals.override_text_color = Some(palette.text);
-    style.visuals.selection.bg_fill = palette.accent.gamma_multiply(0.25);
-    style.visuals.selection.stroke = Stroke::new(1.0_f32, palette.accent);
+    set_palette_colors(&mut style.visuals, palette);
+    for state in [
+        &mut style.visuals.widgets.inactive,
+        &mut style.visuals.widgets.hovered,
+        &mut style.visuals.widgets.active,
+    ] {
+        state.corner_radius = CornerRadius::same(7);
+    }
+    style.spacing.item_spacing = vec2(metrics::GAP, metrics::GAP);
+    style.spacing.button_padding = vec2(metrics::ACTION_PADDING, 7.0);
+    style.spacing.interact_size.y = CONTROL_HEIGHT;
+    style
+        .text_styles
+        .insert(egui::TextStyle::Body, FontId::proportional(metrics::BODY));
+    style
+        .text_styles
+        .insert(egui::TextStyle::Button, FontId::proportional(metrics::BODY));
+    style.text_styles.insert(
+        egui::TextStyle::Small,
+        FontId::proportional(metrics::CAPTION),
+    );
+    style
+}
+
+fn set_palette_colors(visuals: &mut egui::Visuals, palette: &Palette) {
+    visuals.panel_fill = palette.bg;
+    visuals.window_fill = palette.panel;
+    visuals.extreme_bg_color = palette.bg;
+    visuals.faint_bg_color = palette.surface;
+    visuals.override_text_color = Some(palette.text);
+    visuals.selection.bg_fill = palette.accent.gamma_multiply(0.25);
+    visuals.selection.stroke = Stroke::new(1.0_f32, palette.accent);
     for (state, fill) in [
-        (&mut style.visuals.widgets.inactive, palette.surface),
-        (&mut style.visuals.widgets.hovered, palette.hover),
-        (&mut style.visuals.widgets.active, palette.active),
+        (&mut visuals.widgets.inactive, palette.surface),
+        (&mut visuals.widgets.hovered, palette.hover),
+        (&mut visuals.widgets.active, palette.active),
     ] {
         state.bg_fill = fill;
         state.weak_bg_fill = fill;
         state.bg_stroke = Stroke::new(1.0_f32, palette.line);
-        state.corner_radius = CornerRadius::same(7);
     }
-    style.spacing.item_spacing = vec2(9.0, 9.0);
-    style.spacing.button_padding = vec2(12.0, 7.0);
-    style.spacing.interact_size.y = CONTROL_HEIGHT;
-    style
-        .text_styles
-        .insert(egui::TextStyle::Body, FontId::proportional(14.0));
-    style
-        .text_styles
-        .insert(egui::TextStyle::Button, FontId::proportional(14.0));
-    style
-        .text_styles
-        .insert(egui::TextStyle::Small, FontId::proportional(12.0));
-    style
 }
 
 /// Activity track for a filesystem walk whose final entry count is still unknown.
@@ -123,9 +163,12 @@ pub mod header;
 pub mod icons;
 pub mod mark;
 pub mod palette;
+pub mod selection;
 pub mod settings;
+pub mod theme;
 
 pub use button::{Button, Role};
 pub use header::{Header, HeaderBar};
 pub use icons::Icon;
 pub use palette::{Palette, Product};
+pub use selection::{checkbox, radio_value, switch, switch_at};

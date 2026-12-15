@@ -22,6 +22,12 @@ function git(directory, args, { missing = false } = {}) {
 
 function readManifest() {
   const manifest = JSON.parse(fs.readFileSync(path.join(workspace, 'repositories.json'), 'utf8'));
+  // Preview repositories are available to developers before they have a
+  // product site, shared navigation and published discovery metadata.
+  if (Array.isArray(manifest.projects) && manifest.previewProjects !== undefined) {
+    if (!Array.isArray(manifest.previewProjects)) throw new Error('Invalid previewProjects in repositories.json.');
+    manifest.projects.push(...manifest.previewProjects);
+  }
   const { workspace: repository, developmentBranch, stableBranch, projects } = manifest;
   if (repository !== 'BatchRouter/CoreWiz' || developmentBranch !== 'dev' || stableBranch !== 'main') {
     throw new Error('Expected the BatchRouter/CoreWiz workspace with dev and main branches.');

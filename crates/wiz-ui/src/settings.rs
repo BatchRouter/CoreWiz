@@ -497,7 +497,7 @@ mod tests {
             crate::Product::ZipWiz,
         ] {
             let context = egui::Context::default();
-            crate::configure_product(&context, product);
+            crate::configure_product_local(&context, product);
             let mut state = SettingsState::default();
             for (query, expected) in [
                 ("compact FOLDER", Some("storage")),
