@@ -23,7 +23,7 @@ git clone https://github.com/BatchRouter/CoreWiz.git
 node CoreWiz/scripts/bootstrap.mjs
 ```
 
-Looking for an app? Find its installer in [StartWiz](https://batchrouter.github.io/StartWiz/).
+Find the installer for each app in [StartWiz](https://batchrouter.github.io/StartWiz/) and its commands and examples in [DocWiz](https://batchrouter.github.io/DocWiz/).
 
 [Website](https://batchrouter.github.io/CoreWiz/) · [Downloads](https://batchrouter.github.io/StartWiz/#downloads) · [Docs](https://github.com/BatchRouter/CoreWiz/tree/dev/AI/instructions) · [Contribute](CONTRIBUTING.md)
 
@@ -52,13 +52,13 @@ Add the crates you need at a reviewed CoreWiz revision. The pinned source includ
 
 ```toml
 [dependencies]
-wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "1fa481a1c7085cf87942520ec73e61e03dbf0997" }
-wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "1fa481a1c7085cf87942520ec73e61e03dbf0997" }
+wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "644f46b7a3f4a6aa39bbd5dde27a706d24b1649c" }
+wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "644f46b7a3f4a6aa39bbd5dde27a706d24b1649c" }
 ```
 
 Call `wiz_ui::configure_product` when creating an app's egui context. Use the shared product palette, header, buttons and searchable settings view to keep controls consistent across apps. Use `text_edit` for single-line input and `activity_bar` when a scan has no known total.
 
-Try the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to compare controls across all 18 product palettes. The shared header uses the [Sunset product artwork from DesignWiz](https://batchrouter.github.io/DesignWiz/#wiz-sunset). In 0.2.0, `configure_product` follows the signed-in user's [ShellWiz](https://github.com/BatchRouter/ShellWiz) color preference. Apps use their own palettes when the user chooses app colors or has never opened ShellWiz. See the [settings and theme guide](AI/instructions/design.md#desktop-settings) for custom painting and isolated tests.
+Try the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to compare controls across the 18 product palettes. The shared header uses the [Sunset product artwork from DesignWiz](https://batchrouter.github.io/DesignWiz/#wiz-sunset). In 0.2.0, `configure_product` follows the signed-in user's [ShellWiz](https://github.com/BatchRouter/ShellWiz) color preference. Apps use their own palettes when the user chooses app colors or has never opened ShellWiz. See the [settings and theme guide](AI/instructions/design.md#desktop-settings) for custom painting and isolated tests.
 
 Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mountinfo fields. Use `is_network_linux_mount` with the raw Linux source field or `is_network_filesystem` with a Unix filesystem type.
 

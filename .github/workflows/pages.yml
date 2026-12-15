@@ -36,6 +36,7 @@ jobs:
           python3 scripts/sync-presentation.py --check CoreWiz
           python3 scripts/sync-discovery.py --check --project CoreWiz
           python3 -B -m unittest discover -s presentation -p 'test_*.py'
+          python3 -B -m unittest discover -s scripts -p 'test_sync_offline_links.py'
 
   build:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -137,6 +137,128 @@ PREVIEWS = {
 PREVIEWS["ExeWiz"] = Project("ExeWiz", "exewiz.svg", f"{PAGES}/DocWiz/exewiz/", "Download", "download")
 
 
+NAV_DESTINATIONS = {
+    "DesignWiz": (Path("index.html"),),
+    "batchrouter.github.io": (Path("index.html"),),
+    "DocWiz": (Path("templates/page.html"), Path("templates/home.html"), Path("src/main.rs")),
+}
+NAV_LABEL_ICONS = {
+    "all tools": "windows-tools",
+    "tools": "windows-tools",
+    "wiz tools": "windows-tools",
+    "docs": "file-document",
+    "common tasks": "to-do",
+    "github": "file-code",
+    "download": "folder-downloads",
+    "downloads": "folder-downloads",
+    "install": "file-installer",
+    "set up": "file-installer",
+    "quick start": "file-document",
+}
+NAV_PATTERN = re.compile(r'<nav\b[^>]*\bclass="[^"]*\bwiz-nav\b[^"]*"[^>]*>.*?</nav>', re.DOTALL)
+CONTROL_PATTERN = re.compile(r'(?P<start><(?P<tag>a|button)\b[^>]*>)(?P<body>.*?)</(?P=tag)>', re.DOTALL)
+ICON_PATTERN = re.compile(r'<svg\b[^>]*\bdata-wiz-nav-icon="[^"]+"[^>]*>.*?</svg>', re.DOTALL)
+DOCWIZ_RUST_SEARCH = re.compile(
+    r'r(?P<quotes>#+)"(?P<markup>[^\r\n]*<button[^>]+data-search-open[^>]*>.*?</button>)"(?P=quotes)'
+)
+HREF_PATTERN = re.compile(r'(?P<left>\bhref=")(?P<value>[^"]*)(?P<right>")')
+
+
+def navigation_icon(icon):
+    asset = (PRESENTATION / "navigation-icons" / f"{icon}.svg").read_text(encoding="utf-8").strip()
+    if not asset.startswith('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">'):
+        raise ValueError(f"{icon} must be a canonical 32-unit DesignWiz SVG")
+    return asset.replace(
+        'width="32" height="32"',
+        f'width="18" height="18" data-wiz-nav-icon="{icon}" aria-hidden="true" focusable="false" '
+        'style="flex:none;margin-inline-end:.375rem;vertical-align:middle"',
+        1,
+    )
+
+
+def guide_url(project):
+    if project == "batchrouter.github.io":
+        return "/DocWiz/"
+    return f"{PAGES}/DocWiz/{project.lower()}/"
+
+
+def decorate_control(match, project):
+    start, tag, body = (match[name] for name in ("start", "tag", "body"))
+    body = ICON_PATTERN.sub("", body)
+    label = body.strip().lower()
+    icon = "search" if tag == "button" and "data-search-open" in start else NAV_LABEL_ICONS.get(label)
+    if icon is None:
+        return match[0]
+    if label == "docs":
+        start = HREF_PATTERN.sub(lambda href: href["left"] + guide_url(project) + href["right"], start, count=1)
+    return f"{start}{navigation_icon(icon)}{body}</{tag}>"
+
+
+def decorate_navigation(source, project):
+    return NAV_PATTERN.sub(
+        lambda nav: CONTROL_PATTERN.sub(lambda link: decorate_control(link, project), nav[0]), source,
+    )
+
+
+def decorate_design_masthead(source):
+    if "data-wiz-docs" in source:
+        return CONTROL_PATTERN.sub(
+            lambda link: decorate_control(link, "DesignWiz") if "data-wiz-docs" in link["start"] else link[0],
+            source,
+        )
+    pattern = re.compile(r'(?P<caption><p class="wiz-caption">Pattern library [^\r\n]+?</p>)')
+    caption = pattern.search(source)
+    if caption is None:
+        raise ValueError("expected the DesignWiz pattern library masthead")
+    href = guide_url("DesignWiz")
+    link = f'<a href="{href}" data-wiz-docs>{navigation_icon("file-document")}Docs</a>'
+    return (
+        source[:caption.start()]
+        + f'<div style="text-align:end">{caption[0]}<nav aria-label="Documentation">{link}</nav></div>'
+        + source[caption.end():]
+    )
+
+
+def plan_navigation(root, name, project=None):
+    if name in NAV_DESTINATIONS:
+        files = [root / path for path in NAV_DESTINATIONS[name]]
+    else:
+        site = root / project.site
+        index = site / "index.html"
+        if not index.is_file():
+            raise ValueError(f"missing published page {index}")
+        files = [index]
+        files.extend(
+            page for page in sorted(site.rglob("*.html"))
+            if page != index and b"<!-- wiz:header -->" in page.read_bytes()
+        )
+
+    output = {}
+    for path in files:
+        source = path.read_bytes().decode("utf-8")
+        if name == "DesignWiz":
+            updated = decorate_design_masthead(source)
+        elif name == "DocWiz" and path.suffix == ".rs":
+            def decorate_rust_search(match):
+                markup = CONTROL_PATTERN.sub(lambda control: decorate_control(control, name), match["markup"])
+                return f'r##"{markup}"##'
+
+            updated, count = DOCWIZ_RUST_SEARCH.subn(decorate_rust_search, source)
+            if count != 1:
+                raise ValueError(f"expected a single raw DocWiz search button in {path}")
+        elif name == "DocWiz" and path.name != "page.html":
+            updated = CONTROL_PATTERN.sub(
+                lambda control: decorate_control(control, name) if "data-search-open" in control["start"] else control[0],
+                source,
+            )
+        elif NAV_PATTERN.search(source):
+            updated = decorate_navigation(source, name)
+        else:
+            raise ValueError(f"missing Wiz navigation in {path}")
+        output[path] = updated.encode("utf-8")
+    return output
+
+
 def product_links(current):
     links = []
     for name in (*PROJECTS, *PREVIEWS, "DesignWiz"):
@@ -186,7 +308,7 @@ def render_page(source, project, page, header, footer):
     newline = "\r\n" if "\r\n" in source else "\n"
     source = fill_block(source, "header", header.substitute(values))
     source = fill_block(source, "footer", footer.substitute(values))
-    return asset_link(source, prefix, newline)
+    return asset_link(decorate_navigation(source, project.name), prefix, newline)
 
 
 def plan_project(root, project, header, footer):
@@ -227,23 +349,14 @@ def asset_bytes(path):
     return data.replace(b"\r\n", b"\n") if path.name in TEXT_ASSETS or path.suffix == ".svg" else data
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="report drift without writing any files")
-    parser.add_argument("--workspace", type=Path, default=CORE / "projects",
-                        help="directory containing the other public checkouts (default: CoreWiz/projects)")
-    parser.add_argument("projects", nargs="*", metavar="PROJECT",
-                        help="public project name(s), or all sites by default")
-    args = parser.parse_args(argv)
-    if unknown := set(args.projects).difference(PROJECTS, PREVIEWS):
-        parser.error(f"unknown project(s): {', '.join(sorted(unknown))}")
 
+def plan_shared_presentation(args, available):
     header = Template((PRESENTATION / "header.html").read_text(encoding="utf-8"))
     footer = Template((PRESENTATION / "footer.html").read_text(encoding="utf-8"))
     assets = {name: asset_bytes(PRESENTATION / path) for name, path in ASSETS.items()}
     output = {}
     for name in (dict.fromkeys(args.projects) if args.projects else PROJECTS):
-        project = (PROJECTS | PREVIEWS)[name]
+        project = available[name]
         root = CORE if name == "CoreWiz" else args.workspace.resolve() / name
         output.update(plan_project(root, project, header, footer))
         for filename, data in assets.items():
@@ -251,6 +364,34 @@ def main(argv=None):
             if filename in ANALYTICS_ASSETS and not project.shared_navigation:
                 continue
             output[root / project.site / "assets" / filename] = data
+    return output
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="report drift without writing any files")
+    parser.add_argument("--navigation-only", action="store_true",
+                        help="update only navigation links and action icons in the public sites")
+    parser.add_argument("--workspace", type=Path, default=CORE / "projects",
+                        help="directory containing the other public checkouts (default: CoreWiz/projects)")
+    parser.add_argument("projects", nargs="*", metavar="PROJECT",
+                        help="public project name(s), or all sites by default")
+    args = parser.parse_args(argv)
+    available = PROJECTS | PREVIEWS
+    if args.navigation_only:
+        available |= dict.fromkeys(NAV_DESTINATIONS)
+    if unknown := set(args.projects).difference(available):
+        parser.error(f"unknown project(s): {', '.join(sorted(unknown))}")
+
+    if args.navigation_only:
+        output = {}
+        for name in (dict.fromkeys(args.projects) if args.projects else available):
+            root = CORE if name == "CoreWiz" else args.workspace.resolve() / name
+            planned = plan_navigation(root, name, available[name])
+            print(f"{name}: {len(planned)} navigation source(s)")
+            output.update(planned)
+    else:
+        output = plan_shared_presentation(args, available)
 
     read_output = asset_bytes if args.check else Path.read_bytes
     changed = [path for path, data in output.items() if not path.is_file() or read_output(path) != data]
