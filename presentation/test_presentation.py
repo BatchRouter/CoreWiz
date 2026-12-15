@@ -8,6 +8,7 @@ from string import Template
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from xml.etree import ElementTree
 
 
 PRESENTATION = Path(__file__).resolve().parent
@@ -172,6 +173,20 @@ class SharedPresentationTest(unittest.TestCase):
                 (site / "assets" / "docwiz.svg").read_bytes(),
                 sync.asset_bytes(PRESENTATION / "marks" / "docwiz.svg"),
             )
+
+    def test_core_site_and_readme_copy_all_sunset_marks(self):
+        names = {project.mark for project in (sync.PROJECTS | sync.PREVIEWS).values()}
+        names.update(("designwiz.svg", "wiz-tools.svg"))
+        marks = PRESENTATION / "marks"
+        self.assertEqual({source.name for source in marks.glob("*.svg")}, names)
+        for name in sorted(names):
+            source = sync.asset_bytes(marks / name)
+            self.assertEqual(ElementTree.fromstring(source).get("viewBox"), "0 0 32 32", name)
+            self.assertEqual(sync.asset_bytes(sync.CORE / "site" / "assets" / name), source, name)
+        self.assertEqual(
+            sync.asset_bytes(sync.CORE / ".github" / "wiz-mark.svg"),
+            sync.asset_bytes(marks / "corewiz.svg"),
+        )
 
 
 if __name__ == "__main__":

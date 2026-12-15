@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>CoreWiz workspace diagram</title>
+  <style>
+    @font-face { font-family: Inter; src: url("@font@"); font-weight: 100 900; }
+    :root { background: #111520; color: #f2f4ff; font: 16px Inter, sans-serif; }
+    body { margin: 0; border-top: 6px solid #82c9ff; padding: 46px 60px 48px; }
+    .brand { display: flex; align-items: center; gap: 22px; color: #82c9ff; font-size: 43px; font-weight: 680; }
+    h1 { margin: 21px 0 72px; font-size: 49px; line-height: 1.2; letter-spacing: -.02em; }
+    .branches { position: relative; display: grid; grid-template-columns: repeat(2, 1fr); gap: 60px; }
+    .connector { position: absolute; inset: -37px 25% 100%; border: 3px solid #82c9ff; border-bottom: 0; }
+    .connector::before { content: ""; position: absolute; left: calc(50% - 1px); top: -38px; width: 3px; height: 36px; background: #82c9ff; }
+    section { min-height: 169px; border: 2px solid #3c4d67; border-radius: 22px; background: #1b2233; padding: 25px 28px; }
+    h2 { margin: 0 0 29px; color: #82c9ff; font: 39px ui-monospace, Consolas, monospace; }
+    dl { display: grid; grid-template-columns: max-content auto; gap: 13px 19px; margin: 0; }
+    dt { font: 29px ui-monospace, Consolas, monospace; }
+    dd { margin: 0; color: #c0cede; font-size: 28px; line-height: 1.25; }
+    .projects { margin: 0 0 13px; font-size: 29px; }
+    .description { margin: 0; color: #c0cede; font-size: 28px; line-height: 1.25; }
+  </style>
+</head>
+<body>
+  <div class="brand"><img src="@mark@" width="67" height="67" alt="">CoreWiz</div>
+  <h1>Inside the development workspace</h1>
+  <div class="branches">
+    <div class="connector" aria-hidden="true"></div>
+    <section>
+      <h2>crates/</h2>
+      <dl>
+        <dt>wiz-ui</dt><dd>Shared controls</dd>
+        <dt>wiz-mounts</dt><dd>Mount handling</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>projects/</h2>
+      <p class="projects">CopyWiz · ZipWiz · …</p>
+      <p class="description">Separate Git checkouts</p>
+    </section>
+  </div>
+</body>
+</html>
