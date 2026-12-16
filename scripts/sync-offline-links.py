@@ -13,7 +13,7 @@ DIRECTORY = "batchrouter.github.io"
 PRODUCTS = {
     **dict.fromkeys(("SpaceWiz", "SearchWiz", "CopyWiz", "ZipWiz", "McpWiz"), "site"),
     **dict.fromkeys(("DiskWiz", "ApiWiz", "GrepWiz", "HashWiz", "WatchWiz", "BenchWiz",
-                     "ShellWiz", "FileWiz", "KeyWiz"), "docs"),
+                     "TaskWiz", "ShellWiz", "FileWiz", "KeyWiz"), "docs"),
 }
 STARTWIZ_RELEASES = "https://github.com/BatchRouter/StartWiz/releases/"
 OFFLINE_RELEASE = STARTWIZ_RELEASES + "download/v0.3.0/"
@@ -24,6 +24,10 @@ LAUNCHER_VERSION = "ExeWiz 0.5.0"
 
 PANELS = re.compile(
     r'^(?P<indent>[ \t]*)<div class="ewz-panel">(?P<newline>\r?\n).*?^(?P=indent)</div>',
+    re.MULTILINE | re.DOTALL,
+)
+OFFLINE_SECTION = re.compile(
+    r'^(?P<indent>[ \t]*)<div class="offline-download">\r?\n.*?^(?P=indent)</div>',
     re.MULTILINE | re.DOTALL,
 )
 
@@ -40,6 +44,15 @@ def site(source, product):
         raise ValueError(f"expected each {product} setup link in its own .ewz-panel")
 
     offline = OFFLINE_RELEASE + product + ".ewz"
+    if product == "TaskWiz" and OFFLINE_SECTION.search(source):
+        section = exactly_one(OFFLINE_SECTION.finditer(source), "TaskWiz offline bundle section")
+        # TaskWiz documents its offline bundle under Install, apart from the online setup panel.
+        if (len(panels) == 1
+                and source.count(f'href="{offline}"') == 1
+                and f'href="{offline}"' in section[0]
+                and f'href="{OFFLINE_CHECKSUMS}"' in section[0]):
+            return source
+        raise ValueError("review the offline app and checksum URLs in the TaskWiz offline bundle section")
     action = offline_anchor(product, "Download offline app (.ewz)")
     paragraph = (f'<p>{action}. Run the downloaded app with <a href="{LAUNCHER}">{LAUNCHER_VERSION}</a>. '
                  f'<a href="{OFFLINE_CHECKSUMS}">Offline app SHA-256</a></p>')

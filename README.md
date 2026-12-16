@@ -33,6 +33,8 @@ The Cargo workspace builds two libraries in `crates/`, `wiz-ui` (shared controls
 
 ## Quick start
 
+Run `node scripts/bootstrap.mjs TaskWiz` to check out the process monitor in `projects/TaskWiz`. After installing it, run `twz` in an interactive terminal or `twz desktop` to open a window. The `taskwiz` binary accepts the same commands. [TaskWiz command reference](https://batchrouter.github.io/DocWiz/taskwiz/)
+
 The workspace also includes four preview projects. Run `node scripts/bootstrap.mjs ShellWiz FileWiz KeyWiz DesignWiz` to check out their independent repositories. Preview projects join the public website navigation once their sites and discovery metadata are ready.
 
 From the CoreWiz checkout, pass product names to clone just the checkouts you need. If the bootstrap already ran, it reuses the existing checkouts.
@@ -110,6 +112,7 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 | [HashWiz](https://batchrouter.github.io/HashWiz/) | Generate digests, verify manifests and find identical files |
 | [WatchWiz](https://batchrouter.github.io/WatchWiz/) | Observe filesystem changes with notifications or polling |
 | [BenchWiz](https://batchrouter.github.io/BenchWiz/) | Measure repeated commands and sequential file I/O |
+| [TaskWiz](https://batchrouter.github.io/TaskWiz/) | Monitor processes, CPU, memory and I/O from the desktop or terminal |
 | [DocWiz](https://batchrouter.github.io/DocWiz/) | Find usage guides and command references for the Wiz tools |
 | [DesignWiz](https://batchrouter.github.io/DesignWiz/) | Try the shared web colors, icons, controls and settings |
 | [FileWiz](https://batchrouter.github.io/FileWiz/) | Browse and preview files in a tabbed Windows file manager |
