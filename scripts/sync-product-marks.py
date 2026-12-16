@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 
 CORE = Path(__file__).resolve().parents[1]
 RESOLUTIONS = (16, 32, 64, 128, 256)
-WEB_ONLY = {"designwiz", "wiz-tools"}
+WEB_ONLY = {"designwiz", "taskwiz", "wiz-tools"}
 CARDS = {
     "social-card.html": ("site/assets/social-card.png", 1200, 630),
     "workspace.html": ("docs/media/readme.png", 1200, 568),

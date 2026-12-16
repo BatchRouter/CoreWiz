@@ -6,7 +6,7 @@ Use the navigation-only sync to update existing public headers, the DesignWiz ma
 
 ```sh
 python scripts/sync-presentation.py --workspace .. --navigation-only --check
-python scripts/sync-presentation.py --workspace .. --navigation-only ExeWiz BenchWiz CopyWiz HashWiz GrepWiz ApiWiz DiskWiz McpWiz WatchWiz
+python scripts/sync-presentation.py --workspace .. --navigation-only ExeWiz BenchWiz TaskWiz CopyWiz HashWiz GrepWiz ApiWiz DiskWiz McpWiz WatchWiz
 ```
 
 When the selection includes DocWiz, rebuild its generated site with `cargo run --locked` from the DocWiz checkout. StartWiz publishes its usual generated output from the modified `src/` pages.
@@ -23,4 +23,4 @@ python scripts/sync-offline-links.py --workspace .. --apply DiskWiz
 python scripts/sync-offline-links.py --workspace .. --check DiskWiz
 ```
 
-Omit the project name to include every desktop app and the public directory. The directory check validates all online and offline links together. Keep each product's changes in its own repository.
+Omit the project name to include every desktop app and the public directory. The TaskWiz site keeps its offline bundle and checksums together in its Install section. The directory check validates all online and offline links together. Keep each product's changes in its own repository.
