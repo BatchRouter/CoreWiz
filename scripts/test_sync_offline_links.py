@@ -11,7 +11,7 @@ SCRIPT = Path(__file__).with_name("sync-offline-links.py")
 LATEST = "https://github.com/BatchRouter/StartWiz/releases/latest/download/"
 OFFLINE = "https://github.com/BatchRouter/StartWiz/releases/download/v0.3.0/"
 APPS = ("SpaceWiz", "SearchWiz", "CopyWiz", "ZipWiz", "McpWiz", "DiskWiz", "ApiWiz", "GrepWiz",
-        "HashWiz", "WatchWiz", "BenchWiz", "ShellWiz", "FileWiz", "KeyWiz")
+        "HashWiz", "WatchWiz", "BenchWiz", "TaskWiz", "ShellWiz", "FileWiz", "KeyWiz")
 
 
 class SyncOfflineLinks(unittest.TestCase):
@@ -82,6 +82,29 @@ class SyncOfflineLinks(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(page.read_bytes().count((OFFLINE + "DiskWiz.ewz").encode()), 2)
         self.assertEqual(self.command("--check", "DiskWiz").returncode, 0)
+
+    def test_taskwiz_keeps_its_separate_offline_bundle_section(self):
+        _, page = self.files("TaskWiz")
+        original = page.read_bytes()
+        bundle = (
+            '    <div class="offline-download">\n'
+            f'      <p><a href="{OFFLINE}TaskWiz.ewz">Download TaskWiz.ewz</a> · '
+            f'<a href="{OFFLINE}SHA256SUMS">Offline bundle SHA-256 checksums</a></p>\n'
+            '    </div>\n'
+        ).encode()
+        page.write_bytes(original + bundle)
+
+        result = self.command("--apply", "TaskWiz")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(page.read_bytes(), original + bundle)
+        self.assertEqual(self.command("--check", "TaskWiz").returncode, 0)
+
+        for filename in (b"TaskWiz.ewz", b"SHA256SUMS"):
+            with self.subTest(filename=filename):
+                page.write_bytes(original + bundle.replace(OFFLINE.encode() + filename, LATEST.encode() + filename))
+                result = self.command("--check", "TaskWiz")
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("review the offline app and checksum URLs", result.stderr)
 
     def test_directory_keeps_online_setup_before_offline_app(self):
         directory = self.workspace / "batchrouter.github.io"

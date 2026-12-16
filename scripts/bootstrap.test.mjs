@@ -7,7 +7,6 @@ import { test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 const project = 'SpaceWiz';
-const repository = 'https://github.com/BatchRouter/SpaceWiz.git';
 
 function run(directory, command, args, env = process.env) {
   const result = spawnSync(command, args, { cwd: directory, env, encoding: 'utf8' });
@@ -27,7 +26,7 @@ function git(directory, ...args) {
   return result.stdout.trim();
 }
 
-function fixture(t, { useAlternateCase = false } = {}) {
+function fixture(t, { name = project, useAlternateCase = false } = {}) {
   const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'corewiz-bootstrap-'));
   t.after(() => fs.rmSync(tempRoot, { recursive: true, force: true }));
   const alternateRoot = path.join(path.dirname(tempRoot), path.basename(tempRoot).toUpperCase());
@@ -52,10 +51,10 @@ function fixture(t, { useAlternateCase = false } = {}) {
     ...process.env,
     GIT_CONFIG_COUNT: '1',
     GIT_CONFIG_KEY_0: `url.${pathToFileURL(upstream).href}.insteadOf`,
-    GIT_CONFIG_VALUE_0: repository,
+    GIT_CONFIG_VALUE_0: `https://github.com/BatchRouter/${name}.git`,
   };
 
-  function bootstrap(args = [project], expectedStatus = 0) {
+  function bootstrap(args = [name], expectedStatus = 0) {
     // Bootstrap must resolve the workspace from its own script, not the current directory.
     const result = run(root, process.execPath, [path.join(workspace, 'scripts/bootstrap.mjs'), ...args], env);
     assert.equal(result.status, expectedStatus, result.stdout + result.stderr);
@@ -70,8 +69,15 @@ function fixture(t, { useAlternateCase = false } = {}) {
   }
 
   const projects = path.join(workspace, 'projects');
-  return { bootstrap, commitFile, projects, checkout: path.join(projects, project), upstream };
+  return { bootstrap, commitFile, projects, checkout: path.join(projects, name), upstream };
 }
+
+test('clones TaskWiz as an independent project on dev', (t) => {
+  const { bootstrap, checkout } = fixture(t, { name: 'TaskWiz' });
+  assert.match(bootstrap(['taskwiz']), /TaskWiz: cloned dev/);
+  assert.equal(git(checkout, 'branch', '--show-current'), 'dev');
+  assert.equal(git(checkout, 'remote', 'get-url', 'origin'), 'https://github.com/BatchRouter/TaskWiz.git');
+});
 
 test('clones dev, leaves existing clones alone by default, then fast-forwards on request', (t) => {
   const { bootstrap, commitFile, checkout, upstream } = fixture(t, { useAlternateCase: true });

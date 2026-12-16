@@ -75,6 +75,7 @@ PROJECTS = {
         Project("HashWiz", "hashwiz.svg", f"{PAGES}/DocWiz/hashwiz/", "Install", "install", site="docs"),
         Project("WatchWiz", "watchwiz.svg", f"{PAGES}/DocWiz/watchwiz/", "Install", "install", site="docs"),
         Project("BenchWiz", "benchwiz.svg", f"{PAGES}/DocWiz/benchwiz/", "Install", "install", site="docs"),
+        Project("TaskWiz", "taskwiz.svg", f"{PAGES}/DocWiz/taskwiz/", "Install", "install", site="docs"),
         Project("DocWiz", "docwiz.svg", "#tools", "Guides", "tools", shared_navigation=False),
     )
 }

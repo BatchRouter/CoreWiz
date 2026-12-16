@@ -52,6 +52,8 @@ def metadata(name, site, base, filename):
             operatingSystem=["Windows", "macOS", "Linux"],
             offers={"@type": "Offer", "price": 0},
         )
+        if "softwareVersion" in page:
+            schema["softwareVersion"] = page["softwareVersion"]
     elif kind == "TechArticle":
         schema["headline"] = title.split(" | ")[0]
         schema["mainEntityOfPage"] = url

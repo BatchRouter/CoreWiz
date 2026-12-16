@@ -21,7 +21,7 @@
           "title": "Wiz Tools for Windows, macOS and Linux | StartWiz",
           "description": "Find open-source tools for disk usage, file search, checksums, archives and API testing. Download for Windows, macOS and Linux.",
           "type": "CollectionPage",
-          "body": ["Download the Wiz tools", "SHA-256", "SpaceWiz", "SearchWiz", "CopyWiz", "ZipWiz", "McpWiz", "DiskWiz", "ApiWiz", "GrepWiz", "HashWiz", "WatchWiz", "BenchWiz", "DocWiz"],
+          "body": ["Download the Wiz tools", "SHA-256", "SpaceWiz", "SearchWiz", "CopyWiz", "ZipWiz", "McpWiz", "DiskWiz", "ApiWiz", "GrepWiz", "HashWiz", "WatchWiz", "BenchWiz", "TaskWiz", "DocWiz"],
           "renderedBody": ["Windows", "macOS", "Linux"]
         }
       }
@@ -210,6 +210,19 @@
         }
       }
     },
+    "TaskWiz": {
+      "source": "docs",
+      "imageAlt": "TaskWiz process monitor for the desktop and terminal",
+      "pages": {
+        "index.html": {
+          "title": "TaskWiz | Desktop and Terminal Process Monitor",
+          "description": "Inspect live CPU and memory usage in TaskWiz. Use the desktop, interactive terminal, or JSON output on Windows, macOS and Linux.",
+          "type": "SoftwareApplication",
+          "softwareVersion": "0.1.0",
+          "body": ["Monitor CPU and memory", "twz desktop", "Windows", "macOS", "Linux"]
+        }
+      }
+    },
     "DocWiz": {
       "generated": true,
       "imageAlt": "DocWiz documentation for the Wiz file tools",
@@ -273,6 +286,12 @@
           "description": "Run repeatable process timings, compare samples and measure sequential writes and reads.",
           "type": "TechArticle",
           "body": ["Time commands and storage"]
+        },
+        "taskwiz/index.html": {
+          "title": "TaskWiz | Monitor processes and resource use | DocWiz",
+          "description": "See live CPU, memory and I/O in a desktop window or terminal, filter by name or PID, and export a read-only JSON snapshot.",
+          "type": "TechArticle",
+          "body": ["Monitor processes and resource use"]
         },
         "diskwiz/index.html": {
           "title": "DiskWiz | Inspect disks and plan partitions | DocWiz",
