@@ -23,7 +23,9 @@ def host():
     return f"{os_name}-{cpu}"
 
 
-def check(ewiz, package, name, version, expected):
+def check(ewiz, package, name, version, expected, *, cli=None):
+    if cli is None:
+        cli = name in apps.CLI
     app_id = "com.batchrouter." + name.lower()
     if digest(package) != expected:
         raise ValueError(f"Bad checksum for {package.name}")
@@ -48,7 +50,7 @@ def check(ewiz, package, name, version, expected):
         installed, = (profile / "apps").glob("*.ewiz")
         if digest(installed) != expected:
             raise ValueError("Installed bytes differ from input")
-        if name in apps.CLI:
+        if cli:
             help_text = run("exec", "--yes", installed, "--", "--help")
             if "usage" not in help_text.lower():
                 raise ValueError(f"{name} returned no usage on stdout")
@@ -56,7 +58,7 @@ def check(ewiz, package, name, version, expected):
         if installed.exists() or app_id in run("list") or digest(package) != expected:
             raise ValueError("Removal left a managed copy or changed the source")
         print(f"PASS {host()} {name} {version} install, "
-              + ("CLI help, " if name in apps.CLI else "") + "remove", flush=True)
+              + ("CLI help, " if cli else "") + "remove", flush=True)
 
 
 def main():

@@ -4,6 +4,9 @@ on:
     paths:
       - scripts/ewz/*.py
       - scripts/ewz/releases.json
+      - scripts/ewz/history.tsv
+      - scripts/ewz/*SHA256SUMS
+      - scripts/ewz/terminal/**
       - .github/workflows/ewz-check.yml
   workflow_dispatch:
 
@@ -22,6 +25,10 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: '1.27.0'
+          cache: false
       - name: Verify the packager and build all pinned installers once
         run: |
           python3 -B -m unittest discover -s scripts/ewz
@@ -35,8 +42,12 @@ jobs:
           apps.extract(archive, Path("kit"))
           PY
           python3 -B scripts/ewz/package_apps.py --ewiz "$PWD/kit/ewiz" --output dist
-          cd dist
-          sha256sum *.ewz | tee SHA256SUMS
+          (cd scripts/ewz/terminal && go test main.go main_test.go)
+          (cd dist && sha256sum *.ewz | tee SHA256SUMS && sha256sum -c ../scripts/ewz/candidate-SHA256SUMS)
+          python3 -B scripts/ewz/history.py --ewiz "$PWD/kit/ewiz" --output dist/history \
+            GrepWiz/v0.1.0 StartWiz/v0.2.0 ShellWiz/v0.1.0 DocWiz/v0.2.1
+          python3 -B scripts/ewz/check_history.py dist/history \
+            GrepWiz/v0.1.0 StartWiz/v0.2.0 ShellWiz/v0.1.0 DocWiz/v0.2.1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: suite-candidates
@@ -67,7 +78,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: BatchRouter/ExeWiz
-          ref: 069b597d297ebf15a2269ce838be505fa7032d8e
+          ref: 0d80da04ca2442cabc5bafed612fd432260e3bb8
           path: runner
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -86,8 +97,7 @@ jobs:
           $env:RUSTUP_TOOLCHAIN = "stable-$cpu-$platform"
           rustup toolchain install $env:RUSTUP_TOOLCHAIN --profile minimal
           cargo build --manifest-path runner/Cargo.toml --locked --release --no-default-features --bin ewiz
-          if ($IsWindows) {
-            python -B scripts/ewz/check_install.py runner/target/release/ewiz.exe dist --target $env:EXPECTED_TARGET
-          } else {
-            python3 -B scripts/ewz/check_install.py runner/target/release/ewiz dist --target $env:EXPECTED_TARGET
-          }
+          $python = if ($IsWindows) { 'python' } else { 'python3' }
+          $runner = if ($IsWindows) { 'runner/target/release/ewiz.exe' } else { 'runner/target/release/ewiz' }
+          & $python -B scripts/ewz/check_install.py $runner dist --target $env:EXPECTED_TARGET
+          & $python -B scripts/ewz/check_history.py dist/history GrepWiz/v0.1.0 StartWiz/v0.2.0 ShellWiz/v0.1.0 DocWiz/v0.2.1 --install $runner

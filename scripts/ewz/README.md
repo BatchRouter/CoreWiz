@@ -42,3 +42,25 @@ On 21 December 2026 a Linux x64 build using ExeWiz `1a766ed` produced the same S
 [Desktop qualification](../../.github/workflows/ewz-desktop.yml) checks a pinned ExeWiz revision. The three jobs use real OS runners. Linux uses Xvfb and Windows uses a pinned, process-local Mesa OpenGL library. Inspect the JSON renderer field for the actual backend. These jobs can verify framebuffer changes and desktop launch without proving physical GPU, sound or hardware input behavior.
 
 The [headless run at 3a01367](https://github.com/BatchRouter/ExeWiz/actions/runs/50829000359) produced 46 reports and 1,046 successful case results. These results exclude permission prompts, live hardware and software updates. The [full checklist](https://github.com/BatchRouter/ExeWiz/blob/3a01367/research/reports/EWZ%20platform%20qualification.md) lists all outstanding cases. The earlier [macOS headless run](https://github.com/BatchRouter/ExeWiz/actions/runs/50828016592/job/156867648283) exposed nonblocking sockets on accepted connections. The host now explicitly sets both streams to blocking mode with deadlines.
+
+## Rebuild historical installers
+
+The [collection index](../../docs/ewz-candidates.md) maps each public tag to a package, channel and supported targets. The [release ledger](../../docs/ewz-coverage.md) tracks actual attachments separately. For the 117 archive entries, use a Linux x64 build host with Python 3.11+, Go 1.27.0, curl and the released ExeWiz 0.5.1 packager. Choose a new output directory.
+
+```sh
+python3 -B scripts/ewz/history.py --ewiz /path/to/ewiz --output archive \
+  GrepWiz/v0.1.0 StartWiz/v0.2.0 ShellWiz/v0.1.0 DocWiz/v0.2.1
+python3 -B scripts/ewz/check_history.py archive \
+  GrepWiz/v0.1.0 StartWiz/v0.2.0 ShellWiz/v0.1.0 DocWiz/v0.2.1
+```
+
+Replace the list with `all` for the whole archive. Pass `--cache /path/to/archives` to the builder for offline inputs under `PRODUCT/vVERSION/FILENAME`. The [input list](history.tsv) pins names, lengths and SHA-256 values for 415 assets and 117 publisher checksum files. The builder checks both sources, unpacks each selected archive, builds a single EWZ per release and tests extraction on every target. It refuses to overwrite an existing package or checksum file. The [expected output digests](history-SHA256SUMS) identify the exact tested builds. Review any discrepancy before running a package.
+
+For a trusted build, append `--install /path/to/ewiz-next` to the second command. This requires the foreground runner. The test installs matching packages in disposable profiles, compares the registered identity and bytes, requests command help where applicable, then removes the managed copy and rechecks the input. Other platforms get a checksum check only. The three published StartWiz bootstraps are outside this command. Use `ewiz test FILE --json` to examine those without launching the installer.
+
+### What changes in a repackaged release
+
+- A command-only release gains a [small native launcher](terminal/main.go). On Linux it needs GNOME Terminal, Konsole, xterm or the system terminal alternative. On macOS it requests Terminal. On Windows it uses a console. Type one argument per line, then a blank line and confirm the displayed arguments. The helper passes them directly to the original command. StartWiz 0.2 uses its native picker. ShellWiz receives `--preview` explicitly.
+- The terminal runner uses an adjacent copy of the archived command. Early SearchWiz releases keep the FindWiz ID. ExeWiz kits omit the four separate demonstration EWZ files. No build adds a target the publisher omitted.
+- CoreWiz includes a local source viewer and both original Rust crates. DesignWiz includes the gallery. DocWiz and early StartWiz entries use explicit index filenames so local links work with file URLs. The StartWiz catalog's remote downloads still require network access.
+- These files use the existing native payload and web formats. The [native source study](https://github.com/BatchRouter/ExeWiz/tree/0d80da04ca2442cabc5bafed612fd432260e3bb8/research) measures a separate path that compiles reviewed source on each host.

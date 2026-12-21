@@ -1,6 +1,6 @@
 # Wiz product audit
 
-21 December 2026 • [Goal and checklist](../.fleet/wiz-goal.md) • [All 136 releases](ewz-coverage.md) • [Packaging instructions](../scripts/ewz/README.md)
+21 December 2026 • [Goal and checklist](../.fleet/wiz-goal.md) • [All 136 releases](ewz-coverage.md) • [Candidate index](ewz-candidates.md) • [Packaging instructions](../scripts/ewz/README.md)
 
 All 20 candidate READMEs share seven top-level sections. Of the 17 native apps, 14 ship Linux x64 builds and three ship Windows previews only. The other three projects distribute libraries, design resources or documentation. StartWiz alone has an EWZ attached to its current release. The other 16 installers below are local candidates.
 
@@ -36,6 +36,16 @@ The package column counts verified target trees. Four targets means Windows and 
 | [ZipWiz](https://github.com/BatchRouter/ZipWiz/releases/tag/v0.3.7) 0.3.7 | zwz | 6 | Verify round trips, macOS helper discovery, extraction boundaries and archive size. Compare time and size separately with 7-Zip. |
 
 The [three CLI comparisons](../research/cli/README.md) include raw timing and memory data for GrepWiz, HashWiz and CopyWiz. Only GrepWiz led on median elapsed time in this first run. A second host and a wider range of inputs are needed before extending that claim.
+
+## Historical installers
+
+Every public tag in the 21 December snapshot has a [local package](ewz-candidates.md). Of 136 files, 133 are unsigned candidates and three are the publisher's existing StartWiz setup files. The [publication ledger](ewz-coverage.md) still shows 133 gaps, including 84 immutable releases. Keep the historical files separate from the original tags.
+
+ExeWiz 0.5.1 verified 375 native target trees and 23 web entries across [117 archive builds](../scripts/ewz/history-SHA256SUMS). All 98 Linux-compatible archives installed and uninstalled in temporary profiles. The managed bytes matched the original IDs, versions and SHA-256 values. The foreground runner returned command help for 75 versions. In a private X11 session, GrepWiz 0.1.0 displayed help and returned its version from an interactive terminal. StartWiz 0.2.0 opened the historical picker with no products selected. The other 19 releases in this group are Windows-only previews.
+
+Chromium opened all 23 web entries offline. The checks followed a documentation link, opened the source listing, loaded the gallery and followed each archived StartWiz home link. A scan of 153 HTML files found no missing local links or assets. The three existing StartWiz setup attachments passed extraction on all six targets. The test did not execute those bootstraps.
+
+A separate rebuild of CoreWiz 0.3.0, GrepWiz 0.1.0 and ShellWiz 0.1.0 matched the first packages byte for byte. Remaining checks include native desktop launch on each host, first-run trust prompts, update behavior and distribution signing.
 
 ## Six native hosts
 
