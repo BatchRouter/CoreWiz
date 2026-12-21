@@ -36,3 +36,9 @@ scripts/ewz/offline-png.sh /path/to/ewiz PNGInfo.ewz image.png
 [The test](offline-png.sh) mounts a local Go installation and system tools read-only. It starts with a new home, empty compiler cache, private temporary storage and an isolated network namespace. The package digest is fixed in the script. It builds and runs only the reviewed PNG reader. The temporary build disappears on exit.
 
 On 21 December 2026 a Linux x64 build using ExeWiz `1a766ed` produced the same SHA-256 inside the isolated environment and in a normal developer profile, `69903a9c3377d3acf409478329325ac90ae1c8f2bec8de5e7207efecd833cccb`. Both decoded a 430 × 340 Tally screenshot and reported zero nonopaque pixels. This is a result for one program and compiler. ExeWiz still needs to provide a trusted toolchain to machines without Go. The normal launcher does not use this test wrapper.
+
+## Exercise the native test window
+
+[Desktop qualification](../../.github/workflows/ewz-desktop.yml) checks a pinned ExeWiz revision. The three jobs use real OS runners. Linux uses Xvfb and Windows uses a pinned, process-local Mesa OpenGL library. Inspect the JSON renderer field for the actual backend. These jobs can verify framebuffer changes and desktop launch without proving physical GPU, sound or hardware input behavior.
+
+The [headless run at 3a01367](https://github.com/BatchRouter/ExeWiz/actions/runs/50829000359) produced 46 reports and 1,046 successful case results. These results exclude permission prompts, live hardware and software updates. The [full checklist](https://github.com/BatchRouter/ExeWiz/blob/3a01367/research/reports/EWZ%20platform%20qualification.md) lists all outstanding cases. The earlier [macOS headless run](https://github.com/BatchRouter/ExeWiz/actions/runs/50828016592/job/156867648283) exposed nonblocking sockets on accepted connections. The host now explicitly sets both streams to blocking mode with deadlines.

@@ -75,7 +75,8 @@ Updated 21 December 2026. Start here after a handoff. The [suite audit](../docs/
 
 - [x] Put the [83-case catalog](https://github.com/BatchRouter/ExeWiz/blob/cb80d13/research/reports/EWZ%20platform%20qualification.md) in the app. Track language, host, window, device, permission and future lab checks separately. Filter by area, text or outstanding status.
 - [x] Run all eight Suite packages on a private Linux x64 display at [cb80d13](https://github.com/BatchRouter/ExeWiz/tree/cb80d13). The six compiled variants passed 27 checks each, and the two runtime variants passed 26. The renderer used Mesa llvmpipe. Check the actual menu entry and repeat Run all tests twice. The desktop reports frame intervals, build time and per-test outcomes.
-- [ ] Verify and archive the [six-host headless reports](https://github.com/BatchRouter/ExeWiz/actions/runs/50828016592) and the [three desktop jobs](../.github/workflows/ewz-desktop.yml). Track missing tests per OS and architecture. Never treat a software renderer or a host network test as evidence of hardware or language binding behavior.
+- [x] Verify and archive 46 [six-host headless reports](https://github.com/BatchRouter/ExeWiz/actions/runs/50829000359) after correcting macOS TCP stream handling. Check all 1,046 successful results against the expected host and package digest.
+- [ ] Verify and archive the [three desktop jobs](../.github/workflows/ewz-desktop.yml). Track missing tests per OS and architecture. Never treat a software renderer or a host network test as evidence of hardware or language binding behavior.
 - [ ] Turn the remaining catalog rows into automated fixtures or documented physical tests. Prioritize language networking, offline compiler delivery, accessibility, real audio and device changes. Require explicit permission for sensitive devices or outside services.
 
 ## Local setup and agent access
