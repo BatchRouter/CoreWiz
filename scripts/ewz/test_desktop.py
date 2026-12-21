@@ -36,3 +36,28 @@ class WindowChecks(unittest.TestCase):
                        RuntimeError("no second window")]:
             with self.subTest(second=second), self.assertRaises(RuntimeError):
                 self.exercise([["app", 640, 480], second])
+
+
+class ProfileCleanup(unittest.TestCase):
+    def test_share_violation_is_retried_but_never_ignored(self):
+        import check_install
+        error = PermissionError("locked")
+        error.winerror = 32
+        with patch.object(check_install.shutil, "rmtree", side_effect=[error, None]) as remove, \
+                patch.object(check_install.time, "sleep") as sleep:
+            check_install.cleanup(Path("profile"))
+            self.assertEqual(remove.call_count, 2)
+            sleep.assert_called_once_with(0.25)
+        with patch.object(check_install.shutil, "rmtree", side_effect=error), \
+                patch.object(check_install.time, "sleep") as sleep:
+            with self.assertRaises(PermissionError):
+                check_install.cleanup(Path("profile"))
+            self.assertEqual(sleep.call_count, 20)
+
+    def test_unrelated_errors_propagate(self):
+        import check_install
+        with patch.object(check_install.shutil, "rmtree", side_effect=OSError("other")), \
+                patch.object(check_install.time, "sleep") as sleep:
+            with self.assertRaises(OSError):
+                check_install.cleanup(Path("profile"))
+            sleep.assert_not_called()
