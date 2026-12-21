@@ -12,9 +12,9 @@ Only the maintainer team can create version tags matching `v*`. These tags are p
 
 Bump the workspace version in `Cargo.toml` and update `Cargo.lock` before promotion. Preserve the license and crate notice in each source package. Run `cargo package --locked --workspace` and check both packages against the intended source revision.
 
-The CoreWiz CI workflow runs on PRs and pushes to `dev` or `main`. A version-tag push runs the native matrix again. Publication requires all checks, a tag version matching the Cargo manifest, and a commit on `main`. The workflow uploads the verified `wiz-ui-<version>.crate`, `wiz-mounts-<version>.crate` and `SHA256SUMS` to the GitHub release. The library is distributed through Git and GitHub Releases.
+The CoreWiz CI workflow runs on PRs and pushes to `dev` or `main`. A version-tag push runs the native matrix again. Publication requires all checks, a tag version matching the Cargo manifest, and a commit on `main`. The workflow uploads the verified `wiz-ui-<version>.crate`, `wiz-mounts-<version>.crate`, `CoreWiz-Setup.ewz` offline viewer and `SHA256SUMS` to the GitHub release. The library is distributed through Git and GitHub Releases.
 
-Check the published release anonymously and verify both package checksums against `SHA256SUMS`. Record the released Git commit. Applications should pin that reviewed commit and commit their updated lockfiles.
+Check the published release anonymously and verify both crate checksums and the viewer digest against `SHA256SUMS`. Record the released Git commit. Applications should pin that reviewed commit and commit their updated lockfiles.
 
 ## Apps
 

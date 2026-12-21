@@ -90,3 +90,21 @@ class ReleaseTests(unittest.TestCase):
                 build.assemble("GrepWiz", self.dist, "1.2.3")
         self.assertFalse((self.dist / "GrepWiz-Setup.ewz").exists())
         self.assertEqual(self.sums.read_bytes(), original)
+
+    def test_resource_releases_require_every_original_download(self):
+        for name, files in {
+            "CoreWiz": {"wiz-ui-1.2.3.crate", "wiz-mounts-1.2.3.crate"},
+            "DesignWiz": {"DesignWiz-gallery-1.2.3.zip", "Wiz-Sunset-1.2.3.zip",
+                          "batchrouter-designwiz-1.2.3.tgz"},
+            "DocWiz": {"docwiz-v1.2.3.zip"},
+        }.items():
+            with self.subTest(name=name):
+                sources = build.resource_files(name, "1.2.3", files)
+                self.assertTrue(set(sources.values()) <= files)
+                for file in files:
+                    with self.assertRaises(ValueError):
+                        build.resource_files(name, "1.2.3", files - {file})
+                with self.assertRaises(ValueError):
+                    build.resource_files(name, "1.2.4", files)
+                with self.assertRaises(ValueError):
+                    build.resource_files(name, "1.2.3", files | {"extra"})

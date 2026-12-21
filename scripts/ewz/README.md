@@ -69,7 +69,7 @@ For a trusted build, append `--install /path/to/ewiz-next` to the second command
 
 Run the [shared action](action.yml) on Ubuntu x64 with Python 3.11 or later after the product checks its release tag, verifies the native archives and writes the initial checksums. Pin the action to the full reviewed CoreWiz commit. Set the required `product` input to the canonical project name. The optional `directory` input defaults to `dist`.
 
-The action reads the checkout's package or workspace version from Cargo.toml. On a tag it requires an exact match. Every staged file must appear once in the existing SHA256SUMS, or SHA256SUMS.txt for SpaceWiz. The product workflow owns the allowed asset list, architecture checks and smoke tests. The action uses the [catalog](releases.json) for platform and filename conventions and for a verified ExeWiz packager. It takes the app bytes exclusively from the current build, verifies every extracted target and adds `PRODUCT-Setup.ewz` to the final checksums. It refuses to overwrite an installer. It never runs the packaged application or publishes a release.
+The action reads the checkout's package or workspace version from Cargo.toml, or from package.json for DesignWiz. On a tag it requires an exact match. Every staged file must appear once in the existing SHA256SUMS, or SHA256SUMS.txt for SpaceWiz. The product workflow owns the allowed asset list, architecture checks and smoke tests. The action uses the [catalog](releases.json) for platform and filename conventions and for a verified ExeWiz packager. It takes the app bytes exclusively from the current build, verifies every extracted target and adds `PRODUCT-Setup.ewz` to the final checksums. It refuses to overwrite an installer. It never runs the packaged application or publishes a release.
 
 To reproduce that step from a product checkout with a freshly assembled release, run the following command using GrepWiz as an example. A predownloaded packager cache has the same layout as the offline archive cache above.
 
@@ -79,3 +79,13 @@ python3 -IB ../CoreWiz/scripts/ewz/release/build.py GrepWiz dist --kit-cache /pa
 ```
 
 Upload the verified directory once. The publisher must require the EWZ file, validate its digest with all other assets and keep the original tag and branch checks. Public download links should point to a specific release once the files are available.
+
+### Windows previews
+
+Run the [Windows action](windows/action.yml) in a disposable Windows x64 checkout. Build FileWiz and KeyWiz for the explicit MSVC target first. ShellWiz runs its own locked verification and packaging script. The action checks FileWiz's file view, runs KeyWiz's self-check or exercises the isolated ShellWiz probes. The portable ZIP must contain the expected x64 executables, notices and documentation. Test captures and the software graphics driver stay out of the archive.
+
+Transfer only the ZIP and SHA256SUMS from the preview directory to the Linux packaging job. Keep Windows releases marked as previews. Check background registration and shell recovery separately on disposable Windows desktops.
+
+### Libraries and offline guides
+
+CoreWiz presents the two release crates in an offline source viewer. DocWiz opens the packaged site. DesignWiz opens the gallery and leaves the npm and icon packages as separate downloads. The action requires all original files in the manifest, including both separate DesignWiz downloads. It reuses the [historical builder](history.py) to prepare offline links. These EWZ files require a browser.

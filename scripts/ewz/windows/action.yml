@@ -1,0 +1,34 @@
+name: Verify and package a Windows Wiz preview
+description: Exercise the native preview and stage only its portable ZIP and checksum list.
+inputs:
+  product:
+    description: FileWiz, KeyWiz or ShellWiz
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Enable software OpenGL for isolated window checks
+      if: inputs.product != 'KeyWiz'
+      shell: pwsh
+      env:
+        PRODUCT: ${{ inputs.product }}
+      run: |
+        $ErrorActionPreference = 'Stop'
+        $PSNativeCommandUseErrorActionPreference = $true
+        $dir = if ($env:PRODUCT -eq 'ShellWiz') { 'dist' } else { 'target/x86_64-pc-windows-msvc/release' }
+        $archive = Join-Path $env:RUNNER_TEMP 'preview-mesa.7z'
+        curl.exe -fsSL --retry 3 --max-time 300 -o $archive 'https://github.com/mmozeiko/build-mesa/releases/download/26.3.2/mesa-llvmpipe-x64-26.3.2.7z'
+        if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne '904093888e5ddd8a07388929341a75499f45ff6c5c2927fe2ad071a6ad004de8') {
+          throw 'Incorrect software renderer digest'
+        }
+        7z e $archive opengl32.dll "-o$dir" -y
+        if (!(Test-Path "$dir/opengl32.dll")) { throw 'Missing OpenGL software driver' }
+    - name: Run isolated ShellWiz probes and build the companion package
+      if: inputs.product == 'ShellWiz'
+      shell: pwsh
+      run: ./scripts/package.ps1
+    - name: Check Windows x64 binaries, notices and ZIP contents
+      shell: pwsh
+      env:
+        PRODUCT: ${{ inputs.product }}
+      run: python -IB "$env:GITHUB_ACTION_PATH/pack.py" $env:PRODUCT
