@@ -17,7 +17,7 @@ permissions:
 
 concurrency:
   group: ewz-check-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   package:
@@ -118,11 +118,24 @@ jobs:
           $python = if ($IsWindows) { 'python' } else { 'python3' }
           $runner = if ($IsWindows) { 'runner/target/release/ewiz.exe' } else { 'runner/target/release/ewiz' }
           $tests = @('-B', 'scripts/ewz/check_install.py', $runner, 'dist', '--target', $env:EXPECTED_TARGET,
-                     '--desktop', '--startwiz', 'dist/StartWiz-Setup.ewz')
-          if ($IsLinux) {
+                     '--startwiz', 'dist/StartWiz-Setup.ewz')
+          if ($IsWindows) {
+            # No host graphics changes. Test an additional EWZ that declares Mesa as a dependency.
+            $arch = $env:EXPECTED_TARGET.Split('-')[-1]
+            $hashes = @{
+              arm64 = 'b71d3817287eb3ef0f4306b777f68a11e3674e9c1e869e5c83717b60adc15576'
+              x64 = '904093888e5ddd8a07388929341a75499f45ff6c5c2927fe2ad071a6ad004de8'
+            }
+            $archive = Join-Path $env:RUNNER_TEMP 'llvmpipe.7z'
+            curl.exe -fsSL --retry 3 --max-time 300 -o $archive "https://github.com/mmozeiko/build-mesa/releases/download/26.3.2/mesa-llvmpipe-$arch-26.3.2.7z"
+            if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $hashes[$arch]) { throw 'Incorrect Mesa archive' }
+            $graphics = Join-Path $env:RUNNER_TEMP 'ci-graphics'
+            7z e $archive opengl32.dll "-o$graphics" -y
+            & $python @tests --mesa (Join-Path $graphics 'opengl32.dll')
+          } elseif ($IsLinux) {
             $env:LIBGL_ALWAYS_SOFTWARE = '1'
-            xvfb-run -a -s '-screen 0 1280x920x24 -noreset -nolisten tcp' dbus-run-session -- /usr/bin/python3 @tests
+            xvfb-run -a -s '-screen 0 1280x920x24 -noreset -nolisten tcp' dbus-run-session -- /usr/bin/python3 @tests --desktop
           } else {
-            & $python @tests
+            & $python @tests --desktop
           }
           & $python -B scripts/ewz/check_history.py dist/history GrepWiz/v0.1.0 StartWiz/v0.2.0 ShellWiz/v0.1.0 DocWiz/v0.2.1 --install $runner

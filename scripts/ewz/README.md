@@ -37,6 +37,12 @@ The [window probe](desktop.py) asks ExeWiz to run the installed copy without arg
 
 Each `WINDOW` record contains the input digest, platform, executable basename and dimensions for both launches. Check that the corresponding `PASS` line follows it. A passing window test leaves shell associations, pixel quality, keyboard access, functional workflows, upgrade behavior and physical devices for separate tests.
 
+### Windows software rendering
+
+On a Windows worker without a suitable OpenGL driver, replace `--desktop` with `--mesa PATH_TO_OPENGL32_DLL`. The [workflow](../../.github/workflows/ewz-check.yml) pins each [Mesa llvmpipe archive](https://github.com/mmozeiko/build-mesa/releases/tag/26.3.2). The [test builder](software_graphics.py) checks the extracted library, original EWZ and each target file against their SHA-256 values.
+
+The original installer must pass installation, CLI help where available and removal. Then a separate disposable EWZ containing the same native files plus the renderer must open twice and uninstall. Only the second package produces `MESA_WINDOW` and `MESA_PASS`. Keep its results separate from tests of the original on physical Windows desktops. Never publish this temporary package or install its driver system-wide.
+
 ## Test a source build without network access
 
 This is separate from the prebuilt installers above. Use the [PNGInfo source experiment](https://github.com/BatchRouter/ExeWiz/tree/1a766ed/research/native/pnginfo), a trusted Linux x64 build of the actual `ewiz` binary, Go 1.27.0 and Bubblewrap on a merged-/usr Linux system.

@@ -103,6 +103,8 @@ Updated 21 December 2026. Start here after a handoff. The [suite audit](../docs/
 - [x] Open all 14 installed Linux application windows on a private display. Verify both EWZ file types resolve to ExeWiz and opening the Rust sample through the desktop requests permission to build.
 - [ ] Recheck all installed versions after upstream releases. Keep release candidates opt-in.
 
+- [ ] Resolve the [Windows launch failures](https://github.com/BatchRouter/CoreWiz/actions/runs/50872440453) on both architectures. Record [software rendering](../scripts/ewz/README.md#windows-software-rendering) separately and require the unmodified installer on a supported desktop before claiming a pass.
+
 ## Evidence required before closing an item
 
 Record the product and version, source commit, host OS and CPU, exact command or UI action, expected and actual result, link to raw evidence, known limits, and next action for any gap. Omit credentials, user files and private process data. Preserve failures and mark replaced evidence with the newer revision. The checkboxes above describe only the stated milestone.

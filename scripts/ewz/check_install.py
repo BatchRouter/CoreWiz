@@ -1,6 +1,5 @@
 """Install and remove suite candidates in disposable profiles on the actual target."""
 import argparse
-import hashlib
 import json
 import os
 from pathlib import Path
@@ -10,13 +9,10 @@ import tempfile
 
 import desktop
 import package_apps as apps
+import software_graphics
+from software_graphics import digest
 
 STARTWIZ_SHA256 = "22f6d513c21e9c3507d1ab4d4b4ae939136881eadc643a0a2095e7f43b0417d2"
-
-
-def digest(path):
-    with path.open('rb') as stream:
-        return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
 def host():
@@ -26,7 +22,7 @@ def host():
     return f"{os_name}-{cpu}"
 
 
-def check(ewiz, package, name, version, expected, *, cli=None, show_desktop=False, setup=False):
+def check(ewiz, package, name, version, expected, *, cli=None, show_desktop=False, setup=False, graphics=None):
     if cli is None:
         cli = name in apps.CLI
     app_id = "com.batchrouter." + name.lower() + (".setup" if setup else "")
@@ -60,12 +56,16 @@ def check(ewiz, package, name, version, expected, *, cli=None, show_desktop=Fals
                 raise ValueError(f"{name} returned no usage on stdout")
         if show_desktop:
             observations = desktop.launch_twice(ewiz, installed, work, env)
-            print("WINDOW " + json.dumps({"target": host(), "product": name, "version": version,
-                                         "sha256": expected, "observations": observations}), flush=True)
+            record = {"target": host(), "product": name, "version": version,
+                      "sha256": expected, "observations": observations}
+            if graphics:
+                record.update(graphics)
+            print(("MESA_WINDOW " if graphics else "WINDOW ") + json.dumps(record), flush=True)
         run("remove", "--yes", app_id)
         if installed.exists() or app_id in run("list") or digest(package) != expected:
             raise ValueError("Removal left a managed copy or changed the source")
-        print(f"PASS {host()} {name} {version} install, "
+        label = "MESA_PASS" if graphics else "PASS"
+        print(f"{label} {host()} {name} {version} install, "
               + ("CLI help, " if cli else "") + "remove", flush=True)
 
 
@@ -75,7 +75,9 @@ def main():
     parser.add_argument("directory", type=Path)
     parser.add_argument("--target", choices=sorted(apps.TARGETS), default=host())
     parser.add_argument("--startwiz", type=Path, help="Also test the published 0.2.14 setup EWZ")
-    parser.add_argument("--desktop", action="store_true",
+    display = parser.add_mutually_exclusive_group()
+    display.add_argument("--mesa", type=Path, help="Use a separate software-rendered test package on Windows")
+    display.add_argument("--desktop", action="store_true",
                         help="On a disposable desktop, open, close and reopen each installed app")
     parser.add_argument("products", nargs="*")
     args = parser.parse_args()
@@ -86,7 +88,9 @@ def main():
     directory = args.directory.resolve(strict=True)
     sums = {file: sha for sha, file in (line.split() for line in
             (directory / "SHA256SUMS").read_text(encoding="utf-8").splitlines())}
-    if args.desktop:
+    if args.mesa and host() not in software_graphics.RENDERERS:
+        parser.error("--mesa requires a Windows test host")
+    if args.desktop or args.mesa:
         reference = {file: sha for sha, file in (line.split() for line in
                      (apps.BASE / "candidate-SHA256SUMS").read_text(encoding="ascii").splitlines())}
         if any(sums.get(file) != sha for file, sha in reference.items()):
@@ -94,19 +98,29 @@ def main():
     available = {name for name, pin in pins.items() if host() in pin["targets"]}
     if set(args.products) - available:
         parser.error("Unknown product or unavailable on this host")
+    runner = args.ewiz.resolve(strict=True)
+
+    def verify(package, name, version, expected, setup=False):
+        check(runner, package, name, version, expected, setup=setup, show_desktop=args.desktop)
+        if args.mesa:
+            with tempfile.TemporaryDirectory() as work:
+                variant, executable = software_graphics.pack(
+                    runner, package, expected, host(), args.mesa, Path(work))
+                graphics = {"base_sha256": expected, "executable_sha256": executable,
+                            "renderer_sha256": software_graphics.RENDERERS[host()]}
+                check(runner, variant, name, version, digest(variant), cli=False, setup=setup,
+                      show_desktop=True, graphics=graphics)
+
     failures = []
     for name in sorted(args.products or available):
         package = directory / (name + "-Setup.ewz")
         try:
-            check(args.ewiz.resolve(strict=True), package, name, pins[name]["version"][1:],
-                  sums[package.name], show_desktop=args.desktop)
-        except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
+            verify(package, name, pins[name]["version"][1:], sums[package.name])
+        except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as exc:
             print(f"FAIL {name}: {exc}", flush=True)
             failures.append(name)
     if args.startwiz:
-        check(args.ewiz.resolve(strict=True), args.startwiz.resolve(strict=True),
-              "StartWiz", "0.2.14", STARTWIZ_SHA256, cli=False,
-              show_desktop=args.desktop, setup=True)
+        verify(args.startwiz.resolve(strict=True), "StartWiz", "0.2.14", STARTWIZ_SHA256, setup=True)
     if failures:
         raise SystemExit("Failed: " + ", ".join(failures))
 
