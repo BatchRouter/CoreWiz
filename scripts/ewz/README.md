@@ -64,3 +64,18 @@ For a trusted build, append `--install /path/to/ewiz-next` to the second command
 - The terminal runner uses an adjacent copy of the archived command. Early SearchWiz releases keep the FindWiz ID. ExeWiz kits omit the four separate demonstration EWZ files. No build adds a target the publisher omitted.
 - CoreWiz includes a local source viewer and both original Rust crates. DesignWiz includes the gallery. DocWiz and early StartWiz entries use explicit index filenames so local links work with file URLs. The StartWiz catalog's remote downloads still require network access.
 - These files use the existing native payload and web formats. The [native source study](https://github.com/BatchRouter/ExeWiz/tree/0d80da04ca2442cabc5bafed612fd432260e3bb8/research) measures a separate path that compiles reviewed source on each host.
+
+## Include EWZ in a new native release
+
+Run the [shared action](action.yml) on Ubuntu x64 with Python 3.11 or later after the product checks its release tag, verifies the native archives and writes the initial checksums. Pin the action to the full reviewed CoreWiz commit. Set the required `product` input to the canonical project name. The optional `directory` input defaults to `dist`.
+
+The action reads the checkout's package or workspace version from Cargo.toml. On a tag it requires an exact match. Every staged file must appear once in the existing SHA256SUMS, or SHA256SUMS.txt for SpaceWiz. The product workflow owns the allowed asset list, architecture checks and smoke tests. The action uses the [catalog](releases.json) for platform and filename conventions and for a verified ExeWiz packager. It takes the app bytes exclusively from the current build, verifies every extracted target and adds `PRODUCT-Setup.ewz` to the final checksums. It refuses to overwrite an installer. It never runs the packaged application or publishes a release.
+
+To reproduce that step from a product checkout with a freshly assembled release, run the following command using GrepWiz as an example. A predownloaded packager cache has the same layout as the offline archive cache above.
+
+```sh
+python3 -IB ../CoreWiz/scripts/ewz/release/build.py GrepWiz dist --kit-cache /path/to/archives
+(cd dist && sha256sum -c SHA256SUMS)
+```
+
+Upload the verified directory once. The publisher must require the EWZ file, validate its digest with all other assets and keep the original tag and branch checks. Public download links should point to a specific release once the files are available.
