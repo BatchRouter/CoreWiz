@@ -21,9 +21,21 @@ Refresh the pins using the upstream tag, byte length, release digest and publish
 
 ## Repeat the installation check
 
-The [six-host workflow](../../.github/workflows/ewz-check.yml) builds 16 packages once and passes those bytes to the native runners. The [21 December checksums](candidate-SHA256SUMS) identify the local and [hosted packages](https://github.com/BatchRouter/CoreWiz/actions/runs/50823907133) independently. Regenerate the list after changing pins or the packager. These are unsigned candidates and the checksum list alone cannot establish publisher identity.
+The [six-host workflow](../../.github/workflows/ewz-check.yml) builds 16 packages once and fetches the published StartWiz 0.2.14 setup separately. Each native runner receives the same bytes. The [21 December checksums](candidate-SHA256SUMS) identify the local and [hosted packages](https://github.com/BatchRouter/CoreWiz/actions/runs/50823907133) independently. Regenerate the list after changing pins or the packager. These are unsigned candidates and the checksum list alone cannot establish publisher identity.
 
-For a trusted local build, put the checksum list in the package folder as `SHA256SUMS`. Run `python3 scripts/ewz/check_install.py /path/to/ewiz dist` with the ExeWiz foreground runner from revision `069b597` or later. Append product names to select a subset. The test verifies the input and installed bytes, the registered ID and version, CLI help where available, removal and the unchanged original. It uses a fresh profile for each app. Windows GUI previews get no CLI test. StartWiz has its own setup builder. Desktop behavior and upgrades need separate checks.
+For a trusted local build, put the checksum list in the package folder as `SHA256SUMS`. Run `python3 scripts/ewz/check_install.py /path/to/ewiz dist` with the ExeWiz foreground runner from revision `069b597` or later. Append product names to select a subset. The test verifies the input and installed bytes, the registered ID and version, CLI help where available, removal and the unchanged original. It uses a fresh profile for each app. Windows GUI previews get no CLI test. StartWiz has its own setup builder. The published StartWiz installer has a different application ID and its own pinned digest.
+
+### Check the desktop entry twice
+
+Use an isolated desktop or disposable VM with no personal data. These tests run native programs. The temporary profile isolates ExeWiz receipts but cannot isolate all application settings or devices. On Linux, use a private Xvfb server without a window manager, Python Xlib and a session bus. On macOS, use Swift with the macOS SDK. On Windows, use PowerShell 7.
+
+```sh
+python3 scripts/ewz/check_install.py /path/to/ewiz dist --desktop --startwiz dist/StartWiz-Setup.ewz
+```
+
+The [window probe](desktop.py) asks ExeWiz to run the installed copy without arguments or a second approval. It matches the owner of a visible window to a binary under that app's private runtime folder. A window must measure at least 200 × 120 and appear in observations at least a second apart. The probe requests a normal close, waits for the owner to exit and repeats the launch before removal. On [Windows](desktop.ps1) it checks the main window. On [macOS](desktop.swift) it checks a normal on-screen window and asks its application to quit.
+
+Each `WINDOW` record contains the input digest, platform, executable basename and dimensions for both launches. Check that the corresponding `PASS` line follows it. A passing window test leaves shell associations, pixel quality, keyboard access, functional workflows, upgrade behavior and physical devices for separate tests.
 
 ## Test a source build without network access
 

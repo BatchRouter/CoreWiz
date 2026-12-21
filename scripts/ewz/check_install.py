@@ -8,7 +8,10 @@ import platform
 import subprocess
 import tempfile
 
+import desktop
 import package_apps as apps
+
+STARTWIZ_SHA256 = "22f6d513c21e9c3507d1ab4d4b4ae939136881eadc643a0a2095e7f43b0417d2"
 
 
 def digest(path):
@@ -23,10 +26,11 @@ def host():
     return f"{os_name}-{cpu}"
 
 
-def check(ewiz, package, name, version, expected, *, cli=None):
+def check(ewiz, package, name, version, expected, *, cli=None, show_desktop=False, setup=False):
     if cli is None:
         cli = name in apps.CLI
-    app_id = "com.batchrouter." + name.lower()
+    app_id = "com.batchrouter." + name.lower() + (".setup" if setup else "")
+    title = name + " Setup" if setup else name
     if digest(package) != expected:
         raise ValueError(f"Bad checksum for {package.name}")
     with tempfile.TemporaryDirectory(prefix="Wiz QA å ") as temp:
@@ -45,7 +49,7 @@ def check(ewiz, package, name, version, expected, *, cli=None):
             return result.stdout.decode(errors="replace")
 
         message = run("install", "--yes", package)
-        if f"{name} {version} ({app_id})" not in message or app_id not in run("list"):
+        if f"{title} {version} ({app_id})" not in message or app_id not in run("list"):
             raise ValueError(f"Unexpected installed identity: {message!r}")
         installed, = (profile / "apps").glob("*.ewiz")
         if digest(installed) != expected:
@@ -54,6 +58,10 @@ def check(ewiz, package, name, version, expected, *, cli=None):
             help_text = run("exec", "--yes", installed, "--", "--help")
             if "usage" not in help_text.lower():
                 raise ValueError(f"{name} returned no usage on stdout")
+        if show_desktop:
+            observations = desktop.launch_twice(ewiz, installed, work, env)
+            print("WINDOW " + json.dumps({"target": host(), "product": name, "version": version,
+                                         "sha256": expected, "observations": observations}), flush=True)
         run("remove", "--yes", app_id)
         if installed.exists() or app_id in run("list") or digest(package) != expected:
             raise ValueError("Removal left a managed copy or changed the source")
@@ -66,6 +74,9 @@ def main():
     parser.add_argument("ewiz", type=Path)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--target", choices=sorted(apps.TARGETS), default=host())
+    parser.add_argument("--startwiz", type=Path, help="Also test the published 0.2.14 setup EWZ")
+    parser.add_argument("--desktop", action="store_true",
+                        help="On a disposable desktop, open, close and reopen each installed app")
     parser.add_argument("products", nargs="*")
     args = parser.parse_args()
     if args.target != host():
@@ -75,6 +86,11 @@ def main():
     directory = args.directory.resolve(strict=True)
     sums = {file: sha for sha, file in (line.split() for line in
             (directory / "SHA256SUMS").read_text(encoding="utf-8").splitlines())}
+    if args.desktop:
+        reference = {file: sha for sha, file in (line.split() for line in
+                     (apps.BASE / "candidate-SHA256SUMS").read_text(encoding="ascii").splitlines())}
+        if any(sums.get(file) != sha for file, sha in reference.items()):
+            parser.error("Desktop checks require the reviewed candidate inventory")
     available = {name for name, pin in pins.items() if host() in pin["targets"]}
     if set(args.products) - available:
         parser.error("Unknown product or unavailable on this host")
@@ -83,10 +99,14 @@ def main():
         package = directory / (name + "-Setup.ewz")
         try:
             check(args.ewiz.resolve(strict=True), package, name, pins[name]["version"][1:],
-                  sums[package.name])
+                  sums[package.name], show_desktop=args.desktop)
         except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
             print(f"FAIL {name}: {exc}", flush=True)
             failures.append(name)
+    if args.startwiz:
+        check(args.ewiz.resolve(strict=True), args.startwiz.resolve(strict=True),
+              "StartWiz", "0.2.14", STARTWIZ_SHA256, cli=False,
+              show_desktop=args.desktop, setup=True)
     if failures:
         raise SystemExit("Failed: " + ", ".join(failures))
 
