@@ -25,6 +25,8 @@ jobs:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal --component rustfmt
       - run: cargo +stable fmt --all -- --check
+      - run: python3 -B -m unittest discover -s scripts/ewz
+      - run: python3 -B -m unittest discover -s scripts
       - run: cargo +stable package --locked --workspace
       - run: rustup toolchain install 1.92.0 --profile minimal
       - run: cargo +1.92.0 check --locked --workspace --all-targets
