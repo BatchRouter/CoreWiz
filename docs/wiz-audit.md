@@ -30,15 +30,36 @@ The package column counts verified target trees. Four targets means Windows and 
 | [SearchWiz](https://github.com/BatchRouter/SearchWiz/releases/tag/v0.4.4) 0.4.4 | srw | 4 | Compare cold indexing, incremental updates, query latency and database size with the prior release. Verify old indexes survive upgrades. |
 | [ShellWiz](https://github.com/BatchRouter/ShellWiz/releases/tag/v0.1.13) 0.1.13 preview | Windows only | 1 | Installer uses ShellWiz-Preview.exe. Measure first usable taskbar and crash recovery on a disposable account. Leave the login shell alone. |
 | [SpaceWiz](https://github.com/BatchRouter/SpaceWiz/releases/tag/v0.6.4) 0.6.4 | swz | 4 | Match apparent-size semantics with du. Verify hard links, mounts, denied directories and cancellation before ranking. |
-| [StartWiz](https://github.com/BatchRouter/StartWiz/releases/tag/v0.2.14) 0.2.14 | startwiz | 6 | Existing setup ships only the desktop. The candidate adds the picker. Time catalog loading separately from downloads. TaskWiz is absent and some pins lag. |
+| [StartWiz](https://github.com/BatchRouter/StartWiz/releases/tag/v0.2.14) 0.2.14 | startwiz | 6 | Existing setup ships only the desktop. The [candidate](https://github.com/BatchRouter/StartWiz/pull/81) bundles the picker, adds TaskWiz and updates 11 product pins. Time catalog loading separately from downloads. |
 | [TaskWiz](https://github.com/BatchRouter/TaskWiz/releases/tag/v0.1.0) 0.1.0 | twz | 4 | Use demo processes for automation. On a disposable host measure sample interval, CPU overhead and process identity checks. |
 | [WatchWiz](https://github.com/BatchRouter/WatchWiz/releases/tag/v0.2.0) 0.2.0 | wwz | 4 | Compare event latency and losses against polling for controlled create, rename and delete bursts. |
 | [ZipWiz](https://github.com/BatchRouter/ZipWiz/releases/tag/v0.3.7) 0.3.7 | zwz | 6 | Verify round trips, macOS helper discovery, extraction boundaries and archive size. Compare time and size separately with 7-Zip. |
 
-## Agent and release gaps
+The [three CLI comparisons](../research/cli/README.md) include raw timing and memory data for GrepWiz, HashWiz and CopyWiz. Only GrepWiz led on median elapsed time in this first run. A second host and a wider range of inputs are needed before extending that claim.
 
-The [McpWiz candidate](https://github.com/BatchRouter/McpWiz/pull/25) passed native and bundle installation checks. A local stdio client found 14 read-only tools and all 13 compatible command backends. It checked the 20 README digests against Python, searched the conformance sources, planned a ZipWiz installation and rejected an outside path. The default profile cannot modify files, inspect live processes, open Windows desktops or contact arbitrary APIs. A separate disposable test enabled TaskWiz with simulated data. CoreWiz, DesignWiz and DocWiz supply guidance and resources.
+## Six native hosts
 
-The [ExeWiz source experiment](https://github.com/BatchRouter/ExeWiz/pull/17) is independent of the installer candidates. They use the existing native payload format. A source-only Tally package contains a manifest, source and SDK helper. Current samples require development tools and are restricted to reviewed fixtures.
+These counts come from two separate jobs per host. The installer numbers link to the lifecycle logs. The native Tally numbers link to the source build logs, which also cover PNGInfo. The same [16 unsigned installer files](../scripts/ewz/candidate-SHA256SUMS) passed on each of their declared targets. The test checked the installed copy, removal and the unchanged original. The three Windows desktop previews have no CLI test. StartWiz has a separate builder.
+
+| Host | Install and remove | CLI help | Native Tally | Runtime Tally | PNGInfo |
+| --- | ---: | ---: | ---: | ---: | --- |
+| windows-x64 | [16](https://github.com/BatchRouter/CoreWiz/actions/runs/50823907133/job/156854895925) | 13 | [6](https://github.com/BatchRouter/ExeWiz/actions/runs/50824940453/job/156856922045) | 2 | Pass |
+| windows-arm64 | [4](https://github.com/BatchRouter/CoreWiz/actions/runs/50823907133/job/156854895883) | 4 | [5](https://github.com/BatchRouter/ExeWiz/actions/runs/50824940453/job/156856922236) | 2 | Pass |
+| macos-x64 | [13](https://github.com/BatchRouter/CoreWiz/actions/runs/50823907133/job/156854896094) | 13 | [5](https://github.com/BatchRouter/ExeWiz/actions/runs/50824940453/job/156856921617) | 2 | Pass |
+| macos-arm64 | [13](https://github.com/BatchRouter/CoreWiz/actions/runs/50823907133/job/156854896177) | 13 | [6](https://github.com/BatchRouter/ExeWiz/actions/runs/50824940453/job/156856922259) | 2 | Pass |
+| linux-x64 | [13](https://github.com/BatchRouter/CoreWiz/actions/runs/50823907133/job/156854895911) | 13 | [6](https://github.com/BatchRouter/ExeWiz/actions/runs/50824940453/job/156856922055) | 2 | Pass |
+| linux-arm64 | [4](https://github.com/BatchRouter/CoreWiz/actions/runs/50823907133/job/156854896029) | 4 | [6](https://github.com/BatchRouter/ExeWiz/actions/runs/50824940453/job/156856921993) | 2 | Pass |
+| Total | 63 | 60 | 34 | 12 | 6 |
+
+The [PNGInfo experiment](https://github.com/BatchRouter/ExeWiz/tree/1a766ed/research/native/pnginfo) compared the same 1,350-byte source package with a direct Go build on each host. Each program read a real PNG and counted nonopaque pixels. Both builds also rejected three invalid inputs. The developer command requires a reviewed digest and an installed compiler. Linux x64 also passed a [fresh offline build](../scripts/ewz/README.md#test-a-source-build-without-network-access). None of these hosted jobs establishes double-click behavior, speaker output or physical GPU performance.
+
+## Catalog and agent checks
+
+StartWiz v0.2.14 still offers the older catalog. Its successor at [22c09c4](https://github.com/BatchRouter/StartWiz/commit/22c09c4) passed checks for 133 asset names and checksum entries across 18 projects. The terminal catalog covers 15 installable products. The site also lists other downloads. The local StartWiz EWZ repack uses the released v0.2.14 desktop and terminal binaries, so the refreshed catalog needs a new build.
+
+
+The [McpWiz candidate](https://github.com/BatchRouter/McpWiz/pull/25) passed native and bundle installation checks. A local stdio client found 14 read-only tools and all 13 compatible command backends. It checked the 20 README digests against Python, searched the conformance sources, planned a ZipWiz installation and rejected an outside path. The default profile cannot modify files, inspect live processes, open Windows desktops or contact arbitrary APIs. A separate disposable test enabled TaskWiz with simulated data. An independent Python client also exercised writes on generated data, archive round trips, missing commands and an HTTP allowlist against a local endpoint. CoreWiz, DesignWiz and DocWiz supply guidance and resources.
+
+The [ExeWiz source experiment](https://github.com/BatchRouter/ExeWiz/pull/17) is independent of the installer candidates. They use the existing native payload format. A source-only Tally package contains a manifest, source and SDK helper. Current samples require development tools and are restricted to reviewed fixtures. In the [expanded six-host run](https://github.com/BatchRouter/ExeWiz/actions/runs/50821905730), all 48 input digests matched. C, C++, Go, Rust and C# compiled natively on each host. Java compiled natively on four. Python and JavaScript ran under their runtimes. Only the local Linux display test compared rendered states.
 
 README changes are tracked in [BenchWiz #19](https://github.com/BatchRouter/BenchWiz/pull/19), [DesignWiz #28](https://github.com/BatchRouter/DesignWiz/pull/28), [FileWiz #21](https://github.com/BatchRouter/FileWiz/pull/21), [KeyWiz #21](https://github.com/BatchRouter/KeyWiz/pull/21), [ShellWiz #41](https://github.com/BatchRouter/ShellWiz/pull/41), [StartWiz #81](https://github.com/BatchRouter/StartWiz/pull/81), [TaskWiz #5](https://github.com/BatchRouter/TaskWiz/pull/5) and the ExeWiz PR above. Verify the default branches again after review.

@@ -14,6 +14,15 @@ Updated 21 December 2026. Start here after a handoff. The [suite audit](../docs/
 >
 > Install the latest compatible Wiz releases for the local user. Configure McpWiz with explicit trusted executables and narrow permissions. Prove real tool calls work. Keep development builds distinguishable from releases. When a task is blocked, record the specific reason, the evidence needed to clear it and the next independent task. Continue with the highest-impact unfinished work. Update this checklist with commit, run, artifact or release evidence after each milestone. Finish only when every applicable acceptance check has evidence or the owner has explicitly revised the scope.
 
+## Current stopping points
+
+| Question | Evidence on 21 December 2026 | Next proof needed |
+| --- | --- | --- |
+| Can one source archive run on six systems? | Yes for the reviewed samples. The [expanded experiment](https://github.com/BatchRouter/ExeWiz/actions/runs/50821905730) produced 34 native results, 12 runtime results and two unavailable Java targets. | Provision a verified compiler pack on a computer without Go and repeat the offline test. |
+| Can a user double-click the app? | Eight Tally variants rendered matching states through a shared Linux window. The user must approve a build. | Verify file association, signature and first use on clean Windows and Mac desktops. Test devices separately. |
+| Can users download an installer today? | Three of 136 release records contain an EWZ. Local candidates exist for all 17 native apps. The existing installers carry prebuilt applications. | Qualify the exact candidate bytes and publish through reviewed releases. Use separate archives for the 84 immutable releases that lack EWZ. |
+| Can agents use the tools? | The installed development server answered read-only MCP calls and passed isolated integration tests. | Verify discovery in a newly connected client and qualify Windows-only actions. |
+
 ## Resume in this order
 
 1. Check current revisions and open reviews for [ExeWiz #17](https://github.com/BatchRouter/ExeWiz/pull/17), [McpWiz #25](https://github.com/BatchRouter/McpWiz/pull/25) and [StartWiz #81](https://github.com/BatchRouter/StartWiz/pull/81). Resolve any failed OS jobs before publishing. ExeWiz #17 includes work from #16. Check ancestry before merging either.
@@ -28,13 +37,18 @@ Updated 21 December 2026. Start here after a handoff. The [suite audit](../docs/
 - [x] Align all 20 candidate READMEs to Install, Quick start, Features, Research and benchmarks, Build from source, The Wiz family and License. Remove missing TaskWiz downloads and correct unchecked StartWiz choices.
 - [ ] Land the README changes, recheck default branches, verify site and guide parity, and anonymously open each advertised download and checksum.
 - [x] Make the historical offline link generator verify that the release and all requested files are published before writing. Regression tests cover missing assets and unchanged files.
-- [ ] Refresh every StartWiz pin, including the missing TaskWiz entry. Compare the website, desktop, terminal, scripts, package managers and McpWiz install plan against identical released versions and CPU coverage.
-- [ ] For each product, record its primary workload and competing tools or baseline in the audit. Compare equal answers on the same fixtures, options, system, power mode and cache state. Retain raw data, versions, median, p95, sample count, peak memory and failure rates. Separate first build, cold start, warm start and useful work.
+- [x] Add TaskWiz and update 11 version pins in [StartWiz 22c09c4](https://github.com/BatchRouter/StartWiz/commit/22c09c4). Verify 133 asset names and checksum entries for 18 projects. Run 36 Node tests and 41 Rust tests. Refresh nine Scoop manifests.
+- [ ] Promote and publish the refreshed catalog. Compare the website, desktop, terminal, scripts, package managers and McpWiz install plan against identical released versions and CPU coverage.
+- [x] Record a primary workload and comparison method or release risk for each product in the [product audit](../docs/wiz-audit.md).
+- [x] Run [three local comparisons](../research/cli/README.md) with 30 measured trials per command. GrepWiz led the literal search median. The GNU tools led the SHA-256 and copy medians.
+- [ ] Compare equal answers on the same fixtures, options, system, power mode and cache state. Retain raw data, versions, median, p95, sample count, peak memory and failure rates. Separate first build, cold start, warm start and useful work.
 - [ ] Promote only supported speed claims to the README, website and release notes. Include the winning workload, versions, date and source. If a competitor wins, profile the bottleneck, improve the implementation and repeat.
 
 ## Installer and application acceptance
 
 - [x] Build local EWZ candidates for the 16 native app releases plus StartWiz. Check 69 target trees, including Windows-only previews. Install 14 Linux x64 candidates in disposable profiles and run their terminal help through the foreground runner. [Packaging details](../scripts/ewz/README.md)
+- [x] Verify that the 16 hosted packages match the [local digests](../scripts/ewz/candidate-SHA256SUMS). Launch 13 Linux x64 package windows on fresh virtual displays. Exercise TaskWiz separately with the demo flag to avoid live process data.
+- [x] Verify [63 native install and removal paths](../docs/wiz-audit.md#six-native-hosts) across six hosts, including the 60 supported terminal help commands. The three Windows-only previews have no CLI assertion.
 - [ ] Run the real desktop entry of every installer on every declared target. Verify correct icon, first useful window, keyboard navigation, scaling, dark/light themes, file picker, cancellation, close and reopen. Keep process, shell and disk tests on disposable data and accounts. Use TaskWiz demo mode.
 - [ ] Verify first install, double-click association, upgrade with existing settings, damaged download, denied permission, offline behavior, rollback, clean removal and reinstall. Preserve user data and prior file associations.
 - [ ] Check CLI/TUI invocation through EWZ with spaces, Unicode, redirected stdin, stdout/stderr separation, nonzero exits, Ctrl+C, working directory and repeated launches. Supply explicit commands for the three Windows GUI previews if supported. Test macOS companion access to bundled resources.
@@ -48,17 +62,21 @@ Updated 21 December 2026. Start here after a handoff. The [suite audit](../docs/
 - [x] Review existing research. Keep the [native execution paper](https://github.com/BatchRouter/ExeWiz/blob/codex/ewz-terminal/research/reports/Native%20execution%20for%20ExeWiz.md) and [qualification paper](https://github.com/BatchRouter/ExeWiz/blob/codex/ewz-terminal/research/reports/Testing%20native%20EWZ%20applications.md) with the source.
 - [x] Run a single 631-byte Go fixture on [six native hosts](https://github.com/BatchRouter/ExeWiz/actions/runs/50813590065). Run [24 initial behavior checks](https://github.com/BatchRouter/ExeWiz/actions/runs/50815725874) for C, C++, Go and Rust.
 - [x] Create eight source-only Tally packages. On Linux x64 verify transitions, failure paths, storage, text bytes, RGBA and PCM. Compare eight windows on an isolated display. C, C++, C#, Go, Java and Rust used native output. Python and JavaScript still used their runtimes.
-- [ ] Complete the expanded six-host run. Record toolchain identity, input digest, native header and architecture, actual runtime dependencies, child exit, and any excluded combinations. Repeat through the desktop on each supported OS. Native macOS and Windows jobs need appropriate hosts. Linux containers alone cannot supply either kernel.
+- [x] Check [six native hosts at 069b597](https://github.com/BatchRouter/ExeWiz/actions/runs/50821905730). Compare all 48 source digests. Check native format and CPU, child results and error behavior. Java lacks a matching GraalVM Community JDK 25 download for Windows ARM64 and Intel macOS. Leave those cells open.
+- [ ] Record all compiler and linker identities and actual linked dependencies. Add native Python and JavaScript only where the chosen toolchain satisfies the documented language contract. Qualify Java on the two unavailable targets. Repeat through the desktop on each supported OS. Linux containers alone cannot supply macOS or Windows kernels.
 - [ ] Extend the common test set with independent numeric oracles, malformed text, paths, errors, concurrency and cancellation. Check image decoding, GPU device loss, input methods, accessibility, audio playback, device changes, suspend and battery on physical machines.
 - [ ] Define a versioned manifest, dependency and SDK compatibility rules, target capabilities, deterministic output contract and explicit unsupported-feature errors. Decide on additional language adapters from real workloads. Split an SDK repository only for a demonstrated independent release or maintenance need.
-- [ ] Build an independent application outside the fixed fixtures. Compare against a direct native build. Prove offline compiler provisioning, resource limits, restricted build permissions, verified dependency provenance, trusted cache invalidation and recovery before accepting third-party source.
+- [x] Compare [PNGInfo](https://github.com/BatchRouter/ExeWiz/tree/1a766ed/research/native/pnginfo) with a direct Go build on [all six native hosts](https://github.com/BatchRouter/ExeWiz/actions/runs/50824940453). Compile a separate 1,350-byte archive through an explicit developer command. Verify a real PNG decode, transparency, malformed input, diagnostics and exit codes. Keep automatic opening disabled for this profile.
+- [x] Compile and run PNGInfo on Linux x64 in a [fresh offline profile](../scripts/ewz/README.md#test-a-source-build-without-network-access) with a read-only Go installation. Match the ordinary binary digest with an empty build cache.
+- [ ] Prove offline compiler provisioning, resource limits, restricted build permissions, verified dependency provenance, trusted cache invalidation and recovery before accepting third-party source.
 - [ ] Qualify desktop signing, notarization and file-origin rules. Validate locally compiled programs on clean standard-user accounts. Document remaining restrictions per OS. Do not claim universal native support from fixture success.
 
 ## Local setup and agent access
 
 - [x] Install the newest Linux-compatible releases for this workstation. Check all 14 command versions. Keep CoreWiz source packages, DocWiz manuals and DesignWiz resources local. FileWiz, KeyWiz and ShellWiz have Windows-only releases.
 - [x] Register the tested McpWiz build in Codex separately from the released binary. Verify 14 read-only tools, 13 available Linux backends, independent hashes for all 20 README files, a content search, a dry-run install plan and rejection outside the workspace.
-- [ ] Check direct discovery in a newly connected Codex client, then repeat against the promoted McpWiz release. Confirm disabled capabilities stay hidden. Test authorized writes on generated data, API allowlists against a local test endpoint, demo process listing and Windows desktop controls separately.
+- [x] Test the installed McpWiz build with an independent Python MCP client. Verify isolated writes, ZWZ, ZIP, 7z and TAR.GZ round trips, read-only calls, local HTTP allowlists, demo processes, package inspection, missing backends and workspace bounds. Refresh the [integration tests](https://github.com/BatchRouter/McpWiz/pull/25) with current release pins.
+- [ ] Check direct discovery in a newly connected Codex client, then repeat against the promoted McpWiz release. Confirm disabled capabilities stay hidden. Test Windows desktop controls separately.
 - [ ] Verify every app's supported operations are discoverable through typed MCP tools or documented as guide-only. Cover missing executables, unsupported OS, permission denial, cancellation, timeouts, output bounds, protocol compatibility and upgrade discovery.
 - [x] Open all 14 installed Linux application windows on a private display. Verify both EWZ file types resolve to ExeWiz and opening the Rust sample through the desktop requests permission to build.
 - [ ] Recheck all installed versions after upstream releases. Keep release candidates opt-in.

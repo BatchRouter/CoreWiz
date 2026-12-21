@@ -18,3 +18,21 @@ StartWiz owns its [setup builder](https://github.com/BatchRouter/StartWiz/pull/8
 ## Before publication
 
 Refresh the pins using the upstream tag, byte length, release digest and published checksum list. Review any disagreement. Validate each target with the actual runner, including signed app bundles, packaged helper discovery, standard streams, launch consent, upgrade and removal. Rebuild the checksum manifest from final bytes. A successful extraction test cannot qualify a desktop for publication. Never replace an existing release file with a different build under the same name.
+
+## Repeat the installation check
+
+The [six-host workflow](../../.github/workflows/ewz-check.yml) builds 16 packages once and passes those bytes to the native runners. The [21 December checksums](candidate-SHA256SUMS) identify the local and [hosted packages](https://github.com/BatchRouter/CoreWiz/actions/runs/50823907133) independently. Regenerate the list after changing pins or the packager. These are unsigned candidates and the checksum list alone cannot establish publisher identity.
+
+For a trusted local build, put the checksum list in the package folder as `SHA256SUMS`. Run `python3 scripts/ewz/check_install.py /path/to/ewiz dist` with the ExeWiz foreground runner from revision `069b597` or later. Append product names to select a subset. The test verifies the input and installed bytes, the registered ID and version, CLI help where available, removal and the unchanged original. It uses a fresh profile for each app. Windows GUI previews get no CLI test. StartWiz has its own setup builder. Desktop behavior and upgrades need separate checks.
+
+## Test a source build without network access
+
+This is separate from the prebuilt installers above. Use the [PNGInfo source experiment](https://github.com/BatchRouter/ExeWiz/tree/1a766ed/research/native/pnginfo), a trusted Linux x64 build of the actual `ewiz` binary, Go 1.27.0 and Bubblewrap on a merged-/usr Linux system.
+
+```sh
+scripts/ewz/offline-png.sh /path/to/ewiz PNGInfo.ewz image.png
+```
+
+[The test](offline-png.sh) mounts a local Go installation and system tools read-only. It starts with a new home, empty compiler cache, private temporary storage and an isolated network namespace. The package digest is fixed in the script. It builds and runs only the reviewed PNG reader. The temporary build disappears on exit.
+
+On 21 December 2026 a Linux x64 build using ExeWiz `1a766ed` produced the same SHA-256 inside the isolated environment and in a normal developer profile, `69903a9c3377d3acf409478329325ac90ae1c8f2bec8de5e7207efecd833cccb`. Both decoded a 430 × 340 Tally screenshot and reported zero nonopaque pixels. This is a result for one program and compiler. ExeWiz still needs to provide a trusted toolchain to machines without Go. The normal launcher does not use this test wrapper.
