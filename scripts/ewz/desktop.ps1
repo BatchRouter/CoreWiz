@@ -9,6 +9,8 @@ public static class WizWindow {
     public struct Rect { public int Left, Top, Right, Bottom; }
     [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr window, out Rect bounds);
     [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr window);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    public static extern int GetClassName(IntPtr window, System.Text.StringBuilder name, int capacity);
 }
 '@
 $root = [System.IO.Path]::GetFullPath($Runtime) + '\'
@@ -26,8 +28,14 @@ while ($clock.Elapsed.TotalSeconds -lt 40) {
         if (![WizWindow]::GetWindowRect($window, [ref]$rect)) { continue }
         $width = $rect.Right - $rect.Left
         $height = $rect.Bottom - $rect.Top
-        if ($width -lt 200 -or $height -lt 120) { continue }
+        $class = [Text.StringBuilder]::new(256)
+        $found = [WizWindow]::GetClassName($window, $class, $class.Capacity)
+        # Keep a process handle so Get-Process can still read the exit code after close.
+        $null = $app.Handle
         if (!$app.CloseMainWindow() -or !$app.WaitForExit(10000)) { throw 'App did not close normally' }
+        if (!$found -or $class.ToString() -eq '#32770') { throw 'Expected an app window, got a dialog or unknown window class' }
+        if ($app.ExitCode -ne 0) { throw "Desktop exited with code $($app.ExitCode)" }
+        if ($width -lt 200 -or $height -lt 240) { throw 'App window too small' }
         ConvertTo-Json -Compress -InputObject @([IO.Path]::GetFileName($path), $width, $height)
         exit 0
     }
