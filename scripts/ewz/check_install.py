@@ -1,0 +1,93 @@
+"""Install and remove suite candidates in disposable profiles on the actual target."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import platform
+import subprocess
+import tempfile
+
+import package_apps as apps
+
+
+def digest(path):
+    with path.open('rb') as stream:
+        return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def host():
+    os_name = {"Darwin": "macos", "Linux": "linux", "Windows": "windows"}[platform.system()]
+    cpu = {"x86_64": "x64", "amd64": "x64", "arm64": "arm64", "aarch64": "arm64"}[
+        platform.machine().lower()]
+    return f"{os_name}-{cpu}"
+
+
+def check(ewiz, package, name, version, expected):
+    app_id = "com.batchrouter." + name.lower()
+    if digest(package) != expected:
+        raise ValueError(f"Bad checksum for {package.name}")
+    with tempfile.TemporaryDirectory(prefix="Wiz QA å ") as temp:
+        work = Path(temp)
+        profile = work / "profile"
+        env = dict(os.environ, HOME=temp, EXEWIZ_HOME=str(profile),
+                   XDG_CONFIG_HOME=str(work / "config"), XDG_CACHE_HOME=str(work / "cache"),
+                   XDG_DATA_HOME=str(work / "data"))
+
+        def run(*args):
+            result = subprocess.run([ewiz, *args], env=env, cwd=work, timeout=300,
+                                    stdin=subprocess.DEVNULL, capture_output=True)
+            if result.returncode:
+                raise RuntimeError(f"{name} {args[0]} failed ({result.returncode}): "
+                                   + result.stderr.decode(errors="replace")[-800:])
+            return result.stdout.decode(errors="replace")
+
+        message = run("install", "--yes", package)
+        if f"{name} {version} ({app_id})" not in message or app_id not in run("list"):
+            raise ValueError(f"Unexpected installed identity: {message!r}")
+        installed, = (profile / "apps").glob("*.ewiz")
+        if digest(installed) != expected:
+            raise ValueError("Installed bytes differ from input")
+        if name in apps.CLI:
+            help_text = run("exec", "--yes", installed, "--", "--help")
+            if "usage" not in help_text.lower():
+                raise ValueError(f"{name} returned no usage on stdout")
+        run("remove", "--yes", app_id)
+        if installed.exists() or app_id in run("list") or digest(package) != expected:
+            raise ValueError("Removal left a managed copy or changed the source")
+        print(f"PASS {host()} {name} {version} install, "
+              + ("CLI help, " if name in apps.CLI else "") + "remove", flush=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ewiz", type=Path)
+    parser.add_argument("directory", type=Path)
+    parser.add_argument("--target", choices=sorted(apps.TARGETS), default=host())
+    parser.add_argument("products", nargs="*")
+    args = parser.parse_args()
+    if args.target != host():
+        parser.error(f"Expected {args.target}, found {host()}")
+    pins = json.loads((apps.BASE / "releases.json").read_bytes())
+    apps.validate(pins)
+    directory = args.directory.resolve(strict=True)
+    sums = {file: sha for sha, file in (line.split() for line in
+            (directory / "SHA256SUMS").read_text(encoding="utf-8").splitlines())}
+    available = {name for name, pin in pins.items() if host() in pin["targets"]}
+    if set(args.products) - available:
+        parser.error("Unknown product or unavailable on this host")
+    failures = []
+    for name in sorted(args.products or available):
+        package = directory / (name + "-Setup.ewz")
+        try:
+            check(args.ewiz.resolve(strict=True), package, name, pins[name]["version"][1:],
+                  sums[package.name])
+        except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
+            print(f"FAIL {name}: {exc}", flush=True)
+            failures.append(name)
+    if failures:
+        raise SystemExit("Failed: " + ", ".join(failures))
+
+
+if __name__ == "__main__":
+    main()
