@@ -62,6 +62,8 @@ Call `wiz_ui::configure_product` when creating an app's egui context. Use the sh
 
 Try the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to compare controls across the 18 product palettes. The shared header uses the [Sunset product artwork from DesignWiz](https://batchrouter.github.io/DesignWiz/#wiz-sunset). In 0.2.0, `configure_product` follows the signed-in user's [ShellWiz](https://github.com/BatchRouter/ShellWiz) color preference. Apps use their own palettes when the user chooses app colors or has never opened ShellWiz. See the [settings and theme guide](AI/instructions/design.md#desktop-settings) for custom painting and isolated tests.
 
+Open the [native mount field inspector](examples/desktop/README.md) to try both libraries in one window or run the same check from a terminal. The example accepts sample text without connecting to a share.
+
 Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mountinfo fields. Use `is_network_linux_mount` with the raw Linux source field or `is_network_filesystem` with a Unix filesystem type.
 
 Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies both Cargo source packages and a `SHA256SUMS` manifest. Cargo consumers can use the Git revision directly.
