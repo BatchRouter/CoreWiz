@@ -146,10 +146,10 @@ def stage(name, version, target, root):
     mac = target.startswith("macos-")
     suffix = ".exe" if target.startswith("windows-") else ""
     if name == "ExeWiz":
-        # The launcher kit includes separate demonstration packages. ExeWiz
+        # Older kits included separate demonstration packages. ExeWiz
         # deliberately rejects nested archives in a native build tree.
         for demo in ("VisitCounter", "Orbit", "Orbit-Setup", "HelloWasi"):
-            (root / (demo + ".ewz")).unlink()
+            (root / (demo + ".ewz")).unlink(missing_ok=True)
     if name in CLI:
         command = root / (CLI[name] + suffix)
         if mac and not command.is_file():

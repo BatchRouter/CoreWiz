@@ -15,6 +15,19 @@ class InstallerTests(unittest.TestCase):
     def setUp(self):
         self.base = Path(self.enterContext(TemporaryDirectory()))
 
+    def test_exewiz_minimal_and_legacy_kits(self):
+        for legacy in (False, True):
+            root = self.base / str(legacy)
+            root.mkdir()
+            (root / "ewiz").write_bytes(b"cli")
+            (root / "ExeWiz").write_bytes(b"desktop")
+            if legacy:
+                for demo in ("VisitCounter", "Orbit", "Orbit-Setup", "HelloWasi"):
+                    (root / (demo + ".ewz")).write_bytes(b"demo")
+            self.assertEqual(apps.stage("ExeWiz", "0.5.1", "linux-x64", root), "ExeWiz")
+            self.assertEqual((root / "ewz-cli").read_bytes(), b"cli")
+            self.assertEqual(list(root.glob("*.ewz")), [])
+
     def test_pins_cover_the_supported_platforms(self):
         pins = json.loads((apps.BASE / 'releases.json').read_bytes())
         apps.validate(pins)
