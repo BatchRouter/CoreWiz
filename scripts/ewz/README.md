@@ -63,6 +63,26 @@ On 21 December 2026 a Linux x64 build using ExeWiz `1a766ed` produced the same S
 
 The [headless run at 3a01367](https://github.com/BatchRouter/ExeWiz/actions/runs/50829000359) produced 46 reports and 1,046 successful case results. These results exclude permission prompts, live hardware and software updates. The [full checklist](https://github.com/BatchRouter/ExeWiz/blob/3a01367/research/reports/EWZ%20platform%20qualification.md) lists all outstanding cases. The earlier [macOS headless run](https://github.com/BatchRouter/ExeWiz/actions/runs/50828016592/job/156867648283) exposed nonblocking sockets on accepted connections. The host now explicitly sets both streams to blocking mode with deadlines.
 
+## Build a versioned installer collection
+
+Use the [collection builder](collection.py) from a CoreWiz checkout on Linux x64 with Python 3.11 or later, curl, Go 1.27.0 and the ExeWiz 0.5.1 CLI. Start with one release. Replace `GrepWiz/v0.1.0` with `GrepWiz` for every reviewed version of that app or `all` for the whole collection. Use a new output directory each time.
+
+```sh
+python3 -B scripts/ewz/collection.py --ewiz /path/to/ewiz --output review GrepWiz/v0.1.0
+python3 -B scripts/ewz/collection.py --ewiz /path/to/ewiz --output review --check GrepWiz/v0.1.0
+(cd review && sha256sum --strict -c SHA256SUMS)
+```
+
+Open `review/index.html` to search by product or version and filter by operating system, CPU and channel. Keep the index beside its files. The [offline page](collection.html) requires no network for filtering or saving a package. Release links open GitHub. StartWiz setup downloads can change your system. Older versions can have known issues. Review the source and verify the checksum before running any package.
+
+For offline builds, add `--cache DIR` to read original downloads from `DIR/PRODUCT/vVERSION/FILE`. Use `--source DIR` instead to import already built installers in that layout. The [ledger](../../docs/ewz-coverage.md) must match the pinned installer list. Add `--check-upstream` with an authenticated GitHub CLI to compare asset names, lengths, SHA-256 values, release channels and immutability with GitHub. For `all`, this also checks for new or missing projects and tags.
+
+Each output name includes its original product and version. `installers.tsv` links the release, targets, byte length and installer digest. `inputs.tsv` records the original files, download URLs and publisher digests. `SHA256SUMS` covers the index, both tables and every EWZ. The builder checks package identity, version, mode and extracted targets with `ewiz test` before exposing the output folder. It never runs the packaged applications.
+
+The [collection workflow](../../.github/workflows/ewz-collection.yml) builds six representative packages on pull requests. After integration, run it manually with a product name, an exact tag such as `SearchWiz/v0.1.0`, or `all`. Download the `Wiz-Installers` artifact within seven days and extract it before opening the index. This is a review artifact. Published coverage changes only after the actual release downloads have been checked.
+
+On 21 December 2026 the full collection contained 136 installers totaling 4,374,938,215 bytes. All 479 target trees passed extraction. The 598 input records matched GitHub's published metadata. The index and its downloads passed offline browser tests at 320, 390 and 1280 pixels. These checks cover file identity and extraction. Desktop behavior and upgrade safety still require host tests.
+
 ## Rebuild historical installers
 
 The [collection index](../../docs/ewz-candidates.md) maps each public tag to a package, channel and supported targets. The [release ledger](../../docs/ewz-coverage.md) tracks actual attachments separately. For the 117 archive entries, use a Linux x64 build host with Python 3.11+, Go 1.27.0, curl and the released ExeWiz 0.5.1 packager. Choose a new output directory.

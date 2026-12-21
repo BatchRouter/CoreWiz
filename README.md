@@ -25,6 +25,8 @@ node CoreWiz/scripts/bootstrap.mjs
 
 Find the installer for each app in [StartWiz](https://batchrouter.github.io/StartWiz/) and its commands and examples in [DocWiz](https://batchrouter.github.io/DocWiz/).
 
+For a specific version, use the [installer collection guide](scripts/ewz/README.md#build-a-versioned-installer-collection). It covers 136 releases across 20 projects. The [release ledger](docs/ewz-coverage.md) shows which installers are already public.
+
 [Website](https://batchrouter.github.io/CoreWiz/) · [Downloads](https://batchrouter.github.io/StartWiz/#downloads) · [Docs](https://github.com/BatchRouter/CoreWiz/tree/dev/AI/instructions) · [Contribute](CONTRIBUTING.md)
 
 ![CoreWiz layout with Rust libraries under crates and independent app checkouts under projects.](docs/media/readme.png)
