@@ -71,6 +71,13 @@ Updated 21 December 2026. Start here after a handoff. The [suite audit](../docs/
 - [ ] Prove offline compiler provisioning, resource limits, restricted build permissions, verified dependency provenance, trusted cache invalidation and recovery before accepting third-party source.
 - [ ] Qualify desktop signing, notarization and file-origin rules. Validate locally compiled programs on clean standard-user accounts. Document remaining restrictions per OS. Do not claim universal native support from fixture success.
 
+## Platform test app
+
+- [x] Put the [83-case catalog](https://github.com/BatchRouter/ExeWiz/blob/cb80d13/research/reports/EWZ%20platform%20qualification.md) in the app. Track language, host, window, device, permission and future lab checks separately. Filter by area, text or outstanding status.
+- [x] Run all eight Suite packages on a private Linux x64 display at [cb80d13](https://github.com/BatchRouter/ExeWiz/tree/cb80d13). The six compiled variants passed 27 checks each, and the two runtime variants passed 26. The renderer used Mesa llvmpipe. Check the actual menu entry and repeat Run all tests twice. The desktop reports frame intervals, build time and per-test outcomes.
+- [ ] Verify and archive the [six-host headless reports](https://github.com/BatchRouter/ExeWiz/actions/runs/50828016592) and the [three desktop jobs](../.github/workflows/ewz-desktop.yml). Track missing tests per OS and architecture. Never treat a software renderer or a host network test as evidence of hardware or language binding behavior.
+- [ ] Turn the remaining catalog rows into automated fixtures or documented physical tests. Prioritize language networking, offline compiler delivery, accessibility, real audio and device changes. Require explicit permission for sensitive devices or outside services.
+
 ## Local setup and agent access
 
 - [x] Install the newest Linux-compatible releases for this workstation. Check all 14 command versions. Keep CoreWiz source packages, DocWiz manuals and DesignWiz resources local. FileWiz, KeyWiz and ShellWiz have Windows-only releases.
