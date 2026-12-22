@@ -2,6 +2,8 @@
 """Check or insert the verified StartWiz offline app links in public checkouts."""
 
 import argparse
+import json
+from urllib.request import urlopen
 from difflib import unified_diff
 from pathlib import Path
 import re
@@ -171,6 +173,22 @@ def changes(workspace, projects):
     return planned
 
 
+def verify_publication(projects):
+    """Do not generate live links from an unpublished catalog proposal."""
+    tag = OFFLINE_RELEASE.rstrip("/").rsplit("/", 1)[1]
+    with urlopen(f"https://api.github.com/repos/BatchRouter/StartWiz/releases/tags/{tag}", timeout=20) as response:
+        release = json.load(response)
+    if release.get("tag_name") != tag or release.get("draft", True) or release.get("prerelease", True):
+        raise ValueError(f"StartWiz {tag} is not a published stable release")
+    products = PRODUCTS if DIRECTORY in projects else projects
+    required = {OFFLINE_CHECKSUMS, *(OFFLINE_RELEASE + product + ".ewz" for product in products)}
+    uploaded = {asset["browser_download_url"] for asset in release.get("assets", [])
+                if asset.get("state") == "uploaded" and asset.get("size", 0) > 0}
+    missing = required - uploaded
+    if missing:
+        raise ValueError("Missing published downloads: " + ", ".join(sorted(missing)))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
@@ -186,7 +204,10 @@ def main():
     if args.diff:
         sys.stdout.reconfigure(encoding="utf-8", errors="backslashreplace")
     try:
-        planned = changes(args.workspace, dict.fromkeys(args.projects or supported))
+        projects = dict.fromkeys(args.projects or supported)
+        planned = changes(args.workspace, projects)
+        if args.apply and planned:
+            verify_publication(projects)
         for path, before, after in planned:
             if args.diff:
                 for line in unified_diff(before.splitlines(), after.splitlines(), str(path), str(path), lineterm=""):

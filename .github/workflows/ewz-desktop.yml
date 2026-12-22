@@ -1,0 +1,108 @@
+name: EWZ desktop qualification
+on:
+  pull_request:
+    paths:
+      - .github/workflows/ewz-desktop.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ewz-desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  desktop:
+    name: Platform tests on ${{ matrix.host }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, host: linux-x64}
+          - {runner: windows-latest, host: windows-x64}
+          - {runner: macos-26, host: macos-arm64}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: BatchRouter/ExeWiz
+          ref: 0d80da04ca2442cabc5bafed612fd432260e3bb8
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5
+        with:
+          go-version: '1.27.0'
+          cache: false
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1
+        with:
+          dotnet-version: '10.0.x'
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Set up a private Linux display
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential pkg-config libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libx11-dev libxcursor-dev libxi-dev libxrandr-dev libgl1-mesa-dev libegl-dev libgl1-mesa-dri xvfb xauth
+      - name: Build the native window and CLI
+        run: cargo build --locked --bin ewiz
+      - name: Use software OpenGL for this Windows test binary only
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          curl.exe -fsSL --retry 3 --max-time 300 -o mesa.7z https://github.com/pal1000/mesa-dist-win/releases/download/26.3.2/mesa3d-26.3.2-release-msvc.7z
+          if ((Get-FileHash mesa.7z -Algorithm SHA256).Hash -ne 'c84f03ab5732298821e9d72c9d459f5301a1f1a98ce9a195f0e5fabfc8056d08') { throw 'Incorrect Mesa archive' }
+          7z e mesa.7z 'x64/opengl32.dll' 'x64/libgallium_wgl.dll' -otarget/debug -y
+          if (!(Test-Path target/debug/opengl32.dll) -or !(Test-Path target/debug/libgallium_wgl.dll)) { throw 'Missing OpenGL software driver' }
+          'GALLIUM_DRIVER=llvmpipe' >> $env:GITHUB_ENV
+      - name: Check and install the matching GraalVM Community toolchain
+        shell: pwsh
+        env:
+          EWZ_TARGET: ${{ matrix.host }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $assets = @{
+            'linux-x64' = @('linux-x64_bin.tar.gz', 'd792848db26f1602f0a5cf2cd9279d9a652d32ab450d891ce616c9ca67e359d0')
+            'macos-arm64' = @('macos-aarch64_bin.tar.gz', '19ef5175f18fe2a957a5ec4cc3dd263a164e88ae621cf80ee1c715ede72469f0')
+            'windows-x64' = @('windows-x64_bin.zip', '1f534c46337f838880553c47f973a3d769b4058036288afcec930e2abddf06a1')
+          }
+          $suffix, $hash = $assets[$env:EWZ_TARGET]
+          $archive = Join-Path $env:RUNNER_TEMP $suffix
+          $jdk = Join-Path $env:RUNNER_TEMP 'graal-ce'
+          curl -fsSL --retry 3 --max-time 300 -o $archive "https://github.com/graalvm/graalvm-ce-builds/releases/download/graal-25.6.5.1/graalvm-community-jdk-25i6-25.0.5.1_$suffix"
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne $hash) { throw 'Incorrect JDK digest' }
+          New-Item -ItemType Directory -Path $jdk | Out-Null
+          tar -xf $archive --strip-components=1 -C $jdk
+          if ($IsMacOS) { $jdk = Join-Path $jdk 'Contents/Home' }
+          (Join-Path $jdk 'bin') >> $env:GITHUB_PATH
+          "JAVA_HOME=$jdk" >> $env:GITHUB_ENV
+      - name: Run eight applications and check framebuffer samples
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($IsWindows) {
+            $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+            $vs = & $vswhere -latest -products '*' -property installationPath
+            Import-Module "$vs/Common7/Tools/Microsoft.VisualStudio.DevShell.dll"
+            Enter-VsDevShell -VsInstallPath $vs -SkipAutomaticLocation -DevCmdArguments '-arch=x64 -host_arch=x64'
+            python scripts/check_suite.py target/debug/ewiz.exe reports --window
+          } elseif ($IsLinux) {
+            xvfb-run -a -s '-screen 0 1280x920x24 -noreset -nolisten tcp' python3 scripts/check_suite.py target/debug/ewiz reports --window
+          } else {
+            python3 scripts/check_suite.py target/debug/ewiz reports --window
+          }
+      - name: Save per-language observations even when a test fails
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: desktop-${{ matrix.host }}
+          path: reports/*.json
+          retention-days: 7
+          if-no-files-found: warn

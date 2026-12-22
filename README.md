@@ -25,6 +25,8 @@ node CoreWiz/scripts/bootstrap.mjs
 
 Find the installer for each app in [StartWiz](https://batchrouter.github.io/StartWiz/) and its commands and examples in [DocWiz](https://batchrouter.github.io/DocWiz/).
 
+For a specific version, use the [installer collection guide](scripts/ewz/README.md#build-a-versioned-installer-collection). It covers 136 releases across 20 projects. The [release ledger](docs/ewz-coverage.md) shows which installers are already public.
+
 [Website](https://batchrouter.github.io/CoreWiz/) · [Downloads](https://batchrouter.github.io/StartWiz/#downloads) · [Docs](https://github.com/BatchRouter/CoreWiz/tree/dev/AI/instructions) · [Contribute](CONTRIBUTING.md)
 
 ![CoreWiz layout with Rust libraries under crates and independent app checkouts under projects.](docs/media/readme.png)
@@ -61,6 +63,8 @@ wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "644f46
 Call `wiz_ui::configure_product` when creating an app's egui context. Use the shared product palette, header, buttons and searchable settings view to keep controls consistent across apps. Use `text_edit` for single-line input and `activity_bar` when a scan has no known total.
 
 Try the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to compare controls across the 18 product palettes. The shared header uses the [Sunset product artwork from DesignWiz](https://batchrouter.github.io/DesignWiz/#wiz-sunset). In 0.2.0, `configure_product` follows the signed-in user's [ShellWiz](https://github.com/BatchRouter/ShellWiz) color preference. Apps use their own palettes when the user chooses app colors or has never opened ShellWiz. See the [settings and theme guide](AI/instructions/design.md#desktop-settings) for custom painting and isolated tests.
+
+Open the [native mount field inspector](examples/desktop/README.md) to try both libraries in one window or run the same check from a terminal. The example accepts sample text without connecting to a share.
 
 Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mountinfo fields. Use `is_network_linux_mount` with the raw Linux source field or `is_network_filesystem` with a Unix filesystem type.
 
