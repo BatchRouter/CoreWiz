@@ -168,6 +168,7 @@ pub mod palette;
 pub mod selection;
 pub mod settings;
 pub mod theme;
+pub mod transfer;
 pub mod window;
 
 pub use button::{Button, Role};

@@ -56,6 +56,7 @@ pub enum Icon {
     Check,
     Warning,
     Stop,
+    Pause,
     Play,
     // Views and tools
     Recent,
@@ -69,7 +70,7 @@ pub enum Icon {
 }
 
 impl Icon {
-    pub const ALL: [Self; 50] = [
+    pub const ALL: [Self; 51] = [
         Self::Back,
         Self::Forward,
         Self::Up,
@@ -111,6 +112,7 @@ impl Icon {
         Self::Check,
         Self::Warning,
         Self::Stop,
+        Self::Pause,
         Self::Play,
         Self::Recent,
         Self::View,
@@ -477,6 +479,10 @@ fn draw(pen: &Pen<'_>, accent: &Pen<'_>, icon: Icon) {
             accent.dot(12.0, 16.5);
         }
         Icon::Stop => pen.rect(6.0, 6.0, 12.0, 12.0, 2.0),
+        Icon::Pause => {
+            pen.path(&[(8.0, 5.0), (8.0, 19.0)]);
+            pen.path(&[(16.0, 5.0), (16.0, 19.0)]);
+        }
         Icon::Play => pen.closed(&[(7.0, 4.5), (19.0, 12.0), (7.0, 19.5)]),
         Icon::Recent => {
             pen.circle(12.0, 12.0, 9.0);
