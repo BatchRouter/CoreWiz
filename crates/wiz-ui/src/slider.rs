@@ -458,9 +458,17 @@ mod tests {
     fn a_range_may_run_backwards() {
         let context = context();
         let mut value = 40;
-        let (response, _) = frame(&context, vec![], Slider::new(&mut value, 100..=0));
+        let (response, _) = frame(
+            &context,
+            vec![],
+            Slider::new(&mut value, RangeInclusive::new(100, 0)),
+        );
         let at = response.rect.lerp_inside(vec2(0.25, 0.5));
-        let (_, shapes) = frame(&context, press(at, true), Slider::new(&mut value, 100..=0));
+        let (_, shapes) = frame(
+            &context,
+            press(at, true),
+            Slider::new(&mut value, RangeInclusive::new(100, 0)),
+        );
         assert!((70..=80).contains(&value), "{value}");
         assert!((knob(&shapes) - at.x).abs() < 2.0);
     }
