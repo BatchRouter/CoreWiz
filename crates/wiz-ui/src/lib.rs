@@ -166,9 +166,11 @@ pub mod palette;
 pub mod selection;
 pub mod settings;
 pub mod theme;
+pub mod window;
 
 pub use button::{Button, Role};
 pub use header::{Header, HeaderBar};
 pub use icons::Icon;
 pub use palette::{Palette, Product};
 pub use selection::{checkbox, radio_value, switch, switch_at};
+pub use window::frameless;
