@@ -133,7 +133,7 @@ impl Speed {
             amount.files.1.saturating_sub(amount.files.0),
             amount.bytes.1.saturating_sub(amount.bytes.0),
         ));
-        (self.seconds >= 1.0 && self.pace > 0.0).then(|| left / self.pace)
+        (self.seconds >= 1.0 && self.pace > 0.0).then_some(left / self.pace)
     }
 }
 
