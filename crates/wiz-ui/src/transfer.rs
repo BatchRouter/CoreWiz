@@ -54,10 +54,14 @@ pub struct Speed {
     peak: f64,
     moved: f64,
     seconds: f64,
+    /// Seconds since the last progress.
+    still: f64,
 }
 
 /// Seconds between two readings.
 const READING: f64 = 0.2;
+/// After this many seconds without progress the pace says nothing any more.
+const STALLED: f64 = 5.0;
 const POINTS: usize = 400;
 
 impl Speed {
@@ -91,6 +95,7 @@ impl Speed {
         self.peak = self.peak.max(self.now);
         self.moved += moved;
         self.seconds += passed;
+        self.still = if work > 0.0 { 0.0 } else { self.still + passed };
         self.points.push((amount.bytes.0 as f64, self.now));
         if self.points.len() > POINTS {
             let pairs = self.points.chunks(2);
@@ -133,7 +138,13 @@ impl Speed {
             amount.files.1.saturating_sub(amount.files.0),
             amount.bytes.1.saturating_sub(amount.bytes.0),
         ));
-        (self.seconds >= 1.0 && self.pace > 0.0).then_some(left / self.pace)
+        (self.seconds >= 1.0 && self.pace > 0.0 && !self.stalled()).then_some(left / self.pace)
+    }
+
+    /// Whether nothing has moved for a while, for example while a network
+    /// drive does not answer.
+    pub fn stalled(&self) -> bool {
+        self.still >= STALLED
     }
 }
 
@@ -283,6 +294,7 @@ impl Transfer<'_> {
                 format!("{} in {}", size(self.amount.bytes.0), time(speed.seconds())).into()
             }
             State::Running if self.amount.complete() => "Finishing".into(),
+            State::Running if self.speed.stalled() => "Nothing is moving right now".into(),
             State::Running => match self.speed.left(self.amount) {
                 None => "Working out the time".into(),
                 Some(left) => format!("{}, {}", rate(self.speed.now()), time_left(left)).into(),
@@ -544,7 +556,7 @@ pub fn time_left(seconds: f64) -> String {
         5..55 => (seconds.div_ceil(5) * 5, "second"),
         55..5400 => (seconds.div_ceil(60), "minute"),
         5400..172_800 => ((seconds + 1800) / 3600, "hour"),
-        _ => ((seconds + 43_200) / 86_400, "day"),
+        _ => (seconds.saturating_add(43_200) / 86_400, "day"),
     };
     let s = if count == 1 { "" } else { "s" };
     format!("about {count} {unit}{s} left")
@@ -556,6 +568,28 @@ mod tests {
 
     fn amount(files: (u64, u64), bytes: (u64, u64)) -> Amount {
         Amount { files, bytes }
+    }
+
+    #[test]
+    fn a_transfer_that_stands_still_has_no_known_end() {
+        let mut speed = Speed::default();
+        let at = |done| amount((0, 1), (done, 1_000_000_000));
+        for tick in 0..=10 {
+            speed.record(
+                f64::from(tick),
+                at(10_000_000 * u64::from(tick as u32)),
+                false,
+            );
+        }
+        assert!(speed.left(at(100_000_000)).is_some());
+        for tick in 11..=200 {
+            speed.record(f64::from(tick), at(100_000_000), false);
+        }
+        assert!(speed.stalled());
+        assert_eq!(speed.left(at(100_000_000)), None);
+        speed.record(201.0, at(110_000_000), false);
+        assert!(!speed.stalled());
+        assert!(time_left(f64::INFINITY).ends_with("days left"));
     }
 
     #[test]

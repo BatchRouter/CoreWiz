@@ -123,7 +123,7 @@ impl<'a> Slider<'a> {
         let inside = rect.x_range().shrink(rect.height() / 2.5);
         let length = self.range.end() - self.range.start();
         let x = |value: f64| {
-            let part = if length > 0.0 {
+            let part = if length != 0.0 {
                 (value - self.range.start()) / length
             } else {
                 0.0
@@ -214,16 +214,25 @@ impl Widget for Slider<'_> {
                 let layout = Layout::left_to_right(egui::Align::Center);
                 ui.allocate_ui_with_layout(size, layout, |ui| {
                     let rail = self.rail(ui, &mut value, width);
+                    let decimals = self.decimals..=self.decimals;
+                    let shown = ui.style().number_formatter.format(value, decimals);
                     let number = DragValue::new(&mut value)
                         .range(self.range.clone())
                         .clamp_existing_to_range(false)
-                        .speed(if self.step > 0.0 {
-                            self.step / 4.0
-                        } else {
-                            0.01
-                        })
+                        // The arrow keys move by this much.
+                        .speed(if self.step > 0.0 { self.step } else { 0.01 })
                         .fixed_decimals(self.decimals)
-                        .suffix(unit);
+                        .suffix(unit)
+                        // A half-typed number is not a value yet, and a number
+                        // that was only passed with Tab keeps its hidden digits.
+                        .update_while_editing(false)
+                        .custom_parser(move |text| {
+                            let text = text.replace('\u{2212}', "-");
+                            if text == shown.replace('\u{2212}', "-") {
+                                return None;
+                            }
+                            text.split_whitespace().collect::<String>().parse().ok()
+                        });
                     let number = ui.add_sized([FIELD, CONTROL_HEIGHT], number);
                     // The one that is used decides which has the focus.
                     if number.has_focus() || number.lost_focus() {
@@ -236,12 +245,11 @@ impl Widget for Slider<'_> {
             }
         };
         if value != old {
+            let (start, end) = (*self.range.start(), *self.range.end());
             if self.step > 0.0 {
-                let start = *self.range.start();
                 value = start + ((value - start) / self.step).round() * self.step;
-                value = value.min(*self.range.end());
             }
-            (self.value)(Some(value));
+            (self.value)(Some(value.clamp(start.min(end), start.max(end))));
         }
         response
     }
@@ -250,6 +258,8 @@ impl Widget for Slider<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::{cell::RefCell, rc::Rc};
+
     use egui::{Context, Event, Key, Modifiers, PointerButton, Pos2, RawInput, Shape};
 
     fn context() -> Context {
@@ -375,6 +385,84 @@ mod tests {
         };
         frame(&context, vec![right], make(&mut value));
         assert_eq!(value, 25.0);
+    }
+
+    fn key(key: Key) -> Event {
+        Event::Key {
+            key,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Modifiers::NONE,
+        }
+    }
+
+    /// A slider from 0 to 100 with a field, and every value it was given.
+    fn logged(log: &Rc<RefCell<Vec<f64>>>, step: f64) -> Slider<'static> {
+        let log = log.clone();
+        Slider {
+            value: Box::new(move |new| {
+                let mut log = log.borrow_mut();
+                log.extend(new);
+                log[log.len() - 1]
+            }),
+            range: 0.0..=100.0,
+            step,
+            decimals: 0,
+            origin: None,
+            width: None,
+            unit: Some(" %"),
+        }
+    }
+
+    /// Clicks in the field, so that it has the focus.
+    fn edit(context: &Context, log: &Rc<RefCell<Vec<f64>>>, step: f64) {
+        let response = frame(context, vec![], logged(log, step)).0;
+        let at = response.rect.right_center() - vec2(FIELD / 2.0, 0.0);
+        frame(context, press(at, true), logged(log, step));
+        frame(context, press(at, false), logged(log, step));
+        let field = frame(context, vec![], logged(log, step)).0;
+        assert!(field.has_focus());
+    }
+
+    #[test]
+    fn the_field_takes_steps_with_the_keys_and_whole_numbers_when_typing() {
+        let context = context();
+        let log = Rc::new(RefCell::new(vec![40.0]));
+        edit(&context, &log, 5.0);
+        frame(&context, vec![key(Key::ArrowUp)], logged(&log, 5.0));
+        assert_eq!(*log.borrow(), [40.0, 45.0]);
+        for typed in ["1", "0", "0"] {
+            frame(&context, vec![Event::Text(typed.into())], logged(&log, 5.0));
+        }
+        assert_eq!(log.borrow().len(), 2, "{log:?}");
+        frame(&context, vec![key(Key::Enter)], logged(&log, 5.0));
+        frame(&context, vec![], logged(&log, 5.0));
+        assert_eq!(*log.borrow(), [40.0, 45.0, 100.0]);
+    }
+
+    #[test]
+    fn passing_the_field_with_tab_changes_nothing() {
+        let context = context();
+        for value in [40.333, 150.0] {
+            let log = Rc::new(RefCell::new(vec![value]));
+            edit(&context, &log, 0.0);
+            frame(&context, vec![key(Key::Tab)], logged(&log, 0.0));
+            frame(&context, vec![], logged(&log, 0.0));
+            assert_eq!(*log.borrow(), [value]);
+            context.memory_mut(|memory| memory.stop_text_input());
+        }
+    }
+
+    #[test]
+    fn a_range_may_run_backwards() {
+        let context = context();
+        let mut value = 40;
+        let (response, _) = frame(&context, vec![], Slider::new(&mut value, 100..=0));
+        let at = response.rect.lerp_inside(vec2(0.25, 0.5));
+        let (_, shapes) = frame(&context, press(at, true), Slider::new(&mut value, 100..=0));
+        assert!((70..=80).contains(&value), "{value}");
+        assert!((knob(&shapes) - at.x).abs() < 2.0);
     }
 
     #[test]
