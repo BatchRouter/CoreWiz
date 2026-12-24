@@ -116,8 +116,10 @@ impl Speed {
         }
     }
 
+    /// The highest speed. A short burst counts less than one that lasts, but
+    /// this is never below the average.
     pub fn peak(&self) -> f64 {
-        self.peak
+        self.peak.max(self.average())
     }
 
     /// How many seconds it has been running, without the pauses.
@@ -588,6 +590,15 @@ mod tests {
             speed.record(now, amount((done / 110, 1), (done, 110)), false);
         }
         assert_eq!((speed.now().round(), speed.seconds()), (100.0, 1.1));
+    }
+
+    #[test]
+    fn the_highest_speed_is_never_below_the_average() {
+        let mut speed = Speed::default();
+        for (now, done) in [(0.0, 0), (0.25, 1), (0.5, 1000)] {
+            speed.record(now, amount((0, 1), (done, 9000)), false);
+        }
+        assert!(speed.peak() >= speed.average() && speed.average() == 2000.0);
     }
 
     #[test]

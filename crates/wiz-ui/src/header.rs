@@ -125,7 +125,9 @@ impl Header {
     /// place it themselves.
     pub fn contents<R>(self, ui: &mut Ui, add_contents: impl FnOnce(&mut HeaderBar<'_>) -> R) -> R {
         let palette = crate::palette(ui.ctx());
-        let compact = ui.available_width() < COMPACT_WIDTH;
+        // A window that is named after what it does is lost without its name.
+        let enough = self.title.map_or(COMPACT_WIDTH, |_| 320.0);
+        let compact = ui.available_width() < enough;
         let mut width = ui.available_width();
         if self.window {
             let bar = egui::Rect::from_min_size(ui.max_rect().min, vec2(width, HEIGHT));
