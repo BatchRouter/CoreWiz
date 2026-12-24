@@ -174,6 +174,8 @@ pub fn edges(ui: &Ui) {
         Area::new(Id::new(("wiz-window-edge", index)))
             .order(Order::Foreground)
             .fixed_pos(rect.min)
+            // Without this, the area is 600 by 400 points in the first frame.
+            .default_size(rect.size())
             .constrain(false)
             .show(ui.ctx(), |ui| {
                 // A drag-only area reports the press at once.
@@ -263,7 +265,6 @@ mod tests {
                 time: 0.0,
             };
             // Areas need a frame before they take input.
-            window.frame(vec![]);
             window.frame(vec![]);
             window
         }
