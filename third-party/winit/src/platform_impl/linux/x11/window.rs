@@ -903,6 +903,10 @@ impl UnownedWindow {
                 &self.shared_state_lock(),
             );
 
+            // Changed in this copy: `scale_factor` reads this. Without it, the window has the
+            // old scale until it is moved, and is then resized a second time.
+            self.shared_state_lock().last_monitor = new_monitor.clone();
+
             let window_id = crate::window::WindowId(self.id());
             let old_inner_size = PhysicalSize::new(width, height);
             let inner_size = Arc::new(Mutex::new(PhysicalSize::new(new_width, new_height)));
