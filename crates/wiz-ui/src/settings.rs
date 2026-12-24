@@ -179,6 +179,16 @@ fn sidebar(
                 .iter()
                 .filter(|page| page.matches(&state.query))
                 .collect();
+            // A page with this name comes before pages that only mention it.
+            let query = state.query.trim().to_lowercase();
+            if search.changed()
+                && !query.is_empty()
+                && let Some(named) = visible
+                    .iter()
+                    .find(|page| page.title.to_lowercase().starts_with(&query))
+            {
+                state.select(named.id);
+            }
             // While searching, follow the results so the page beside the
             // sidebar always shows a match.
             if !visible.is_empty()
@@ -594,6 +604,54 @@ mod tests {
             Some("sources")
         );
         assert_eq!(state.query(), "folder");
+    }
+
+    #[test]
+    fn typing_a_page_name_selects_that_page_before_others_that_mention_it() {
+        const APPS: [SettingsPage<'static>; 2] = [
+            SettingsPage {
+                id: "themes",
+                title: "Themes",
+                keywords: &["colors of apps"],
+            },
+            SettingsPage {
+                id: "apps",
+                title: "Apps",
+                keywords: &["default startup"],
+            },
+        ];
+        let context = egui::Context::default();
+        let mut state = SettingsState::default();
+        let mut frame = |events| {
+            let input = egui::RawInput {
+                events,
+                ..Default::default()
+            };
+            let mut shown = None;
+            let _ = context.run_ui(input, |ui| {
+                shown = settings_view(ui, &mut state, &APPS, |_, id| id.to_owned());
+            });
+            shown
+        };
+        frame(vec![]);
+        frame(vec![Event::Key {
+            key: Key::F,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Modifiers::COMMAND,
+        }]);
+        let type_text = |text: &str| vec![Event::Text(text.to_owned())];
+        assert_eq!(frame(type_text("colors")).as_deref(), Some("themes"));
+        let clear = |_| Event::Key {
+            key: Key::Backspace,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Modifiers::NONE,
+        };
+        frame((0..6).map(clear).collect());
+        assert_eq!(frame(type_text("app")).as_deref(), Some("apps"));
     }
 
     #[test]
