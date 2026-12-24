@@ -60,7 +60,7 @@ wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "644f46b7a3
 wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "644f46b7a3f4a6aa39bbd5dde27a706d24b1649c" }
 ```
 
-Call `wiz_ui::configure_product` when creating an app's egui context. Use the shared product palette, header, buttons and searchable settings view to keep controls consistent across apps. Use `text_edit` for single-line input and `activity_bar` when a scan has no known total.
+Call `wiz_ui::configure_product` when creating an app's egui context. Use the shared product palette, header, buttons and searchable settings view to keep controls consistent across apps. Use `text_edit` for single-line input and `activity_bar` when a scan has no known total. To replace the system title bar, create the window with `wiz_ui::frameless` and call `window()` on the app's `Header`; the header then moves and resizes the window and holds its buttons.
 
 Try the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to compare controls across the 18 product palettes. The shared header uses the [Sunset product artwork from DesignWiz](https://batchrouter.github.io/DesignWiz/#wiz-sunset). In 0.2.0, `configure_product` follows the signed-in user's [ShellWiz](https://github.com/BatchRouter/ShellWiz) color preference. Apps use their own palettes when the user chooses app colors or has never opened ShellWiz. See the [settings and theme guide](AI/instructions/design.md#desktop-settings) for custom painting and isolated tests.
 
