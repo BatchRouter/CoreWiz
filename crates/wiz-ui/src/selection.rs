@@ -7,6 +7,7 @@ use egui::{
     WidgetInfo, WidgetType, pos2, text::LayoutJob, vec2,
 };
 
+use crate::motion::{self, Speed};
 use crate::{CONTROL_HEIGHT, fonts, palette::blend};
 
 const MARK_HEIGHT: f32 = 18.0;
@@ -152,7 +153,7 @@ fn finish(
     }
     let inner = rect.shrink2(vec2(PADDING.min(rect.width() * 0.18), 0.0));
     let mark_rect = mark_rect(inner, mark);
-    let on = ui.ctx().animate_bool(response.id.with("on"), selected);
+    let on = motion::shown(ui.ctx(), response.id.with("on"), selected, Speed::Small);
     draw_mark(&painter, mark_rect, mark, on, &colors);
     let truncated = galley.as_ref().is_none_or(|text| text.elided);
     if let Some(text) = galley {
