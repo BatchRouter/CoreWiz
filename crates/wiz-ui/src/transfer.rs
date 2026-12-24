@@ -185,14 +185,21 @@ impl Transfer<'_> {
         ui.push_id(ui.id().with("wiz_transfer"), |ui| {
             ui.set_width(ui.available_width());
             let action = self.heading(ui);
-            self.numbers(ui);
-            self.bar(ui);
+            // Without a single byte there is nothing to tell but the reason.
+            let begun = self.state != State::Failed || self.amount.bytes.0 > 0;
+            if begun {
+                self.numbers(ui);
+                self.bar(ui);
+            }
             if self.state == State::Failed {
                 let color = palette(ui.ctx()).muted;
                 ui.horizontal_top(|ui| {
                     icons::show(ui, Icon::Warning, icons::SIZE, color);
                     ui.add(egui::Label::new(self.current).wrap());
                 });
+            }
+            if !begun {
+                return action;
             }
             motion::height(ui, ui.id().with("details"), *details, |ui| {
                 self.graph(ui);
