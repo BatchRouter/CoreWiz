@@ -18,7 +18,7 @@ Use the multicolor Wiz Sunset product artwork for the app header, launcher, inst
 
 Use the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to review product colours and interaction states. Keep desktop components in `crates/wiz-ui` and their HTML equivalents in DesignWiz. Run the DesignWiz parity tests after changing either set of tokens.
 
-Use `wiz_ui::checkbox` for independent choices, `radio_value` for one choice in a group and `switch` for a setting that takes effect immediately. In fixed layouts use `switch_at` with a full-width hit area. Keep labels clickable, keep focus visible and check both keyboard and pointer activation. Use `wiz_ui::CONTROL_HEIGHT` for 32-point rows and `wiz_ui::metrics` for 8-point label gaps, 12-point action padding, 16-point card padding and 24-point section gaps.
+Use `wiz_ui::checkbox` for independent choices, `radio_value` for one choice in a group and `switch` for a setting that takes effect immediately. In fixed layouts use `switch_at` with a full-width hit area. Use `wiz_ui::Slider` for a level: its track always shows the whole length. Add `unit` when the exact number matters, and `origin` for a balance that starts in the middle. Keep labels clickable, keep focus visible and check both keyboard and pointer activation. Use `wiz_ui::CONTROL_HEIGHT` for 32-point rows and `wiz_ui::metrics` for 8-point label gaps, 12-point action padding, 16-point card padding and 24-point section gaps.
 
 ## Product sites and READMEs
 

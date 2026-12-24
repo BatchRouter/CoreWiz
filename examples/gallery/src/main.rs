@@ -1,7 +1,7 @@
 //! The shared controls and movements of `wiz-ui` in one window.
 use eframe::egui::{self, Align2, Color32, FontId, Rect, Sense, Ui, ViewportBuilder, pos2, vec2};
 use wiz_ui::{
-    Button, Header, Icon, Product, Role,
+    Button, Header, Icon, Product, Role, Slider,
     motion::{self, Speed},
     selection,
     transfer::{self, Action, Amount, State, Transfer},
@@ -23,6 +23,8 @@ struct Gallery {
     animations: bool,
     text: String,
     on: bool,
+    level: u32,
+    balance: i32,
     choice: usize,
     // The things that move.
     open: bool,
@@ -105,6 +107,8 @@ impl Gallery {
             animations: true,
             text: "Some text".into(),
             on: true,
+            level: 30,
+            balance: 40,
             choice: 0,
             open: false,
             panel: true,
@@ -139,6 +143,17 @@ impl Gallery {
                     selection::radio_value(ui, &mut self.choice, 0, "One");
                     selection::radio_value(ui, &mut self.choice, 1, "Two");
                     selection::switch(ui, &mut self.on, "Switch");
+                });
+            });
+        }
+        ui.add_space(16.);
+        ui.heading("Sliders");
+        for enabled in [true, false] {
+            ui.add_enabled_ui(enabled, |ui| {
+                ui.horizontal(|ui| {
+                    ui.add(Slider::new(&mut self.level, 0..=100).unit(" %"));
+                    ui.add_space(24.);
+                    ui.add(Slider::new(&mut self.balance, -100..=100).origin(0.));
                 });
             });
         }
