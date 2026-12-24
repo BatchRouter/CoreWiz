@@ -31,6 +31,7 @@ pub struct Header {
     product: Product,
     id: egui::Id,
     window: bool,
+    title: Option<&'static str>,
 }
 
 /// The two sections of a [`Header`], filled in order by one closure so both
@@ -64,7 +65,15 @@ impl Header {
             product,
             id: egui::Id::new("wiz_ui_header"),
             window: false,
+            title: None,
         }
+    }
+
+    /// Show this name beside the mark instead of the product's, for a window
+    /// that belongs to the system more than to one app.
+    pub fn title(mut self, title: &'static str) -> Self {
+        self.title = Some(title);
+        self
     }
 
     /// Let this header replace the system's title bar. Create the window with
@@ -134,11 +143,12 @@ impl Header {
                     // Dragging the name moves the window.
                     ui.style_mut().interaction.selectable_labels = false;
                 }
-                crate::mark::show(ui, self.product, MARK_SIZE).on_hover_text(self.product.name());
+                let name = self.title.unwrap_or(self.product.name());
+                crate::mark::show(ui, self.product, MARK_SIZE).on_hover_text(name);
                 if !compact {
                     ui.add_space(4.0);
                     ui.label(
-                        crate::fonts::weight(ui.ctx(), self.product.name(), crate::fonts::BRAND)
+                        crate::fonts::weight(ui.ctx(), name, crate::fonts::BRAND)
                             .size(18.0)
                             .color(palette.text),
                     );

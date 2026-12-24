@@ -152,7 +152,8 @@ fn finish(
     }
     let inner = rect.shrink2(vec2(PADDING.min(rect.width() * 0.18), 0.0));
     let mark_rect = mark_rect(inner, mark);
-    draw_mark(&painter, mark_rect, mark, selected, &colors);
+    let on = ui.ctx().animate_bool(response.id.with("on"), selected);
+    draw_mark(&painter, mark_rect, mark, on, &colors);
     let truncated = galley.as_ref().is_none_or(|text| text.elided);
     if let Some(text) = galley {
         let label_rect = if mark == Mark::Switch {
@@ -257,25 +258,20 @@ fn colors(ui: &Ui, response: &Response) -> Colors {
     }
 }
 
-fn draw_mark(painter: &Painter, rect: Rect, mark: Mark, selected: bool, colors: &Colors) {
+/// `on` runs from 0 to 1 while the control changes.
+fn draw_mark(painter: &Painter, rect: Rect, mark: Mark, on: f32, colors: &Colors) {
     let scale = rect.height() / MARK_HEIGHT;
     if scale <= 0.0 {
         return;
     }
     let center = rect.center();
-    let outline = Stroke::new(
-        1.3 * scale,
-        if selected { colors.accent } else { colors.line },
-    );
-    let fill = if selected {
-        colors.accent
-    } else {
-        colors.surface
-    };
+    let outline = Stroke::new(1.3 * scale, blend(colors.line, colors.accent, on));
+    let fill = blend(colors.surface, colors.accent, on);
     match mark {
         Mark::Check => {
             painter.rect(rect, 4.0 * scale, fill, outline, StrokeKind::Inside);
-            if selected {
+            if on > 0.0 {
+                let scale = scale * on;
                 let width = 1.85 * scale;
                 let points = [vec2(-4.2, 0.0), vec2(-1.35, 3.0), vec2(4.5, -3.4)]
                     .map(|offset| center + offset * scale);
@@ -292,19 +288,15 @@ fn draw_mark(painter: &Painter, rect: Rect, mark: Mark, selected: bool, colors: 
                 colors.surface,
                 outline,
             );
-            if selected {
-                painter.circle_filled(center, 3.7 * scale, colors.accent);
+            if on > 0.0 {
+                painter.circle_filled(center, 3.7 * scale * on, colors.accent);
             }
         }
         Mark::Switch => {
             painter.rect(rect, rect.height() * 0.5, fill, outline, StrokeKind::Inside);
             let offset = (rect.width() - rect.height()) * 0.5;
-            let knob = center + vec2(if selected { offset } else { -offset }, 0.0);
-            painter.circle_filled(
-                knob,
-                5.3 * scale,
-                if selected { colors.ink } else { colors.thumb },
-            );
+            let knob = center + vec2(offset * (2.0 * on - 1.0), 0.0);
+            painter.circle_filled(knob, 5.3 * scale, blend(colors.thumb, colors.ink, on));
         }
     }
 }

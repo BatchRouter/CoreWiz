@@ -42,6 +42,47 @@ pub fn initialize(default: Product) -> io::Result<()> {
     save(&writable_path()?, Some(default), true)
 }
 
+/// Whether the person wants movement in Wiz apps. Performs no I/O.
+pub fn animations(context: &Context) -> bool {
+    context
+        .data(|data| data.get_temp(animations_id()))
+        .unwrap_or(true)
+}
+
+/// Store whether Wiz apps move, and use it here at once.
+pub fn write_animations(context: &Context, on: bool) -> io::Result<()> {
+    let marker = still_path(&writable_path()?);
+    if on {
+        match fs::remove_file(&marker) {
+            Err(error) if error.kind() != ErrorKind::NotFound => return Err(error),
+            _ => {}
+        }
+    } else {
+        if let Some(directory) = marker.parent() {
+            fs::create_dir_all(directory)?;
+        }
+        File::create(&marker)?;
+    }
+    set_animations(context, on);
+    context.request_repaint();
+    Ok(())
+}
+
+/// This file exists while animations are off.
+fn still_path(theme: &Path) -> PathBuf {
+    theme.with_file_name("animations-off")
+}
+
+fn set_animations(context: &Context, on: bool) {
+    context.data_mut(|data| data.insert_temp(animations_id(), on));
+    let length = if on { crate::motion::LENGTH } else { 0.0 };
+    context.all_styles_mut(|style| style.animation_time = length);
+}
+
+fn animations_id() -> Id {
+    Id::new("wiz_ui_animations")
+}
+
 fn writable_path() -> io::Result<PathBuf> {
     preference_path().ok_or_else(|| {
         io::Error::new(
@@ -163,6 +204,12 @@ pub(crate) fn configure(context: &Context, product: Product, source: Option<Path
         .as_deref()
         .and_then(|path| read_path(path).ok().flatten());
     set_palette(context, product, selected);
+    set_animations(
+        context,
+        source
+            .as_deref()
+            .is_none_or(|path| !still_path(path).exists()),
+    );
     let next_poll = Instant::now() + POLL_INTERVAL;
     if context
         .with_plugin(|plugin: &mut ThemeRefresh| {
@@ -230,6 +277,11 @@ impl Plugin for ThemeRefresh {
                     && updated != selected(&context)
                 {
                     set_palette(&context, self.product, updated);
+                    ui.set_style(context.global_style());
+                }
+                let moving = !still_path(source).exists();
+                if moving != animations(&context) {
+                    set_animations(&context, moving);
                     ui.set_style(context.global_style());
                 }
             }
@@ -321,6 +373,23 @@ mod tests {
         {
             assert!(output.viewport_output[&egui::ViewportId::ROOT].repaint_delay <= POLL_INTERVAL);
         }
+    }
+
+    #[test]
+    fn apps_follow_the_animation_choice() {
+        let fixture = Fixture::new();
+        let marker = still_path(&fixture.preference());
+        let app = Context::default();
+        crate::configure_product_with_source(&app, Product::FileWiz, Some(fixture.preference()));
+        assert!(animations(&app));
+        assert_eq!(app.global_style().animation_time, crate::motion::LENGTH);
+        fs::write(&marker, "").unwrap();
+        check_next_frame(&app, Product::FileWiz, None);
+        assert!(!animations(&app));
+        assert_eq!(app.global_style().animation_time, 0.0);
+        fs::remove_file(&marker).unwrap();
+        check_next_frame(&app, Product::FileWiz, None);
+        assert!(animations(&app));
     }
 
     #[test]

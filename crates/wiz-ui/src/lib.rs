@@ -128,6 +128,7 @@ fn set_palette_colors(visuals: &mut egui::Visuals, palette: &Palette) {
         (&mut visuals.widgets.inactive, palette.surface),
         (&mut visuals.widgets.hovered, palette.hover),
         (&mut visuals.widgets.active, palette.active),
+        (&mut visuals.widgets.open, palette.active),
     ] {
         state.bg_fill = fill;
         state.weak_bg_fill = fill;
@@ -162,6 +163,7 @@ pub mod fonts;
 pub mod header;
 pub mod icons;
 pub mod mark;
+pub mod motion;
 pub mod palette;
 pub mod selection;
 pub mod settings;
