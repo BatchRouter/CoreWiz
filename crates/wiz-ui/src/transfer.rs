@@ -31,6 +31,11 @@ impl Amount {
         (done as f64 / all.max(1) as f64).min(1.0) as f32
     }
 
+    /// Whether all of it is done. What is left then is putting things in place.
+    fn complete(self) -> bool {
+        self.files.1 > 0 && self.files.0 >= self.files.1 && self.bytes.0 >= self.bytes.1
+    }
+
     /// A file costs time of its own, however small it is.
     fn work((files, bytes): (u64, u64)) -> f64 {
         files as f64 * 262_144.0 + bytes as f64
@@ -64,7 +69,7 @@ impl Speed {
             return;
         };
         let passed = now - time;
-        if passed < READING {
+        if before.complete() || (passed < READING && !amount.complete()) || passed <= 0.0 {
             return;
         }
         self.last = Some((now, amount));
@@ -268,6 +273,7 @@ impl Transfer<'_> {
                 let speed = self.speed;
                 format!("{} in {}", size(self.amount.bytes.0), time(speed.seconds())).into()
             }
+            State::Running if self.amount.complete() => "Finishing".into(),
             State::Running => match self.speed.left(self.amount) {
                 None => "Working out the time".into(),
                 Some(left) => format!("{}, {}", rate(self.speed.now()), time_left(left)).into(),
@@ -573,6 +579,15 @@ mod tests {
         // Bytes of an attempt that failed go back without a negative speed.
         speed.record(63.0, now(0), false);
         assert!(speed.now() >= 0.0 && speed.average() > 0.0);
+    }
+
+    #[test]
+    fn the_last_steps_do_not_slow_it_down() {
+        let mut speed = Speed::default();
+        for (now, done) in [(0.0, 0), (1.0, 100), (1.1, 110), (3.0, 110), (9.0, 110)] {
+            speed.record(now, amount((done / 110, 1), (done, 110)), false);
+        }
+        assert_eq!((speed.now().round(), speed.seconds()), (100.0, 1.1));
     }
 
     #[test]
