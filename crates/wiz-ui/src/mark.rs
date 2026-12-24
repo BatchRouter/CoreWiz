@@ -96,6 +96,7 @@ fn artwork(product: Product) -> [&'static [u8]; RESOLUTIONS.len()] {
         Product::DiskWiz => assets!("diskwiz"),
         Product::DocWiz => assets!("docwiz"),
         Product::ExeWiz => assets!("exewiz"),
+        Product::StoreWiz => assets!("storewiz"),
         Product::GrepWiz => assets!("grepwiz"),
         Product::HashWiz => assets!("hashwiz"),
         Product::McpWiz => assets!("mcpwiz"),
