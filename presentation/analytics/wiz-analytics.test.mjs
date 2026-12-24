@@ -177,7 +177,7 @@ test("the public product homepages and known DocWiz guides offer an equal opt-in
     "DiskWiz", "ApiWiz", "GrepWiz", "HashWiz", "WatchWiz", "BenchWiz", "TaskWiz", "DocWiz",
   ];
   const routes = [
-    ...["FileWiz", "KeyWiz", "ShellWiz", ...products].map(name => `/${name}/`),
+    ...["FileWiz", "KeyWiz", "ShellWiz", "StoreWiz", ...products].map(name => `/${name}/`),
     ...products.map(name => `/DocWiz/${name.toLowerCase()}/`),
   ];
   for (const route of routes) {
