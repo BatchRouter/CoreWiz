@@ -74,7 +74,7 @@ Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies 
 
 The workspace also carries instructions for product websites, README structure, accessibility, packaging and release verification. [Suite design guidance](AI/instructions/design.md) · [Development and releases](AI/instructions/README.md)
 
-CoreWiz 0.3.0 adds `Product::ExeWiz` and `Product::StoreWiz`. Update exhaustive matches on `wiz_ui::Product` to handle the new variants.
+CoreWiz 0.3.0 adds `Product::ExeWiz`, `Product::StoreWiz` and `Product::TaskWiz`. Update exhaustive matches on `wiz_ui::Product` to handle the new variants.
 
 ## Research and benchmarks
 
