@@ -15,6 +15,9 @@ use crate::CONTROL_HEIGHT;
 /// Width of the page sidebar.
 pub const SIDEBAR_WIDTH: f32 = 196.0;
 const CARD_RADIUS: u8 = 9;
+/// The name above a group of pages.
+const GROUP_HEIGHT: f32 = 20.0;
+const GROUP_TEXT: f32 = 11.5;
 
 /// One page of settings.
 #[derive(Clone, Copy, Debug)]
@@ -236,15 +239,11 @@ fn sidebar(
                             .filter(|page| visible.iter().any(|other| other.id == page.id))
                             .peekable();
                         if shown.peek().is_some() && !title.is_empty() {
-                            ui.add_space(8.0);
-                            ui.horizontal(|ui| {
-                                ui.add_space(12.0);
-                                ui.label(RichText::new(*title).small().color(palette.muted));
-                            });
+                            group_title(ui, title);
                         }
                         for page in shown {
                             let selected = state.selected(pages).is_some_and(|p| p.id == page.id);
-                            let item = nav_item(ui, page.title, selected);
+                            let item = nav_item(ui, page.title, selected, !title.is_empty());
                             if selected && (before != Some(page.id) || search.changed()) {
                                 item.scroll_to_me(None);
                             }
@@ -257,7 +256,43 @@ fn sidebar(
         });
 }
 
-fn nav_item(ui: &mut Ui, title: &str, selected: bool) -> Response {
+/// The name of a group of pages. It must not look like a page: it stands
+/// further out than the pages below it, is small and bold, and a line runs
+/// from it to the edge.
+fn group_title(ui: &mut Ui, title: &str) {
+    let palette = crate::palette(ui.ctx());
+    let above = if ui.cursor().top() > ui.max_rect().top() + 1.0 {
+        14.0
+    } else {
+        4.0
+    };
+    ui.add_space(above);
+    let size = vec2(ui.available_width(), GROUP_HEIGHT);
+    let (rect, response) = ui.allocate_exact_size(size, Sense::hover());
+    response.widget_info(|| WidgetInfo::labeled(WidgetType::Label, true, title));
+    if !ui.is_rect_visible(rect) {
+        return;
+    }
+    let painter = ui.painter();
+    let job = egui::text::LayoutJob {
+        wrap: egui::text::TextWrapping::truncate_at_width(rect.width() - 24.0),
+        ..egui::text::LayoutJob::simple_singleline(
+            title.to_owned(),
+            crate::fonts::font(ui.ctx(), GROUP_TEXT, crate::fonts::HEADING),
+            palette.muted,
+        )
+    };
+    let galley = painter.layout_job(job);
+    let at = rect.left_center() + vec2(4.0, -galley.size().y / 2.0);
+    let end = at.x + galley.size().x;
+    painter.galley(at, galley, palette.muted);
+    let line = Stroke::new(1.0_f32, palette.line);
+    painter.hline(end + 8.0..=rect.right() - 2.0, rect.center().y, line);
+}
+
+/// `grouped` pages are set in a little under the name of their group.
+fn nav_item(ui: &mut Ui, title: &str, selected: bool, grouped: bool) -> Response {
+    let inset = if grouped { 18.0 } else { 12.0 };
     let palette = crate::palette(ui.ctx());
     let (rect, response) =
         ui.allocate_exact_size(vec2(ui.available_width(), CONTROL_HEIGHT), Sense::click());
@@ -281,18 +316,15 @@ fn nav_item(ui: &mut Ui, title: &str, selected: bool) -> Response {
                 StrokeKind::Inside,
             );
         }
-        let color = if selected {
-            palette.text
-        } else {
-            palette.muted
-        };
+        // Pages can be chosen, so they are easier to see than the names above.
+        let color = palette.text;
         let font = egui::TextStyle::Body.resolve(ui.style());
         let job = egui::text::LayoutJob {
-            wrap: egui::text::TextWrapping::truncate_at_width(rect.width() - 18.0),
+            wrap: egui::text::TextWrapping::truncate_at_width(rect.width() - inset - 6.0),
             ..egui::text::LayoutJob::simple_singleline(title.to_owned(), font, color)
         };
         let galley = painter.layout_job(job);
-        let pos = rect.left_center() + vec2(12.0, -galley.size().y / 2.0);
+        let pos = rect.left_center() + vec2(inset, -galley.size().y / 2.0);
         painter.galley(pos, galley, color);
     }
     response.on_hover_text(title)
