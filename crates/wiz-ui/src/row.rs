@@ -5,7 +5,7 @@ use egui::{
     Widget, WidgetInfo, WidgetType, pos2, vec2,
 };
 
-use crate::control::{self, RADIUS};
+use crate::control::{self, RADIUS, Touch};
 use crate::icons::{self, Icon};
 use crate::{fonts, metrics, palette::blend};
 
@@ -110,14 +110,11 @@ impl<'a> Row<'a> {
         let palette = crate::palette(ui.ctx());
         let enabled = response.enabled();
         let near = self.clickable && enabled && response.contains_pointer();
+        let touch = Touch::of(ui, &response, near);
         let fill = if self.chosen {
             blend(palette.panel, palette.accent, 0.14)
-        } else if near && response.is_pointer_button_down_on() {
-            palette.active
-        } else if near {
-            palette.hover
         } else {
-            Color32::TRANSPARENT
+            touch.color(Color32::TRANSPARENT, palette.hover, palette.active)
         };
         ui.painter().rect_filled(rect, RADIUS, fill);
         if response.has_focus() {

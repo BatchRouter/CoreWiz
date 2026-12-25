@@ -7,11 +7,12 @@
 
 use egui::{
     Area, Color32, Context, CornerRadius, CursorIcon, Id, Order, Painter, PointerButton, Rect,
-    ResizeDirection, Response, Sense, Stroke, StrokeKind, Ui, Vec2, ViewportBuilder,
-    ViewportCommand, WidgetInfo, WidgetType, pos2, vec2,
+    ResizeDirection, Sense, Stroke, StrokeKind, Ui, Vec2, ViewportBuilder, ViewportCommand,
+    WidgetInfo, WidgetType, pos2, vec2,
 };
 
 use crate::Palette;
+use crate::motion::{self, Speed};
 
 /// Width of the three window buttons together.
 pub const CONTROLS_WIDTH: f32 = 3.0 * BUTTON.x + 2.0 * GAP;
@@ -112,7 +113,9 @@ pub fn controls(ui: &Ui, bar: Rect) {
         let id = ui.id().with(("wiz-window-button", index));
         let response = ui.interact(rect, id, Sense::click());
         response.widget_info(|| WidgetInfo::labeled(WidgetType::Button, true, label));
-        paint(ui.painter(), &response, control, &palette);
+        let near = response.hovered() || response.has_focus();
+        let near = motion::shown(ui.ctx(), id.with("near"), near, Speed::Small);
+        paint(ui.painter(), response.rect, near, control, &palette);
         if response.on_hover_text(label).clicked() {
             ui.send_viewport_cmd(match control {
                 Control::Minimize => ViewportCommand::Minimized(true),
@@ -124,23 +127,21 @@ pub fn controls(ui: &Ui, bar: Rect) {
     }
 }
 
-fn paint(painter: &Painter, response: &Response, control: Control, palette: &Palette) {
-    let active = response.hovered() || response.has_focus();
+/// `near` runs from 0 to 1 while the pointer comes and goes.
+fn paint(painter: &Painter, rect: Rect, near: f32, control: Control, palette: &Palette) {
     let mut color = palette.muted;
     if !in_use(painter.ctx()) {
         color = color.gamma_multiply(QUIET);
     }
-    if active {
-        let (fill, mark) = if matches!(control, Control::Close) {
-            (CLOSE, Color32::WHITE)
-        } else {
-            (palette.hover, palette.text)
-        };
-        painter.rect_filled(response.rect, 6.0, fill);
-        color = mark;
-    }
+    let (fill, mark) = if matches!(control, Control::Close) {
+        (CLOSE, Color32::WHITE)
+    } else {
+        (palette.hover, palette.text)
+    };
+    painter.rect_filled(rect, 6.0, fill.gamma_multiply(near));
+    let color = color.lerp_to_gamma(mark, near);
     let pen = Stroke::new(1.2_f32, color);
-    let icon = Rect::from_center_size(response.rect.center(), Vec2::splat(10.0));
+    let icon = Rect::from_center_size(rect.center(), Vec2::splat(10.0));
     match control {
         Control::Minimize => {
             painter.hline(icon.x_range(), icon.center().y, pen);

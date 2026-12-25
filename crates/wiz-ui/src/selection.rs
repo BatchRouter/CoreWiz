@@ -8,7 +8,7 @@ use egui::{
 };
 
 use crate::motion::{self, Speed};
-use crate::{CONTROL_HEIGHT, fonts, palette::blend};
+use crate::{CONTROL_HEIGHT, control::Touch, fonts, palette::blend};
 
 const MARK_HEIGHT: f32 = 18.0;
 const SWITCH_WIDTH: f32 = 34.0;
@@ -143,10 +143,11 @@ fn finish(
         });
     }
 
+    let touch = Touch::of(ui, &response, response.hovered());
     if !ui.is_rect_visible(rect) {
         return response;
     }
-    let colors = colors(ui, &response);
+    let colors = colors(ui, &response, touch);
     let painter = ui.painter().with_clip_rect(rect);
     if colors.row != Color32::TRANSPARENT {
         painter.rect_filled(rect, 6, colors.row);
@@ -217,7 +218,7 @@ struct Colors {
     text: Color32,
 }
 
-fn colors(ui: &Ui, response: &Response) -> Colors {
+fn colors(ui: &Ui, response: &Response, touch: Touch) -> Colors {
     let p = crate::palette(ui.ctx());
     let idle_outline = blend(p.line, p.muted, 0.45);
     if !response.enabled() {
@@ -231,28 +232,19 @@ fn colors(ui: &Ui, response: &Response) -> Colors {
             text: p.muted,
         };
     }
-    let (row, surface, line, accent) = if response.is_pointer_button_down_on() {
-        (
-            blend(p.panel, p.active, 0.68),
-            p.active,
-            p.accent,
-            blend(p.accent, p.ink, 0.12),
-        )
-    } else if response.hovered() {
-        (
-            blend(p.panel, p.hover, 0.48),
-            p.surface,
-            blend(p.line, p.accent, 0.54),
-            blend(p.accent, Color32::WHITE, 0.10),
-        )
-    } else {
-        (Color32::TRANSPARENT, p.bg, idle_outline, p.accent)
-    };
     Colors {
-        row,
-        surface,
-        line,
-        accent,
+        row: touch.color(
+            Color32::TRANSPARENT,
+            blend(p.panel, p.hover, 0.48),
+            blend(p.panel, p.active, 0.68),
+        ),
+        surface: touch.color(p.bg, p.surface, p.active),
+        line: touch.color(idle_outline, blend(p.line, p.accent, 0.54), p.accent),
+        accent: touch.color(
+            p.accent,
+            blend(p.accent, Color32::WHITE, 0.10),
+            blend(p.accent, p.ink, 0.12),
+        ),
         ink: p.ink,
         thumb: p.muted,
         text: p.text,

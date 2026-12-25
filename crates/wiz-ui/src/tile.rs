@@ -1,12 +1,13 @@
 //! A square button that is on or off, as in quick settings.
 
 use egui::{
-    CornerRadius, Rect, Response, Sense, Stroke, StrokeKind, Ui, Vec2, WidgetInfo, WidgetType,
-    pos2, vec2,
+    Color32, CornerRadius, Rect, Response, Sense, Stroke, StrokeKind, Ui, Vec2, WidgetInfo,
+    WidgetType, pos2, vec2,
 };
 
-use crate::control::{self, PANEL_RADIUS, RADIUS};
+use crate::control::{self, PANEL_RADIUS, RADIUS, Touch};
 use crate::icons::{self, Icon};
+use crate::motion::{self, Speed};
 use crate::{fonts, metrics, palette::blend};
 
 const SIZE: f32 = 96.0;
@@ -74,34 +75,23 @@ impl<'a> Tile<'a> {
         response.widget_info(|| WidgetInfo::selected(WidgetType::Button, enabled, on, self.name));
 
         let palette = crate::palette(ui.ctx());
-        let held = enabled && response.is_pointer_button_down_on();
-        let near = enabled && (response.hovered() || response.has_focus());
-        let rest = if on { palette.accent } else { palette.surface };
-        let fill = if !enabled {
-            blend(palette.surface, palette.accent, if on { 0.18 } else { 0.0 })
-        } else if held {
-            if on {
-                blend(palette.accent, palette.ink, 0.12)
-            } else {
-                palette.active
-            }
-        } else if near {
-            if on {
-                blend(palette.accent, palette.text, 0.14)
-            } else {
-                palette.hover
-            }
+        let touch = Touch::of(ui, &response, response.hovered() || response.has_focus());
+        let lit = motion::shown(ui.ctx(), response.id.with("on"), on, Speed::Small);
+        let (fill, color, outline) = if enabled {
+            let off = touch.color(palette.surface, palette.hover, palette.active);
+            let on = touch.color(
+                palette.accent,
+                blend(palette.accent, palette.text, 0.14),
+                blend(palette.accent, palette.ink, 0.12),
+            );
+            let fill = blend(off, on, lit);
+            let color = blend(palette.text, palette.ink, lit);
+            (fill, color, blend(palette.line, fill, lit))
         } else {
-            rest
+            let part = if on { 0.18 } else { 0.0 };
+            let fill = blend(palette.surface, palette.accent, part);
+            (fill, control::faded(&palette), palette.line)
         };
-        let color = if !enabled {
-            control::faded(&palette)
-        } else if on {
-            palette.ink
-        } else {
-            palette.text
-        };
-        let outline = if on && enabled { fill } else { palette.line };
         let painter = ui.painter();
         painter.rect(
             rect,
@@ -134,21 +124,16 @@ impl<'a> Tile<'a> {
             details
                 .widget_info(|| WidgetInfo::labeled(WidgetType::Button, details.enabled(), label));
             let near = enabled && (details.hovered() || details.has_focus());
-            if near {
-                let fill = if details.is_pointer_button_down_on() {
-                    palette.active
-                } else {
-                    palette.hover
-                };
-                ui.painter().rect_filled(strip.shrink(2.0), RADIUS, fill);
-            }
+            let touch = Touch::of(ui, &details, near);
+            let fill = touch.color(Color32::TRANSPARENT, palette.hover, palette.active);
+            ui.painter().rect_filled(strip.shrink(2.0), RADIUS, fill);
             ui.painter().hline(
                 strip.shrink(PAD).x_range(),
                 strip.top(),
                 Stroke::new(1.0_f32, blend(outline, color, 0.3)),
             );
             let mark = Rect::from_center_size(strip.center(), vec2(icons::SIZE, icons::SIZE));
-            let color = if near { palette.text } else { color };
+            let color = blend(color, palette.text, touch.near);
             icons::paint(ui.painter(), mark, Icon::ChevronRight, color, color);
             if details.has_focus() {
                 control::focus_ring(ui.painter(), strip.shrink(2.0), &palette);

@@ -9,9 +9,9 @@ use egui::{
     vec2,
 };
 
-use crate::control::{self, PANEL_RADIUS};
+use crate::control::{self, PANEL_RADIUS, Touch};
 use crate::icons::{self, Icon};
-use crate::{fonts, metrics};
+use crate::{fonts, metrics, palette::blend};
 
 const WIDTH: f32 = 152.0;
 const NARROWEST: f32 = 96.0;
@@ -128,6 +128,7 @@ fn picture(
     response.widget_info(|| {
         WidgetInfo::selected(WidgetType::RadioButton, enabled, selected, described)
     });
+    let touch = Touch::of(ui, &response, response.hovered() || response.has_focus());
     if !ui.is_rect_visible(rect) {
         return response;
     }
@@ -138,11 +139,11 @@ fn picture(
         .painter()
         .with_clip_rect(ui.clip_rect().intersect(picture));
     draw(&painter, picture);
-    let near = enabled && (response.hovered() || response.has_focus());
-    let (line, color) = match (selected, near) {
-        (true, _) => (2.0_f32, palette.accent),
-        (false, true) => (1.5, palette.muted),
-        (false, false) => (1.0, palette.line),
+    let (line, color) = if selected {
+        (2.0_f32, palette.accent)
+    } else {
+        let color = blend(palette.line, palette.muted, touch.near);
+        (1.0 + 0.5 * touch.near, color)
     };
     ui.painter().rect_stroke(
         frame,
@@ -153,10 +154,10 @@ fn picture(
     if response.has_focus() {
         control::focus_ring(ui.painter(), frame, &palette);
     }
-    let color = match (enabled, selected || near) {
+    let color = match (enabled, selected) {
         (false, _) => control::faded(&palette),
         (true, true) => palette.text,
-        (true, false) => palette.muted,
+        (true, false) => blend(palette.muted, palette.text, touch.near),
     };
     let galley = written(ui, name, width, selected);
     let elided = galley.elided;

@@ -6,11 +6,11 @@
 
 use egui::{
     Align, CornerRadius, Event, Frame, Key, KeyboardShortcut, Layout, Margin, ModifierNames,
-    Modifiers, Rect, Response, RichText, Sense, Stroke, StrokeKind, Ui, WidgetInfo, WidgetType,
-    vec2,
+    Modifiers, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui, WidgetInfo,
+    WidgetType, vec2,
 };
 
-use crate::CONTROL_HEIGHT;
+use crate::{CONTROL_HEIGHT, control::Touch, motion::Speed};
 
 /// Width of the page sidebar.
 pub const SIDEBAR_WIDTH: f32 = 196.0;
@@ -233,6 +233,10 @@ fn sidebar(
                 .id_salt("wiz_settings_navigation")
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
+                    let corner = ui.max_rect().min.to_vec2();
+                    // Its place is only known below, and it is under the names.
+                    let mark = ui.painter().add(Shape::Noop);
+                    let mut chosen = None;
                     for (title, group) in groups {
                         let mut shown = group
                             .iter()
@@ -244,6 +248,9 @@ fn sidebar(
                         for page in shown {
                             let selected = state.selected(pages).is_some_and(|p| p.id == page.id);
                             let item = nav_item(ui, page.title, selected, !title.is_empty());
+                            if selected {
+                                chosen = Some(item.rect);
+                            }
                             if selected && (before != Some(page.id) || search.changed()) {
                                 item.scroll_to_me(None);
                             }
@@ -252,8 +259,25 @@ fn sidebar(
                             }
                         }
                     }
+                    if let Some(place) = chosen {
+                        // Counted from the corner, so that it does not lag
+                        // behind when the list scrolls.
+                        let place = place.translate(-corner);
+                        let id = ui.id().with("wiz_settings_mark");
+                        let place = crate::motion::rect(ui.ctx(), id, place, Speed::Panel);
+                        ui.painter()
+                            .set(mark, nav_mark(place.translate(corner), &palette));
+                    }
                 });
         });
+}
+
+fn nav_mark(rect: Rect, palette: &crate::Palette) -> Shape {
+    let bar = Rect::from_min_size(rect.min + vec2(0.0, 7.0), vec2(3.0, rect.height() - 14.0));
+    Shape::Vec(vec![
+        Shape::rect_filled(rect, 7, palette.active),
+        Shape::rect_filled(bar, 2, palette.accent),
+    ])
 }
 
 /// The name of a group of pages. It must not look like a page: it stands
@@ -298,16 +322,10 @@ fn nav_item(ui: &mut Ui, title: &str, selected: bool, grouped: bool) -> Response
         ui.allocate_exact_size(vec2(ui.available_width(), CONTROL_HEIGHT), Sense::click());
     response
         .widget_info(|| WidgetInfo::selected(WidgetType::SelectableLabel, true, selected, title));
+    let touch = Touch::of(ui, &response, response.hovered() && !selected);
     if ui.is_rect_visible(rect) {
         let painter = ui.painter();
-        if selected {
-            painter.rect_filled(rect, 7, palette.active);
-            let bar =
-                Rect::from_min_size(rect.min + vec2(0.0, 7.0), vec2(3.0, rect.height() - 14.0));
-            painter.rect_filled(bar, 2, palette.accent);
-        } else if response.hovered() {
-            painter.rect_filled(rect, 7, palette.surface);
-        }
+        painter.rect_filled(rect, 7, palette.surface.gamma_multiply(touch.near));
         if response.has_focus() {
             painter.rect_stroke(
                 rect,
