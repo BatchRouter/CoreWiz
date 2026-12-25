@@ -176,6 +176,7 @@ pub mod motion;
 pub mod palette;
 pub mod pictures;
 pub mod progress;
+pub mod raster;
 pub mod row;
 pub mod selection;
 pub mod settings;
