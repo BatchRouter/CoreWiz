@@ -2,7 +2,7 @@
 
 use egui::{Rect, Response, Sense, Ui, WidgetInfo, WidgetType, pos2, vec2};
 
-use crate::{control, motion, palette::blend, transfer};
+use crate::{motion, palette::blend, transfer};
 
 /// As high as [`transfer::bar`].
 const HEIGHT: f32 = 8.0;
