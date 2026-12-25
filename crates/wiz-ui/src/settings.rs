@@ -407,12 +407,26 @@ pub fn shortcut_recorder(
                         modifiers,
                         ..
                     } => Some((*key, *modifiers)),
+                    // Presses of these come as the commands they stand for.
+                    Event::Copy => Some((Key::C, held)),
+                    Event::Cut => Some((Key::X, held)),
+                    Event::Paste(_) => Some((Key::V, held)),
+                    // With nothing to paste, only the release comes.
+                    Event::Key {
+                        key: Key::V,
+                        pressed: false,
+                        modifiers,
+                        ..
+                    } if modifiers.command => Some((Key::V, *modifiers)),
                     _ => None,
                 })
                 .collect();
-            input
-                .events
-                .retain(|event| !matches!(event, Event::Key { .. } | Event::Text(_)));
+            input.events.retain(|event| {
+                !matches!(
+                    event,
+                    Event::Key { .. } | Event::Text(_) | Event::Copy | Event::Cut | Event::Paste(_)
+                )
+            });
             keys
         });
         for (key, modifiers) in events {
@@ -526,6 +540,41 @@ mod tests {
                 .id,
             "storage"
         );
+    }
+
+    #[test]
+    fn copy_cut_and_paste_can_be_recorded() {
+        let released = Event::Key {
+            key: Key::V,
+            physical_key: None,
+            pressed: false,
+            repeat: false,
+            modifiers: Modifiers::COMMAND,
+        };
+        for (event, key) in [
+            (Event::Copy, Key::C),
+            (Event::Cut, Key::X),
+            (Event::Paste("text".into()), Key::V),
+            (released, Key::V),
+        ] {
+            let context = egui::Context::default();
+            let mut recorder = ShortcutRecorder { recording: true };
+            let mut frame = |events| {
+                let mut result = None;
+                let input = egui::RawInput {
+                    modifiers: Modifiers::COMMAND,
+                    events,
+                    ..Default::default()
+                };
+                let _ = context.run_ui(input, |ui| {
+                    result = result.or(shortcut_recorder(ui, &mut recorder, "", true));
+                });
+                result
+            };
+            assert_eq!(frame(vec![]), None);
+            let expected = KeyboardShortcut::new(Modifiers::COMMAND, key);
+            assert_eq!(frame(vec![event]), Some(Recording::Recorded(expected)));
+        }
     }
 
     #[test]

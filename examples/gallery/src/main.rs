@@ -1,9 +1,11 @@
 //! The shared controls and movements of `wiz-ui` in one window.
 use eframe::egui::{self, Align2, Color32, FontId, Rect, Sense, Ui, ViewportBuilder, pos2, vec2};
 use wiz_ui::{
-    Button, Header, Icon, Product, Role,
+    Button, Header, Icon, Product, Role, Slider,
     motion::{self, Speed},
-    selection, window,
+    selection,
+    transfer::{self, Action, Amount, State, Transfer},
+    window,
 };
 
 const PRODUCT: Product = Product::CoreWiz;
@@ -12,6 +14,7 @@ const PRODUCT: Product = Product::CoreWiz;
 enum Page {
     Controls,
     Motion,
+    Transfer,
 }
 
 struct Gallery {
@@ -20,12 +23,80 @@ struct Gallery {
     animations: bool,
     text: String,
     on: bool,
+    level: u32,
+    balance: i32,
     choice: usize,
     // The things that move.
     open: bool,
     panel: bool,
     place: usize,
     order: Vec<usize>,
+    copy: Copy,
+}
+
+/// A copy that only exists in the gallery.
+struct Copy {
+    bytes: f64,
+    speed: transfer::Speed,
+    state: State,
+    details: bool,
+}
+
+const COPY_FILES: u64 = 1204;
+const COPY_BYTES: u64 = 9_400_000_000;
+
+impl Copy {
+    fn new() -> Self {
+        Self {
+            bytes: 0.,
+            speed: transfer::Speed::default(),
+            state: State::Running,
+            details: true,
+        }
+    }
+
+    fn show(&mut self, ui: &mut Ui) {
+        let (now, passed) = ui.input(|input| (input.time, f64::from(input.stable_dt.min(0.1))));
+        if self.state == State::Running {
+            // Large files are fast, small ones slow it down.
+            let speed = 3.2e8 + 1.4e8 * (now * 0.7).sin() + 0.6e8 * (now * 3.1).sin();
+            self.bytes = (self.bytes + speed * passed).min(COPY_BYTES as f64);
+            if self.bytes >= COPY_BYTES as f64 {
+                self.state = State::Done;
+            }
+            ui.request_repaint_after(std::time::Duration::from_millis(50));
+        }
+        let part = self.bytes / COPY_BYTES as f64;
+        let files = (part * COPY_FILES as f64) as u64;
+        let amount = Amount {
+            files: (files, COPY_FILES),
+            bytes: (self.bytes as u64, COPY_BYTES),
+        };
+        self.speed.record(now, amount, self.state != State::Running);
+        ui.set_max_width(560.);
+        let current = format!("Photos/Summer/IMG_{:04}.jpeg", 2000 + files);
+        let failed = self.state == State::Failed;
+        let transfer = Transfer {
+            title: if self.state == State::Done {
+                "Copied 1,204 files"
+            } else {
+                "Copying 1,204 files"
+            },
+            places: "From Pictures to Backup",
+            current: if failed { "You stopped it." } else { &current },
+            amount,
+            speed: &self.speed,
+            state: self.state,
+            can_pause: true,
+        };
+        match transfer.show(ui, &mut self.details) {
+            Some(Action::Pause) => self.state = State::Paused,
+            Some(Action::Resume) => self.state = State::Running,
+            Some(Action::Stop) => self.state = State::Failed,
+            Some(Action::Close) => *self = Self::new(),
+            None => {}
+        }
+    }
 }
 
 impl Gallery {
@@ -36,11 +107,14 @@ impl Gallery {
             animations: true,
             text: "Some text".into(),
             on: true,
+            level: 30,
+            balance: 40,
             choice: 0,
             open: false,
             panel: true,
             place: 0,
             order: (0..5).collect(),
+            copy: Copy::new(),
         }
     }
 
@@ -69,6 +143,17 @@ impl Gallery {
                     selection::radio_value(ui, &mut self.choice, 0, "One");
                     selection::radio_value(ui, &mut self.choice, 1, "Two");
                     selection::switch(ui, &mut self.on, "Switch");
+                });
+            });
+        }
+        ui.add_space(16.);
+        ui.heading("Sliders");
+        for enabled in [true, false] {
+            ui.add_enabled_ui(enabled, |ui| {
+                ui.horizontal(|ui| {
+                    ui.add(Slider::new(&mut self.level, 0..=100).unit(" %"));
+                    ui.add_space(24.);
+                    ui.add(Slider::new(&mut self.balance, -100..=100).origin(0.));
                 });
             });
         }
@@ -181,7 +266,11 @@ impl eframe::App for Gallery {
             .window()
             .show_inside(root, |bar| {
                 bar.leading(|ui| {
-                    for (page, label) in [(Page::Controls, "Controls"), (Page::Motion, "Motion")] {
+                    for (page, label) in [
+                        (Page::Controls, "Controls"),
+                        (Page::Motion, "Motion"),
+                        (Page::Transfer, "Transfer"),
+                    ] {
                         let role = Role::Tab {
                             selected: self.page == page,
                         };
@@ -207,6 +296,7 @@ impl eframe::App for Gallery {
             egui::ScrollArea::vertical().show(ui, |ui| match self.page {
                 Page::Controls => self.controls(ui),
                 Page::Motion => self.motion(ui),
+                Page::Transfer => self.copy.show(ui),
             });
         });
         window::edges(root);
@@ -216,6 +306,7 @@ impl eframe::App for Gallery {
 fn main() -> eframe::Result {
     let page = match std::env::args().nth(1).as_deref() {
         Some("motion") => Page::Motion,
+        Some("transfer") => Page::Transfer,
         _ => Page::Controls,
     };
     let viewport = window::frameless(ViewportBuilder::default())

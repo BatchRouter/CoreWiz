@@ -353,6 +353,12 @@
           "type": "TechArticle",
           "body": ["Open and build .ewz packages"]
         },
+        "storewiz/index.html": {
+          "title": "StoreWiz | Find, install and update apps | DocWiz",
+          "description": "Browse a public library of .ewz apps, install one with a click and keep it up to date on Windows, macOS and Linux.",
+          "type": "TechArticle",
+          "body": ["Find, install and update apps"]
+        },
         "docwiz/index.html": {
           "title": "DocWiz | Search the Wiz manuals online or offline | DocWiz",
           "description": "Find a working example, check a command or download the guides for a computer without internet access.",

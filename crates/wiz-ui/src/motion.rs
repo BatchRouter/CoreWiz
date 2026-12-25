@@ -22,6 +22,8 @@ pub const LENGTH: f32 = 0.09;
 /// How long a movement takes. What leaves is gone in two thirds of the time.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Speed {
+    /// At once, for what follows the pointer.
+    None,
     /// Marks, switches and presses: 80 ms.
     Small,
     /// Panels, menus and rows: 120 ms.
@@ -33,6 +35,7 @@ pub enum Speed {
 impl Speed {
     fn seconds(self, context: &Context) -> f32 {
         let seconds = match self {
+            Self::None => 0.0,
             Self::Small => 0.08,
             Self::Panel => 0.12,
             Self::Large => 0.16,
