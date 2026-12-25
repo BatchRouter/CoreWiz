@@ -136,6 +136,7 @@ PREVIEWS = {
     for name in ("ShellWiz", "FileWiz", "KeyWiz")
 }
 PREVIEWS["ExeWiz"] = Project("ExeWiz", "exewiz.svg", f"{PAGES}/DocWiz/exewiz/", "Download", "download")
+PREVIEWS["StoreWiz"] = Project("StoreWiz", "storewiz.svg", f"{GITHUB}/StoreWiz#readme", "Install", "install")
 
 
 NAV_DESTINATIONS = {
