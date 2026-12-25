@@ -22,8 +22,8 @@ const GAP: f32 = 2.0;
 const EDGE: f32 = 5.0;
 const CORNER: f32 = 12.0;
 const CLOSE: Color32 = Color32::from_rgb(200, 48, 44);
-/// How strong the mark and the buttons are while another window is in use.
-pub(crate) const QUIET: f32 = 0.6;
+/// How strong the mark, name and buttons are while another window is in use.
+pub(crate) const QUIET: f32 = 0.65;
 
 /// Whether this is the window that gets what is typed.
 pub(crate) fn in_use(ctx: &Context) -> bool {
@@ -445,7 +445,7 @@ mod tests {
         crate::configure_product_local(&context, Product::ShellWiz);
         let palette = crate::palette(&context);
         let quiet = palette.muted.gamma_multiply(QUIET);
-        assert_eq!(colors(false), [palette.muted, palette.line, quiet]);
+        assert_eq!(colors(false), [quiet, palette.line, quiet]);
         let line = outline(&palette, true);
         assert_ne!(line, palette.line);
         assert_eq!(colors(true), [palette.text, line, palette.muted]);

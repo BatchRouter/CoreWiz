@@ -169,6 +169,11 @@ impl<'a> Header<'a> {
                 }
                 let name = self.title.unwrap_or(self.product.name());
                 let quiet = self.window && !crate::window::in_use(ui.ctx());
+                let color = if quiet {
+                    palette.muted.gamma_multiply(crate::window::QUIET)
+                } else {
+                    palette.text
+                };
                 ui.scope(|ui| {
                     if quiet {
                         ui.set_opacity(crate::window::QUIET);
@@ -184,7 +189,7 @@ impl<'a> Header<'a> {
                     ui.add_space(4.0);
                     let name = crate::fonts::weight(ui.ctx(), name, crate::fonts::BRAND)
                         .size(18.0)
-                        .color(if quiet { palette.muted } else { palette.text });
+                        .color(color);
                     // The name of a document can be longer than the window is wide.
                     ui.add(Label::new(name).truncate());
                 }
