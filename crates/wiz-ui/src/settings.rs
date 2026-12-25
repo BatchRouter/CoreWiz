@@ -732,11 +732,11 @@ mod tests {
         let pages: Vec<_> = ids.iter().map(|id| page(id)).collect();
         let context = crate::control::testing::context();
         let mut at = 0.0;
-        let mut top = |id: &str| {
+        let mut top = |id: &str, frames: usize, time: f64| {
             let mut state = SettingsState::on_page(id);
             let mut found = None;
-            for _ in 0..40 {
-                at += 0.1;
+            for _ in 0..frames {
+                at += time;
                 let input = egui::RawInput {
                     time: Some(at),
                     screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(700.0, 500.0))),
@@ -754,7 +754,13 @@ mod tests {
             found.expect("the mark is drawn")
         };
         for id in ["page 39", "page 0", "page 20"] {
-            let top = top(id);
+            let top = top(id, 40, 0.1);
+            assert!((40.0..460.0).contains(&top), "{id} at {top}");
+        }
+        // Without animations it is there at once.
+        crate::motion::set(&context, false);
+        for id in ["page 39", "page 0"] {
+            let top = top(id, 3, 0.01);
             assert!((40.0..460.0).contains(&top), "{id} at {top}");
         }
     }
