@@ -13,7 +13,7 @@ use std::hash::Hash;
 
 use egui::{
     Color32, Context, Id, Rect, Response, Ui, UiBuilder, Vec2, ViewportId, emath::TSTransform,
-    pos2, vec2,
+    pos2, style::ScrollAnimation, vec2,
 };
 
 /// The value of [`egui::Style::animation_time`] unless the person turned
@@ -48,6 +48,23 @@ impl Speed {
 /// Whether things move at all.
 pub fn on(context: &Context) -> bool {
     context.global_style().animation_time > 0.0
+}
+
+/// Lets things move or not, also when a list scrolls to something by itself.
+/// Cheap enough for every frame.
+pub fn set(context: &Context, on: bool) {
+    let (length, scroll) = if on {
+        (LENGTH, ScrollAnimation::default())
+    } else {
+        (0.0, ScrollAnimation::none())
+    };
+    let style = context.global_style();
+    if style.animation_time != length || style.scroll_animation != scroll {
+        context.all_styles_mut(|style| {
+            style.animation_time = length;
+            style.scroll_animation = scroll;
+        });
+    }
 }
 
 #[derive(Clone, Copy)]

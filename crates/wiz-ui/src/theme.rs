@@ -75,8 +75,7 @@ fn still_path(theme: &Path) -> PathBuf {
 
 fn set_animations(context: &Context, on: bool) {
     context.data_mut(|data| data.insert_temp(animations_id(), on));
-    let length = if on { crate::motion::LENGTH } else { 0.0 };
-    context.all_styles_mut(|style| style.animation_time = length);
+    crate::motion::set(context, on);
 }
 
 fn animations_id() -> Id {
