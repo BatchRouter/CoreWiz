@@ -1,8 +1,12 @@
 //! Choices that show with a small drawing what they do.
 
+use std::sync::Arc;
+
 use egui::{
-    CornerRadius, Painter, Rect, Response, Sense, Stroke, StrokeKind, Ui, Vec2, WidgetInfo,
-    WidgetType, pos2, vec2,
+    Align, Color32, CornerRadius, Galley, Painter, Rect, Response, Sense, Stroke, StrokeKind, Ui,
+    Vec2, WidgetInfo, WidgetType, pos2,
+    text::{LayoutJob, TextWrapping},
+    vec2,
 };
 
 use crate::control::{self, PANEL_RADIUS};
@@ -13,6 +17,8 @@ const WIDTH: f32 = 152.0;
 const NARROWEST: f32 = 96.0;
 const NAME: f32 = 28.0;
 const BETWEEN: f32 = 12.0;
+/// The check mark before the name of the chosen one, with its space.
+const MARK: f32 = icons::SIZE + 4.0;
 /// The space between a picture and the outline of the chosen one.
 const RIM: f32 = 3.0;
 
@@ -47,6 +53,12 @@ pub fn pictures<T: PartialEq + Clone>(
 ) -> Response {
     let mut chosen = None;
     let width = width(ui.available_width(), choices.len());
+    // As much room for each name as the longest one takes when it is chosen.
+    let names = choices.iter().map(|(_, name)| {
+        let name = written(ui, name, width, true);
+        name.size().y + NAME - name.rows.first().map_or(0.0, |row| row.height())
+    });
+    let names = names.fold(NAME, f32::max).ceil();
     let mut response = ui
         .scope(|ui| {
             ui.spacing_mut().item_spacing = Vec2::splat(BETWEEN);
@@ -55,8 +67,8 @@ pub fn pictures<T: PartialEq + Clone>(
                     let selected = choice == value;
                     let described = format!("{label}: {name}");
                     let paint = |painter: &Painter, picture| draw(painter, picture, choice);
-                    if picture(ui, width, (name, &described), selected, paint).clicked()
-                        && !selected
+                    let size = vec2(width, names);
+                    if picture(ui, size, (name, &described), selected, paint).clicked() && !selected
                     {
                         chosen = Some(choice.clone());
                     }
@@ -83,15 +95,35 @@ fn width(available: f32, count: usize) -> f32 {
     .floor()
 }
 
+/// A name below its picture. It takes a second line when it has to.
+fn written(ui: &Ui, name: &str, width: f32, selected: bool) -> Arc<Galley> {
+    let (mark, weight) = if selected {
+        (MARK, fonts::LABEL)
+    } else {
+        (0.0, fonts::REGULAR)
+    };
+    let font = fonts::font(ui.ctx(), metrics::CAPTION, weight);
+    let width = (width - mark).max(0.0);
+    let mut job = LayoutJob::simple(name.to_owned(), font, Color32::PLACEHOLDER, width);
+    job.halign = Align::Center;
+    job.wrap = TextWrapping {
+        max_width: width,
+        max_rows: 2,
+        ..TextWrapping::default()
+    };
+    ui.painter().layout_job(job)
+}
+
+/// `size` is the width, and the height of the name below.
 fn picture(
     ui: &mut Ui,
-    width: f32,
+    Vec2 { x: width, y: below }: Vec2,
     (name, described): (&str, &str),
     selected: bool,
     draw: impl FnOnce(&Painter, Rect),
 ) -> Response {
     let height = (width * SHAPE).round();
-    let (rect, response) = ui.allocate_exact_size(vec2(width, height + NAME), Sense::click());
+    let (rect, response) = ui.allocate_exact_size(vec2(width, height + below), Sense::click());
     let enabled = response.enabled();
     response.widget_info(|| {
         WidgetInfo::selected(WidgetType::RadioButton, enabled, selected, described)
@@ -126,18 +158,14 @@ fn picture(
         (true, true) => palette.text,
         (true, false) => palette.muted,
     };
-    let mark = if selected { icons::SIZE + 4.0 } else { 0.0 };
-    let weight = if selected {
-        fonts::LABEL
-    } else {
-        fonts::REGULAR
-    };
-    let galley = control::line(ui, name, metrics::CAPTION, weight, width - mark);
+    let galley = written(ui, name, width, selected);
     let elided = galley.elided;
-    let middle = rect.bottom() - NAME * 0.5 + 1.0;
-    let left = rect.center().x - (galley.size().x + mark) * 0.5;
+    let row = galley.rows.first().map_or(0.0, |row| row.height());
+    let middle = frame.bottom() + NAME * 0.5 + 1.0;
+    let center = rect.center().x + if selected { MARK * 0.5 } else { 0.0 };
     if selected {
         let size = Vec2::splat(icons::SIZE);
+        let left = center - galley.size().x * 0.5 - MARK;
         let place = Rect::from_center_size(pos2(left + icons::SIZE * 0.5, middle), size);
         icons::paint(
             ui.painter(),
@@ -147,7 +175,7 @@ fn picture(
             palette.accent,
         );
     }
-    let at = pos2(left + mark, middle - galley.size().y * 0.5);
+    let at = pos2(center, middle - row * 0.5);
     ui.painter().galley(at, galley, color);
     if elided {
         crate::tooltip(response, name)
@@ -225,6 +253,29 @@ mod tests {
         assert!(rests(&context, |ui| {
             draw(ui, &mut value, &mut places);
         }));
+    }
+
+    #[test]
+    fn a_long_name_takes_two_lines_and_nothing_moves_when_it_is_chosen() {
+        let context = context();
+        let choices = [(0, "Short"), (1, "Icons and small pictures")];
+        let height = |value: u8, available: f32| {
+            let (response, _) = frame_at(&context, None, vec![], |ui| {
+                let mut value = value;
+                narrow(ui, available, |ui| {
+                    pictures(ui, "Show", &mut value, &choices, |_, _, _| {})
+                })
+            });
+            response.rect.height()
+        };
+        assert!(height(0, 220.0) > (104.0 * SHAPE).round() + NAME + 8.0);
+        assert_eq!(height(0, 220.0), height(1, 220.0));
+        frame(&context, vec![], |ui| {
+            let (one, two) = ("Short", "Icons and small pictures");
+            assert_eq!(written(ui, one, 104.0, true).rows.len(), 1);
+            let two = written(ui, two, 104.0, true);
+            assert_eq!((two.rows.len(), two.elided), (2, false));
+        });
     }
 
     #[test]
