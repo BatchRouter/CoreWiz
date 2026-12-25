@@ -6,7 +6,7 @@
 //! lets people resize it from every edge.
 
 use egui::{
-    Area, Color32, CornerRadius, CursorIcon, Id, Order, Painter, PointerButton, Rect,
+    Area, Color32, Context, CornerRadius, CursorIcon, Id, Order, Painter, PointerButton, Rect,
     ResizeDirection, Response, Sense, Stroke, StrokeKind, Ui, Vec2, ViewportBuilder,
     ViewportCommand, WidgetInfo, WidgetType, pos2, vec2,
 };
@@ -22,6 +22,23 @@ const GAP: f32 = 2.0;
 const EDGE: f32 = 5.0;
 const CORNER: f32 = 12.0;
 const CLOSE: Color32 = Color32::from_rgb(200, 48, 44);
+/// How strong the mark, name and buttons are while another window is in use.
+pub(crate) const QUIET: f32 = 0.65;
+
+/// Whether this is the window that gets what is typed.
+pub(crate) fn in_use(ctx: &Context) -> bool {
+    ctx.input(|input| input.focused)
+}
+
+/// The color of the line around a window. The one in use has a trace of the
+/// accent, so that it is easy to tell from the others.
+pub fn outline(palette: &Palette, in_use: bool) -> Color32 {
+    if in_use {
+        palette.line.lerp_to_gamma(palette.accent, 0.5)
+    } else {
+        palette.line
+    }
+}
 
 /// Leaves the system's title bar out. The app's header takes its place.
 pub fn frameless(builder: ViewportBuilder) -> ViewportBuilder {
@@ -110,6 +127,9 @@ pub fn controls(ui: &Ui, bar: Rect) {
 fn paint(painter: &Painter, response: &Response, control: Control, palette: &Palette) {
     let active = response.hovered() || response.has_focus();
     let mut color = palette.muted;
+    if !in_use(painter.ctx()) {
+        color = color.gamma_multiply(QUIET);
+    }
     if active {
         let (fill, mark) = if matches!(control, Control::Close) {
             (CLOSE, Color32::WHITE)
@@ -167,7 +187,7 @@ pub fn edges(ui: &Ui) {
         .rect_stroke(
             window,
             CornerRadius::ZERO,
-            Stroke::new(1.0_f32, palette.line),
+            Stroke::new(1.0_f32, outline(&palette, in_use(ui.ctx()))),
             StrokeKind::Inside,
         );
     for (index, (rect, direction, cursor)) in zones(window).into_iter().enumerate() {
@@ -245,7 +265,7 @@ fn zones(window: Rect) -> [(Rect, ResizeDirection, CursorIcon); 8] {
 mod tests {
     use super::*;
     use crate::{Header, Product};
-    use egui::{Context, Event, Modifiers, Pos2, RawInput};
+    use egui::{Event, Modifiers, Pos2, RawInput};
 
     const SIZE: Vec2 = vec2(800.0, 500.0);
 
@@ -384,6 +404,51 @@ mod tests {
         window.press(empty, true);
         window.frame(vec![Event::PointerMoved(empty + vec2(20.0, 4.0))]);
         assert_eq!(window.click(button(2.0)), [ViewportCommand::Close]);
+    }
+
+    /// The colors of the name, the line around the window and the minimize button.
+    fn colors(focused: bool) -> [Color32; 3] {
+        let context = Context::default();
+        crate::configure_product_local(&context, Product::ShellWiz);
+        let input = RawInput {
+            screen_rect: Some(Rect::from_min_size(Pos2::ZERO, SIZE)),
+            focused,
+            ..RawInput::default()
+        };
+        let output = context.run_ui(input, |ui| {
+            Header::new(Product::ShellWiz)
+                .window()
+                .show_inside(ui, |_| {});
+        });
+        let shapes = output.shapes.iter().map(|clipped| &clipped.shape);
+        let mut found = [Color32::PLACEHOLDER; 3];
+        for shape in shapes {
+            match shape {
+                egui::Shape::Text(text) => found[0] = text.galley.job.sections[0].format.color,
+                egui::Shape::Rect(rect) if rect.rect.size() == SIZE && !rect.stroke.is_empty() => {
+                    found[1] = rect.stroke.color;
+                }
+                egui::Shape::LineSegment { points, stroke }
+                    if points[0].x > SIZE.x - 140.0 && points[1].x < SIZE.x - 85.0 =>
+                {
+                    found[2] = stroke.color;
+                }
+                _ => {}
+            }
+        }
+        found
+    }
+
+    #[test]
+    fn the_window_in_use_stands_out() {
+        let context = Context::default();
+        crate::configure_product_local(&context, Product::ShellWiz);
+        let palette = crate::palette(&context);
+        let quiet = palette.muted.gamma_multiply(QUIET);
+        assert_eq!(colors(false), [quiet, palette.line, quiet]);
+        let line = outline(&palette, true);
+        assert_ne!(line, palette.line);
+        assert_eq!(colors(true), [palette.text, line, palette.muted]);
     }
 
     #[test]
