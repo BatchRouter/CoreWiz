@@ -106,6 +106,8 @@ fn style(palette: &Palette) -> egui::Style {
     style.spacing.item_spacing = vec2(metrics::GAP, metrics::GAP);
     style.spacing.button_padding = vec2(metrics::ACTION_PADDING, 7.0);
     style.spacing.interact_size.y = CONTROL_HEIGHT;
+    style.spacing.tooltip_width = tooltip::MAX_WIDTH;
+    style.interaction.tooltip_delay = tooltip::DELAY;
     style
         .text_styles
         .insert(egui::TextStyle::Body, FontId::proportional(metrics::BODY));
@@ -162,23 +164,44 @@ pub fn activity_bar(ui: &mut egui::Ui) {
 }
 
 pub mod button;
+mod control;
+pub mod dialog;
+pub mod dropdown;
+pub mod empty;
 pub mod fonts;
 pub mod header;
 pub mod icons;
 pub mod mark;
 pub mod motion;
 pub mod palette;
+pub mod pictures;
+pub mod progress;
+pub mod row;
 pub mod selection;
 pub mod settings;
 pub mod slider;
+pub mod tabs;
 pub mod theme;
+pub mod tile;
+pub mod toast;
+pub mod tooltip;
 pub mod transfer;
 pub mod window;
 
 pub use button::{Button, Role};
+pub use dialog::Dialog;
+pub use dropdown::{Dropdown, dropdown};
+pub use empty::Empty;
 pub use header::{Header, HeaderBar};
 pub use icons::Icon;
 pub use palette::{Palette, Product};
+pub use pictures::pictures;
+pub use progress::{progress, progress_failed, working};
+pub use row::Row;
 pub use selection::{checkbox, radio_value, switch, switch_at};
 pub use slider::Slider;
+pub use tabs::tabs;
+pub use tile::{Tile, TileResponse};
+pub use toast::{Toast, Toasts};
+pub use tooltip::tooltip;
 pub use window::frameless;

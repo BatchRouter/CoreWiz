@@ -9,12 +9,11 @@ use egui::{
     WidgetInfo, WidgetType, vec2,
 };
 
+use crate::control::{ICON_PADDING, RADIUS, focus_ring};
 use crate::icons::{self, Icon};
 use crate::palette::{Palette, blend};
 
-const RADIUS: u8 = 7;
 const PADDING: f32 = crate::metrics::ACTION_PADDING;
-const ICON_PADDING: f32 = 10.0;
 const GAP: f32 = crate::metrics::GAP;
 const CHEVRON: f32 = 14.0;
 
@@ -104,7 +103,7 @@ fn colors(palette: &Palette, role: Role, response: &Response) -> Colors {
     let pressed = enabled && response.is_pointer_button_down_on();
     let none = Stroke::NONE;
     if !enabled {
-        let text = blend(palette.muted, palette.panel, 0.45);
+        let text = crate::control::faded(palette);
         return Colors {
             fill: match role {
                 Role::Primary => blend(palette.surface, palette.accent, 0.18),
@@ -229,12 +228,7 @@ impl Widget for Button<'_> {
                 StrokeKind::Inside,
             );
             if response.has_focus() {
-                painter.rect_stroke(
-                    rect.expand(1.0),
-                    CornerRadius::same(RADIUS + 1),
-                    Stroke::new(1.5_f32, palette.accent),
-                    StrokeKind::Outside,
-                );
+                focus_ring(painter, rect, &palette);
             }
             let mut x = rect.left()
                 + match (&galley, self.icon) {
@@ -272,10 +266,10 @@ impl Widget for Button<'_> {
                 );
             }
         }
-        if self.show_label {
+        if self.show_label || !response.enabled() {
             response
         } else {
-            response.on_hover_text(label)
+            crate::tooltip(response, label)
         }
     }
 }
