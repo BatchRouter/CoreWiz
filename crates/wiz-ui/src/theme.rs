@@ -244,6 +244,9 @@ fn set_palette(context: &Context, fallback: Product, selected: Option<Product>) 
         crate::set_palette_colors(visuals, &palette);
         visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0_f32, palette.line);
         visuals.hyperlink_color = palette.accent;
+        // egui's own ones are a glaring red and orange.
+        visuals.error_fg_color = crate::palette::DANGER;
+        visuals.warn_fg_color = crate::palette::WARNING;
     });
     context.data_mut(|data| {
         data.insert_temp(crate::palette_id(), palette);
@@ -390,6 +393,26 @@ mod tests {
         fs::remove_file(&marker).unwrap();
         check_next_frame(&app, Product::FileWiz, None);
         assert!(animations(&app));
+    }
+
+    #[test]
+    fn failures_and_warnings_can_be_read_in_every_app() {
+        fn light(color: egui::Color32) -> f32 {
+            let [red, green, blue, _] = egui::Rgba::from(color).to_array();
+            0.2126 * red + 0.7152 * green + 0.0722 * blue
+        }
+        let context = Context::default();
+        for product in Product::ALL {
+            crate::configure_product_local(&context, product);
+            let visuals = &context.global_style().visuals;
+            let palette = product.palette();
+            for color in [visuals.error_fg_color, visuals.warn_fg_color] {
+                for ground in [palette.bg, palette.panel] {
+                    let contrast = (light(color) + 0.05) / (light(ground) + 0.05);
+                    assert!(contrast >= 4.5, "{} {contrast}", product.name());
+                }
+            }
+        }
     }
 
     #[test]
