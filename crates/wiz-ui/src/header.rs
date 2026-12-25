@@ -174,7 +174,7 @@ impl<'a> Header<'a> {
                     }
                     Mark::App(picture) => app_mark(ui, name, picture),
                 }
-                if !compact {
+                if !compact && !name.trim().is_empty() {
                     ui.add_space(4.0);
                     let name = crate::fonts::weight(ui.ctx(), name, crate::fonts::BRAND)
                         .size(18.0)
@@ -257,7 +257,7 @@ mod tests {
     fn any_app_gets_a_header_with_its_name_and_letter() {
         assert_eq!(texts(700.0, "Notes"), ["N", "Notes"]);
         assert_eq!(texts(700.0, "élan"), ["É", "élan"]);
-        assert_eq!(texts(700.0, "  ")[0], "?");
+        assert_eq!(texts(700.0, "  "), ["?"]);
         assert_eq!(
             texts(250.0, "Notes"),
             ["N"],
