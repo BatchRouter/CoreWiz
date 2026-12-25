@@ -26,10 +26,12 @@ pub enum Product {
     ExeWiz,
     StoreWiz,
     TaskWiz,
+    BootWiz,
+    SortWiz,
 }
 
 impl Product {
-    pub const ALL: [Self; 20] = [
+    pub const ALL: [Self; 22] = [
         Self::CoreWiz,
         Self::ShellWiz,
         Self::StartWiz,
@@ -50,6 +52,8 @@ impl Product {
         Self::ExeWiz,
         Self::StoreWiz,
         Self::TaskWiz,
+        Self::BootWiz,
+        Self::SortWiz,
     ];
 
     /// The public product name.
@@ -75,6 +79,8 @@ impl Product {
             Self::ExeWiz => "ExeWiz",
             Self::StoreWiz => "StoreWiz",
             Self::TaskWiz => "TaskWiz",
+            Self::BootWiz => "BootWiz",
+            Self::SortWiz => "SortWiz",
         }
     }
 
@@ -101,6 +107,8 @@ impl Product {
             Self::ExeWiz => "exewiz",
             Self::StoreWiz => "storewiz",
             Self::TaskWiz => "taskwiz",
+            Self::BootWiz => "bootwiz",
+            Self::SortWiz => "sortwiz",
         }
     }
 
@@ -126,6 +134,8 @@ impl Product {
             Self::ExeWiz => Palette::new(0x0e1a20, 0x13252a, 0x2e5056, 0xb3cfd0, 0x57dcca),
             Self::StoreWiz => Palette::new(0x111821, 0x192532, 0x344658, 0xb6c8d9, 0x82c9ff),
             Self::TaskWiz => Palette::new(0x111821, 0x192532, 0x344658, 0xb6c8d9, 0x82c9ff),
+            Self::BootWiz => Palette::new(0x1d1613, 0x2a211c, 0x553b2f, 0xd4bab0, 0xffa97e),
+            Self::SortWiz => Palette::new(0x0e1a20, 0x13252a, 0x2e5056, 0xb3cfd0, 0x57dcca),
         }
     }
 }

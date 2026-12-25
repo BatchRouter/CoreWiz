@@ -359,6 +359,18 @@
           "type": "TechArticle",
           "body": ["Find, install and update apps"]
         },
+        "sortwiz/index.html": {
+          "title": "SortWiz | Sort a folder by what is in the files | DocWiz",
+          "description": "Move photos, music, films and documents into folders by date, place, artist or name. Look at the result first, and undo it later.",
+          "type": "TechArticle",
+          "body": ["Sort a folder by what is in the files"]
+        },
+        "bootwiz/index.html": {
+          "title": "BootWiz | Write an image to a USB stick | DocWiz",
+          "description": "Make a USB stick or memory card that starts Linux, Windows or a Raspberry Pi, and check it after writing.",
+          "type": "TechArticle",
+          "body": ["Write an image to a USB stick"]
+        },
         "docwiz/index.html": {
           "title": "DocWiz | Search the Wiz manuals online or offline | DocWiz",
           "description": "Find a working example, check a command or download the guides for a computer without internet access.",
