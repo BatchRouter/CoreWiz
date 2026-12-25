@@ -237,6 +237,9 @@ fn sidebar(
                     // Its place is only known below, and it is under the names.
                     let mark = ui.painter().add(Shape::Noop);
                     let mut chosen = None;
+                    // A click counts from the next frame on. Otherwise a page
+                    // further up would leave this one without a mark.
+                    let now = state.selected(pages).map(|page| page.id);
                     for (title, group) in groups {
                         let mut shown = group
                             .iter()
@@ -246,7 +249,7 @@ fn sidebar(
                             group_title(ui, title);
                         }
                         for page in shown {
-                            let selected = state.selected(pages).is_some_and(|p| p.id == page.id);
+                            let selected = now == Some(page.id);
                             let item = nav_item(ui, page.title, selected, !title.is_empty());
                             if selected {
                                 chosen = Some(item.rect);
@@ -593,6 +596,59 @@ mod tests {
                 .id,
             "storage"
         );
+    }
+
+    #[test]
+    fn the_mark_glides_from_page_to_page_and_never_leaves() {
+        use crate::control::testing::{button, context};
+
+        /// The top of the mark, which is the only `Shape::Vec` in this color.
+        fn mark(shape: &Shape, fill: egui::Color32) -> Option<f32> {
+            match shape {
+                Shape::Vec(parts) => match parts.first() {
+                    Some(Shape::Rect(back)) if back.fill == fill => Some(back.rect.top()),
+                    _ => parts.iter().find_map(|part| mark(part, fill)),
+                },
+                _ => None,
+            }
+        }
+        let context = context();
+        context.all_styles_mut(|style| style.animation_time = crate::motion::LENGTH);
+        let fill = crate::palette(&context).active;
+        let mut state = SettingsState::on_page("launch");
+        let mut first = egui::Pos2::ZERO;
+        let mut draw = |time, events| {
+            let input = egui::RawInput {
+                time: Some(time),
+                predicted_dt: 0.0,
+                events,
+                screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(700.0, 500.0))),
+                ..Default::default()
+            };
+            let output = context.run_ui(input, |ui| {
+                settings_view(ui, &mut state, &PAGES, |_, _| ());
+            });
+            let tops: Vec<_> = output
+                .shapes
+                .iter()
+                .filter_map(|clipped| mark(&clipped.shape, fill))
+                .collect();
+            assert_eq!(tops.len(), 1, "one mark at {time}");
+            tops[0]
+        };
+        draw(0.0, vec![]);
+        let low = draw(0.5, vec![]);
+        // The first page is two rows further up.
+        first.x = 60.0;
+        first.y = low - 2.0 * CONTROL_HEIGHT;
+        draw(1.0, vec![Event::PointerMoved(first)]);
+        draw(1.1, button(first, true));
+        assert_eq!(draw(1.2, button(first, false)), low);
+        assert_eq!(draw(1.21, vec![]), low);
+        let between = draw(1.24, vec![]);
+        assert!(between < low, "{between} from {low}");
+        let high = draw(2.0, vec![]);
+        assert!(between > high && high < low - CONTROL_HEIGHT, "{high}");
     }
 
     #[test]
