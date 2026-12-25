@@ -393,6 +393,19 @@ mod tests {
     }
 
     #[test]
+    fn a_light_system_shows_the_same_colors() {
+        let app = Context::default();
+        crate::configure_product_local(&app, Product::HashWiz);
+        let input = egui::RawInput {
+            system_theme: Some(egui::Theme::Light),
+            ..Default::default()
+        };
+        let mut text = None;
+        let _ = app.run_ui(input, |ui| text = Some(ui.visuals().text_color()));
+        assert_eq!(text, Some(Product::HashWiz.palette().text));
+    }
+
+    #[test]
     fn following_context_refreshes_and_local_preview_is_independent() {
         let fixture = Fixture::new();
         let path = fixture.preference();
