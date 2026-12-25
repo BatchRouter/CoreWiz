@@ -1,75 +1,80 @@
+"""Runs live.py with a small app that has no window, and changes its code."""
+
 import os
 import subprocess
+import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
-import live
+SCRIPT = Path(__file__).with_name("live.py")
+STAYS = 'fn main() { println!("NAME"); std::thread::sleep(std::time::Duration::from_secs(60)); }'
 
-MANIFEST = """[package]
-name = "{name}"
+
+class Watching(unittest.TestCase):
+    def setUp(self):
+        self.enterContext(folder := tempfile.TemporaryDirectory())
+        self.root = Path(folder.name)
+        self.app = self.root / "TestWiz"
+        self.write("Cargo.toml", """[package]
+name = "testwiz"
 version = "0.1.0"
 edition = "2024"
-default-run = "{name}"
-
 [dependencies]
-eframe = "0.34"
+eframe = { path = "eframe" }
+""")
+        self.write("eframe/Cargo.toml", '[package]\nname = "eframe"\nversion = "0.0.0"\nedition = "2024"\n')
+        self.write("eframe/src/lib.rs", "")
+        self.write("src/main.rs", STAYS.replace("NAME", "first"))
+        # Without the CoreWiz next to it, and without a message on this desktop.
+        script = self.write("scripts/live.py", SCRIPT.read_text())
+        self.write("bin/notify-send", "#!/bin/sh\n").chmod(0o755)
+        for command in (["git", "init", "-q"], ["cargo", "generate-lockfile", "--offline", "-q"]):
+            subprocess.run(command, cwd=self.app, check=True)
+        env = {key: value for key, value in os.environ.items() if key != "DISPLAY"}
+        env |= {"XDG_CACHE_HOME": str(self.root / "cache"), "PATH": f"{self.root / 'bin'}{os.pathsep}{env['PATH']}"}
+        self.log = self.root / "log"
+        with self.log.open("w") as log:
+            command = [sys.executable, str(script), "--from", str(self.root), "TestWiz"]
+            self.live = subprocess.Popen(command, stdout=log, stderr=log, env=env)
+        self.addCleanup(self.live.wait)
+        self.addCleanup(self.live.terminate)
+        self.read = 0
 
-[[bin]]
-name = "{name}"
-path = "main.rs"
+    def write(self, name, text):
+        inside = self.root if name.startswith(("scripts/", "bin/")) else self.app
+        path = inside / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text)
+        return path
 
-[[bin]]
-name = "helper"
-path = "main.rs"
-"""
+    def wait(self, words):
+        for _ in range(300):
+            text = self.log.read_text()
+            if (found := text.find(words, self.read)) >= 0:
+                self.read = found + len(words)
+                return
+            time.sleep(0.1)
+        self.fail(f"no {words!r} in:\n{text}")
 
-
-class Live(unittest.TestCase):
-    def setUp(self):
-        hold = tempfile.TemporaryDirectory()
-        self.addCleanup(hold.cleanup)
-        self.root = Path(hold.name).resolve()
-
-    def checkout(self, path, name, time):
-        folder = self.root / path
-        folder.mkdir(parents=True)
-        (folder / "Cargo.toml").write_text(MANIFEST.format(name=name))
-        (folder / "main.rs").write_text("fn main() {}\n")
-        git = ["git", "-C", folder, "-c", "user.name=Test", "-c", "user.email=test@example.test"]
-        dates = {**os.environ, "GIT_COMMITTER_DATE": f"{time} +0000", "GIT_AUTHOR_DATE": f"{time} +0000"}
-        subprocess.run(["git", "init", "-q", folder], check=True)
-        subprocess.run([*git, "add", "."], check=True)
-        subprocess.run([*git, "commit", "-qm", "Test"], check=True, env=dates)
-        return folder
-
-    def test_the_checkout_with_the_newest_work_is_used(self):
-        first = self.checkout("SortWiz", "sortwiz", 1_700_000_000)
-        second = self.checkout(".worktrees/SortWiz-new", "sortwiz", 1_700_000_100)
-        self.assertEqual(live.newest(self.root, "SortWiz"), second)
-        # Work that is not committed counts as well.
-        (first / "main.rs").write_text("fn main() { }\n")
-        self.assertEqual(live.newest(self.root, "SortWiz"), first)
-        self.assertIsNone(live.newest(self.root, "KeyWiz"))
-
-    def test_a_saved_added_or_removed_file_is_seen(self):
-        folder = self.checkout("SortWiz", "sortwiz", 1_700_000_000)
-        before = live.state([folder])
-        self.assertEqual(before, live.state([folder]))
-        new = folder / "new.rs"
-        new.write_text("")
-        added = live.state([folder])
-        self.assertNotEqual(before, added)
-        new.unlink()
-        self.assertEqual(before, live.state([folder]))
-
-    def test_the_program_with_the_window_is_found(self):
-        folder = self.checkout("SortWiz", "sortwiz", 1_700_000_000)
-        self.assertEqual(live.program("SortWiz", folder), (folder / "Cargo.toml", "sortwiz", "sortwiz", []))
-        folder = self.checkout("TaskWiz", "twz", 1_700_000_000)
-        self.assertEqual(live.program("TaskWiz", folder), (folder / "Cargo.toml", "twz", "twz", ["desktop"]))
-        (folder / "Cargo.toml").write_text(MANIFEST.format(name="twz").replace("eframe", "clap"))
-        self.assertIsNone(live.program("TaskWiz", folder))
+    def test_mistakes_and_crashes(self):
+        self.wait("Running.")
+        self.write("src/main.rs", "fn main() { mistake }")
+        self.wait("The change does not build. src/main.rs:1:13: error")
+        self.assertIsNone(self.live.poll())
+        self.write("src/main.rs", 'fn main() { panic!("at the start") }')
+        self.wait("The new version stopped at the start. The last one stays open.")
+        self.write("src/part.rs", 'pub const NAME: &str = "second";')
+        self.write("src/main.rs", "mod part;\n" + STAYS.replace('"NAME"', '"{}", part::NAME'))
+        self.wait("second")
+        self.wait("Updated.")
+        late = STAYS.replace("60)); }", '4)); panic!("later") }').replace("NAME", "third")
+        self.write("src/main.rs", late)
+        self.wait("Updated.")
+        self.wait("It crashed. It opens again after the next change.")
+        self.write("src/main.rs", STAYS.replace("NAME", "fourth"))
+        self.wait("fourth")
 
 
 if __name__ == "__main__":

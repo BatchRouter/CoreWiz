@@ -12,6 +12,7 @@ button or a color, shows in every app that is open.
 """
 
 import argparse
+import itertools
 import json
 import os
 import shutil
@@ -51,17 +52,21 @@ def files(folder):
     return [Path(folder, name) for name in names if name]
 
 
+def times(paths):
+    """Changes when one of these files is saved or removed."""
+    seen = {}
+    for path in paths:
+        try:
+            about = path.stat()
+            seen[path] = (about.st_mtime_ns, about.st_size)
+        except OSError:
+            pass
+    return seen
+
+
 def state(folders):
     """Changes when a file is saved, added or removed."""
-    seen = {}
-    for folder in folders:
-        for path in files(folder):
-            try:
-                about = path.stat()
-                seen[path] = (about.st_mtime_ns, about.st_size)
-            except OSError:
-                pass
-    return seen
+    return times(path for folder in folders for path in files(folder))
 
 
 def newest(root, app):
@@ -206,7 +211,8 @@ class Live:
         old, before, active = self.screen.window(self.now), self.now, self.screen.active()
         new = self.start(file)
         if before and before.poll() is None:
-            for _ in range(80):
+            # Without the library nothing tells when the new window is there.
+            for _ in range(80 if self.screen.wnck else 20):
                 time.sleep(0.1)
                 shown = self.screen.window(new)
                 if shown or new.poll() is not None:
@@ -248,14 +254,15 @@ class Live:
             sys.exit(1)
         self.swap(file)
         say("Running. Save a file to update it.")
-        while True:
+        for turn in itertools.count(1):
             time.sleep(0.5)
             if self.now and self.now.poll() is not None:
                 if self.now.returncode == 0:
                     return say("Closed.")
                 tell(self.app, "It crashed. It opens again after the next change.")
                 self.now = None
-            now = state(watched)
+            # Asking git for new files costs more than looking at the known ones.
+            now = times(seen) if turn % 6 else state(watched)
             if now == seen:
                 continue
             # Wait until an editor or a checkout has written everything.
