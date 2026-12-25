@@ -67,10 +67,22 @@ pub enum Icon {
     Cleaner,
     Scan,
     Index,
+    // The computer
+    Wifi,
+    Bluetooth,
+    Hotspot,
+    Airplane,
+    Moon,
+    Quiet,
+    Bolt,
+    Battery,
+    Keyboard,
+    Mouse,
+    Headset,
 }
 
 impl Icon {
-    pub const ALL: [Self; 51] = [
+    pub const ALL: [Self; 62] = [
         Self::Back,
         Self::Forward,
         Self::Up,
@@ -122,6 +134,17 @@ impl Icon {
         Self::Cleaner,
         Self::Scan,
         Self::Index,
+        Self::Wifi,
+        Self::Bluetooth,
+        Self::Hotspot,
+        Self::Airplane,
+        Self::Moon,
+        Self::Quiet,
+        Self::Bolt,
+        Self::Battery,
+        Self::Keyboard,
+        Self::Mouse,
+        Self::Headset,
     ];
 }
 
@@ -546,6 +569,104 @@ fn draw(pen: &Pen<'_>, accent: &Pen<'_>, icon: Icon) {
             pen.ellipse(12.0, 6.0, 7.5, 2.5, 0.0, 360.0);
             pen.ellipse(12.0, 12.0, 7.5, 2.5, 0.0, 180.0);
             accent.ellipse(12.0, 18.0, 7.5, 2.5, 0.0, 180.0);
+        }
+        Icon::Wifi => {
+            for r in [13.0, 8.5, 4.0] {
+                pen.arc(12.0, 18.5, r, 225.0, 315.0);
+            }
+            accent.dot(12.0, 18.5);
+        }
+        Icon::Bluetooth => pen.path(&[
+            (6.5, 7.5),
+            (17.0, 16.5),
+            (12.0, 21.0),
+            (12.0, 3.0),
+            (17.0, 7.5),
+            (6.5, 16.5),
+        ]),
+        Icon::Hotspot => {
+            for (r, reach) in [(4.5, 45.0), (9.0, 45.0)] {
+                pen.arc(12.0, 12.0, r, -reach, reach);
+                pen.arc(12.0, 12.0, r, 180.0 - reach, 180.0 + reach);
+            }
+            accent.dot(12.0, 12.0);
+        }
+        Icon::Airplane => {
+            let right = [
+                (13.6, 5.0),
+                (13.6, 9.5),
+                (21.0, 14.0),
+                (21.0, 16.2),
+                (13.6, 14.0),
+                (13.6, 18.2),
+                (16.0, 20.0),
+                (16.0, 21.4),
+            ];
+            let left = right.iter().rev().map(|&(x, y)| (24.0 - x, y));
+            let mut outline = vec![(12.0, 2.8)];
+            outline.extend(right);
+            outline.push((12.0, 20.4));
+            outline.extend(left);
+            pen.closed(&outline);
+        }
+        Icon::Moon => {
+            // A circle with a bite. Both arcs end in the same two points.
+            let point = |x: f32, y: f32, r: f32, degrees: f32| {
+                let angle = degrees.to_radians();
+                (x + r * angle.cos(), y + r * angle.sin())
+            };
+            let steps =
+                |from: f32, to: f32| (0..=24).map(move |n| from + (to - from) * n as f32 / 24.0);
+            let mut outline: Vec<_> = steps(3.2, 266.8)
+                .map(|angle| point(11.5, 12.5, 9.0, angle))
+                .collect();
+            outline.extend(
+                steps(215.9, 54.1)
+                    .skip(1)
+                    .take(23)
+                    .map(|angle| point(16.5, 7.5, 6.8, angle)),
+            );
+            pen.closed(&outline);
+        }
+        Icon::Quiet => {
+            pen.path(&[(6.5, 17.0), (6.5, 10.0)]);
+            pen.arc(12.0, 10.0, 5.5, 180.0, 360.0);
+            pen.path(&[(17.5, 10.0), (17.5, 17.0)]);
+            pen.path(&[(4.5, 17.0), (19.5, 17.0)]);
+            pen.arc(12.0, 18.5, 2.2, 25.0, 155.0);
+            accent.path(&[(3.5, 3.5), (20.5, 20.5)]);
+        }
+        Icon::Bolt => pen.closed(&[
+            (13.5, 3.0),
+            (5.0, 13.5),
+            (11.0, 13.5),
+            (10.0, 21.0),
+            (19.0, 10.0),
+            (12.5, 10.0),
+        ]),
+        Icon::Battery => {
+            pen.rect(3.0, 7.0, 15.5, 10.0, 2.5);
+            pen.path(&[(21.0, 10.5), (21.0, 13.5)]);
+            accent.path(&[(6.7, 10.5), (6.7, 13.5)]);
+            accent.path(&[(10.2, 10.5), (10.2, 13.5)]);
+        }
+        Icon::Keyboard => {
+            pen.rect(3.0, 6.0, 18.0, 12.5, 2.5);
+            for x in [7.0, 10.4, 13.7, 17.0] {
+                pen.dot(x, 10.2);
+            }
+            accent.path(&[(8.5, 14.5), (15.5, 14.5)]);
+        }
+        Icon::Mouse => {
+            pen.rect(6.5, 3.0, 11.0, 18.0, 5.5);
+            accent.path(&[(12.0, 7.0), (12.0, 10.0)]);
+        }
+        Icon::Headset => {
+            pen.arc(12.0, 12.0, 8.0, 180.0, 360.0);
+            pen.path(&[(4.0, 12.0), (4.0, 14.0)]);
+            pen.path(&[(20.0, 12.0), (20.0, 14.0)]);
+            pen.rect(3.5, 13.5, 3.8, 6.5, 1.5);
+            pen.rect(16.7, 13.5, 3.8, 6.5, 1.5);
         }
     }
 }
