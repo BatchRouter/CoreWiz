@@ -357,6 +357,31 @@ pub fn tiles() -> Vec<Sample> {
     out
 }
 
+/// The same small screen three times, with its bar in another place.
+fn side(ui: &mut Ui, _: State) -> Option<Target> {
+    let sides = [(0, "Left"), (1, "Bottom"), (2, "Right")];
+    let palette = wiz_ui::palette(ui.ctx());
+    let shown = wiz_ui::pictures(ui, "Side", &mut 1, &sides, |painter, screen, side| {
+        painter.rect_filled(screen, 6.0, palette.bg);
+        let bar = match side {
+            0 => screen.with_max_x(screen.left() + 12.0),
+            1 => screen.with_min_y(screen.bottom() - 12.0),
+            _ => screen.with_min_x(screen.right() - 12.0),
+        };
+        painter.rect_filled(bar, 3.0, palette.accent);
+    });
+    Some((&shown).into())
+}
+
+pub fn pictures() -> Vec<Sample> {
+    let mut out = Vec::new();
+    for state in [Normal, Off] {
+        out.push(sample("Three choices", vec2(500.0, 136.0), state, side));
+    }
+    out.push(sample("Narrow", vec2(250.0, 210.0), Normal, side));
+    out
+}
+
 pub fn progress() -> Vec<Sample> {
     let size = vec2(260.0, 32.0);
     let bar = |caption: &str, state, part: f32| {

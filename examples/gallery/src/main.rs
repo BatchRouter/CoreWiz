@@ -28,6 +28,7 @@ enum Page {
     Tooltip,
     Row,
     Tile,
+    Pictures,
     Progress,
     Empty,
     Controls,
@@ -35,7 +36,7 @@ enum Page {
     Transfer,
 }
 
-const PAGES: [(Page, &str); 13] = [
+const PAGES: [(Page, &str); 14] = [
     (Page::Basics, "Basics"),
     (Page::Dropdown, "Dropdown"),
     (Page::Tabs, "Tabs"),
@@ -44,6 +45,7 @@ const PAGES: [(Page, &str); 13] = [
     (Page::Tooltip, "Tooltip"),
     (Page::Row, "Row"),
     (Page::Tile, "Tile"),
+    (Page::Pictures, "Pictures"),
     (Page::Progress, "Progress"),
     (Page::Empty, "Empty"),
     (Page::Controls, "Controls"),
@@ -170,6 +172,7 @@ impl Gallery {
             Page::Tooltip => samples::tooltip,
             Page::Row => samples::row,
             Page::Tile => samples::tiles,
+            Page::Pictures => samples::pictures,
             Page::Progress => samples::progress,
             Page::Empty => samples::empty,
             Page::Controls => return self.demo.controls(ui),
