@@ -168,17 +168,23 @@ impl<'a> Header<'a> {
                     ui.style_mut().interaction.selectable_labels = false;
                 }
                 let name = self.title.unwrap_or(self.product.name());
-                match self.mark {
-                    Mark::Product => {
-                        crate::mark::show(ui, self.product, MARK_SIZE).on_hover_text(name);
+                let quiet = self.window && !crate::window::in_use(ui.ctx());
+                ui.scope(|ui| {
+                    if quiet {
+                        ui.set_opacity(crate::window::QUIET);
                     }
-                    Mark::App(picture) => app_mark(ui, name, picture),
-                }
+                    match self.mark {
+                        Mark::Product => {
+                            crate::mark::show(ui, self.product, MARK_SIZE).on_hover_text(name);
+                        }
+                        Mark::App(picture) => app_mark(ui, name, picture),
+                    }
+                });
                 if !compact && !name.trim().is_empty() {
                     ui.add_space(4.0);
                     let name = crate::fonts::weight(ui.ctx(), name, crate::fonts::BRAND)
                         .size(18.0)
-                        .color(palette.text);
+                        .color(if quiet { palette.muted } else { palette.text });
                     // The name of a document can be longer than the window is wide.
                     ui.add(Label::new(name).truncate());
                 }
