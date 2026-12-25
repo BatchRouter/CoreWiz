@@ -90,13 +90,30 @@ pub fn settings_view<R>(
     pages: &[SettingsPage<'_>],
     page: impl FnOnce(&mut Ui, &str) -> R,
 ) -> Option<R> {
+    grouped_settings_view(ui, state, &[("", pages)], page)
+}
+
+/// Like [`settings_view`], with a heading above each group of pages in the
+/// sidebar. A group without a title has no heading.
+pub fn grouped_settings_view<R>(
+    ui: &mut Ui,
+    state: &mut SettingsState,
+    groups: &[(&str, &[SettingsPage<'_>])],
+    page: impl FnOnce(&mut Ui, &str) -> R,
+) -> Option<R> {
+    let pages: Vec<_> = groups
+        .iter()
+        .flat_map(|(_, pages)| *pages)
+        .copied()
+        .collect();
+    let pages = pages.as_slice();
     let palette = crate::palette(ui.ctx());
     let width = (ui.available_width() * 0.30).clamp(148.0, SIDEBAR_WIDTH);
     let height = ui.available_height();
     let mut result = None;
     ui.horizontal_top(|ui| {
         ui.allocate_ui_with_layout(vec2(width, height), Layout::top_down(Align::Min), |ui| {
-            sidebar(ui, state, pages)
+            sidebar(ui, state, groups, pages)
         });
         ui.add_space(6.0);
         let rest = vec2(ui.available_width(), height);
@@ -109,21 +126,29 @@ pub fn settings_view<R>(
                 ui.label(RichText::new("No settings match your search.").color(palette.muted));
                 return;
             };
-            ui.label(RichText::new(current.title).size(19.0).strong());
-            ui.add_space(4.0);
-            egui::ScrollArea::vertical()
-                .id_salt(("wiz_settings_page", current.id))
-                .auto_shrink([false, false])
-                .show(ui, |ui| {
-                    ui.set_width(ui.available_width());
-                    result = Some(page(ui, current.id));
-                });
+            let entered = crate::motion::enter(ui.ctx(), "wiz_settings_page", current.id);
+            crate::motion::show(ui, entered, vec2(0.0, 10.0), |ui| {
+                ui.label(RichText::new(current.title).size(19.0).strong());
+                ui.add_space(4.0);
+                egui::ScrollArea::vertical()
+                    .id_salt(("wiz_settings_page", current.id))
+                    .auto_shrink([false, false])
+                    .show(ui, |ui| {
+                        ui.set_width(ui.available_width());
+                        result = Some(page(ui, current.id));
+                    });
+            });
         });
     });
     result
 }
 
-fn sidebar(ui: &mut Ui, state: &mut SettingsState, pages: &[SettingsPage<'_>]) {
+fn sidebar(
+    ui: &mut Ui,
+    state: &mut SettingsState,
+    groups: &[(&str, &[SettingsPage<'_>])],
+    pages: &[SettingsPage<'_>],
+) {
     let palette = crate::palette(ui.ctx());
     Frame::new()
         .fill(palette.bg)
@@ -154,6 +179,16 @@ fn sidebar(ui: &mut Ui, state: &mut SettingsState, pages: &[SettingsPage<'_>]) {
                 .iter()
                 .filter(|page| page.matches(&state.query))
                 .collect();
+            // A page with this name comes before pages that only mention it.
+            let query = state.query.trim().to_lowercase();
+            if search.changed()
+                && !query.is_empty()
+                && let Some(named) = visible
+                    .iter()
+                    .find(|page| page.title.to_lowercase().starts_with(&query))
+            {
+                state.select(named.id);
+            }
             // While searching, follow the results so the page beside the
             // sidebar always shows a match.
             if !visible.is_empty()
@@ -195,14 +230,27 @@ fn sidebar(ui: &mut Ui, state: &mut SettingsState, pages: &[SettingsPage<'_>]) {
                 .id_salt("wiz_settings_navigation")
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
-                    for page in visible {
-                        let selected = state.selected(pages).is_some_and(|p| p.id == page.id);
-                        let item = nav_item(ui, page.title, selected);
-                        if selected && (before != Some(page.id) || search.changed()) {
-                            item.scroll_to_me(None);
+                    for (title, group) in groups {
+                        let mut shown = group
+                            .iter()
+                            .filter(|page| visible.iter().any(|other| other.id == page.id))
+                            .peekable();
+                        if shown.peek().is_some() && !title.is_empty() {
+                            ui.add_space(8.0);
+                            ui.horizontal(|ui| {
+                                ui.add_space(12.0);
+                                ui.label(RichText::new(*title).small().color(palette.muted));
+                            });
                         }
-                        if item.clicked() {
-                            state.select(page.id);
+                        for page in shown {
+                            let selected = state.selected(pages).is_some_and(|p| p.id == page.id);
+                            let item = nav_item(ui, page.title, selected);
+                            if selected && (before != Some(page.id) || search.changed()) {
+                                item.scroll_to_me(None);
+                            }
+                            if item.clicked() {
+                                state.select(page.id);
+                            }
                         }
                     }
                 });
@@ -556,6 +604,54 @@ mod tests {
             Some("sources")
         );
         assert_eq!(state.query(), "folder");
+    }
+
+    #[test]
+    fn typing_a_page_name_selects_that_page_before_others_that_mention_it() {
+        const APPS: [SettingsPage<'static>; 2] = [
+            SettingsPage {
+                id: "themes",
+                title: "Themes",
+                keywords: &["colors of apps"],
+            },
+            SettingsPage {
+                id: "apps",
+                title: "Apps",
+                keywords: &["default startup"],
+            },
+        ];
+        let context = egui::Context::default();
+        let mut state = SettingsState::default();
+        let mut frame = |events| {
+            let input = egui::RawInput {
+                events,
+                ..Default::default()
+            };
+            let mut shown = None;
+            let _ = context.run_ui(input, |ui| {
+                shown = settings_view(ui, &mut state, &APPS, |_, id| id.to_owned());
+            });
+            shown
+        };
+        frame(vec![]);
+        frame(vec![Event::Key {
+            key: Key::F,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Modifiers::COMMAND,
+        }]);
+        let type_text = |text: &str| vec![Event::Text(text.to_owned())];
+        assert_eq!(frame(type_text("colors")).as_deref(), Some("themes"));
+        let clear = |_| Event::Key {
+            key: Key::Backspace,
+            physical_key: None,
+            pressed: true,
+            repeat: false,
+            modifiers: Modifiers::NONE,
+        };
+        frame((0..6).map(clear).collect());
+        assert_eq!(frame(type_text("app")).as_deref(), Some("apps"));
     }
 
     #[test]

@@ -28,6 +28,7 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --component rustfmt
       - run: cargo +stable fmt --all -- --check
       - run: cargo +stable fmt --manifest-path examples/desktop/Cargo.toml -- --check
+      - run: cargo +stable fmt --manifest-path examples/gallery/Cargo.toml -- --check
       - run: python3 -B -m unittest discover -s scripts/ewz
       - run: python3 -B -m unittest discover -s scripts
       - run: cargo +stable package --locked --workspace
@@ -86,6 +87,9 @@ jobs:
           cargo +stable run --locked --target ${{ matrix.target }} -- --inspect cifs 'studio/Project\040files' > actual.txt
           printf 'Network mount\n"studio/Project files"\n' > expected.txt
           tr -d '\r' < actual.txt | diff -u expected.txt -
+      - name: Check the gallery
+        working-directory: examples/gallery
+        run: cargo +stable clippy --locked --target ${{ matrix.target }} -- -D warnings
       - run: node --test scripts/bootstrap.test.mjs
 
   release:

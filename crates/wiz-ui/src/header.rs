@@ -12,6 +12,8 @@ use crate::palette::Product;
 pub const HEIGHT: f32 = 52.0;
 /// Size of the product mark in the header.
 pub const MARK_SIZE: f32 = 32.0;
+/// Space between the window buttons and the window's edge.
+pub const WINDOW_MARGIN: f32 = 8.0;
 /// Below this width the product name is hidden and only the mark shows.
 pub const COMPACT_WIDTH: f32 = 620.0;
 
@@ -28,6 +30,8 @@ pub const COMPACT_WIDTH: f32 = 620.0;
 pub struct Header {
     product: Product,
     id: egui::Id,
+    window: bool,
+    title: Option<&'static str>,
 }
 
 /// The two sections of a [`Header`], filled in order by one closure so both
@@ -60,7 +64,23 @@ impl Header {
         Self {
             product,
             id: egui::Id::new("wiz_ui_header"),
+            window: false,
+            title: None,
         }
+    }
+
+    /// Show this name beside the mark instead of the product's, for a window
+    /// that belongs to the system more than to one app.
+    pub fn title(mut self, title: &'static str) -> Self {
+        self.title = Some(title);
+        self
+    }
+
+    /// Let this header replace the system's title bar. Create the window with
+    /// [`crate::window::frameless`].
+    pub fn window(mut self) -> Self {
+        self.window = true;
+        self
     }
 
     /// Use a different panel id when an app shows more than one header.
@@ -82,7 +102,11 @@ impl Header {
             .frame(
                 Frame::new()
                     .fill(palette.bg)
-                    .inner_margin(Margin::symmetric(16, 0))
+                    .inner_margin(Margin {
+                        left: 16,
+                        right: if self.window { WINDOW_MARGIN as i8 } else { 16 },
+                        ..Margin::ZERO
+                    })
                     .stroke(Stroke::NONE),
             )
             .show_inside(root_ui, |ui| {
@@ -102,16 +126,29 @@ impl Header {
     pub fn contents<R>(self, ui: &mut Ui, add_contents: impl FnOnce(&mut HeaderBar<'_>) -> R) -> R {
         let palette = crate::palette(ui.ctx());
         let compact = ui.available_width() < COMPACT_WIDTH;
+        let mut width = ui.available_width();
+        if self.window {
+            let bar = egui::Rect::from_min_size(ui.max_rect().min, vec2(width, HEIGHT));
+            crate::window::drag_area(ui, bar.expand2(vec2(16.0, 0.0)));
+            crate::window::controls(ui, bar);
+            crate::window::edges(ui);
+            width -= crate::window::CONTROLS_WIDTH + 10.0;
+        }
         ui.allocate_ui_with_layout(
-            vec2(ui.available_width(), HEIGHT),
+            vec2(width, HEIGHT),
             Layout::left_to_right(Align::Center),
             |ui| {
                 ui.spacing_mut().item_spacing = vec2(6.0, 6.0);
-                crate::mark::show(ui, self.product, MARK_SIZE).on_hover_text(self.product.name());
+                if self.window {
+                    // Dragging the name moves the window.
+                    ui.style_mut().interaction.selectable_labels = false;
+                }
+                let name = self.title.unwrap_or(self.product.name());
+                crate::mark::show(ui, self.product, MARK_SIZE).on_hover_text(name);
                 if !compact {
                     ui.add_space(4.0);
                     ui.label(
-                        crate::fonts::weight(ui.ctx(), self.product.name(), crate::fonts::BRAND)
+                        crate::fonts::weight(ui.ctx(), name, crate::fonts::BRAND)
                             .size(18.0)
                             .color(palette.text),
                     );
