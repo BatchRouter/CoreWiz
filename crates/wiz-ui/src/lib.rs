@@ -49,6 +49,7 @@ pub fn text_edit<'a>(ui: &egui::Ui, text: &'a mut String) -> egui::TextEdit<'a> 
 /// Apply the original Wiz style: the shared defaults with the mint accent.
 pub fn configure(context: &egui::Context) {
     theme::clear(context);
+    context.set_theme(egui::Theme::Dark);
     context.set_global_style(style(&Palette::LEGACY));
     context.data_mut(|data| data.insert_temp(palette_id(), Palette::LEGACY));
 }
@@ -72,6 +73,7 @@ fn configure_product_with_source(
     source: Option<std::path::PathBuf>,
 ) {
     fonts::install(context);
+    context.set_theme(egui::Theme::Dark);
     context.set_global_style(style(&product.palette()));
     theme::configure(context, product, source);
 }
@@ -87,6 +89,7 @@ fn palette_id() -> egui::Id {
     egui::Id::new("wiz_ui_palette")
 }
 
+/// The palettes are dark. The apps show them on a light system too.
 fn style(palette: &Palette) -> egui::Style {
     let mut style = egui::Style {
         visuals: egui::Visuals::dark(),
