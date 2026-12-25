@@ -240,8 +240,12 @@ mod tests {
         let mut found = Vec::new();
         for shape in &output.shapes {
             if let Shape::Text(text) = &shape.shape {
+                let right = text.visual_bounding_rect().right();
+                let end = width - crate::window::CONTROLS_WIDTH;
                 assert!(
-                    text.visual_bounding_rect().right() < width - crate::window::CONTROLS_WIDTH
+                    right < end,
+                    "{:?} ends at {right}, not before {end}",
+                    text.galley.text()
                 );
                 found.push(text.galley.text().to_owned());
             }
