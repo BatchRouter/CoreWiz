@@ -126,6 +126,8 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 | [ShellWiz](https://batchrouter.github.io/ShellWiz/) | Customize the Windows taskbar and window layouts |
 | [ExeWiz](https://batchrouter.github.io/ExeWiz/) | Package, run and install apps and games from an .ewz file |
 | [StoreWiz](https://batchrouter.github.io/StoreWiz/) | Find, install and update apps from a public library of .ewz packages |
+| [SortWiz](https://batchrouter.github.io/SortWiz/) | Sort a folder of files into folders by what is in them |
+| [BootWiz](https://batchrouter.github.io/BootWiz/) | Write Linux and Windows images to USB sticks and memory cards |
 
 [Installer catalog](https://batchrouter.github.io/StartWiz/) · [Wiz manuals](https://batchrouter.github.io/DocWiz/) · [BatchRouter](https://batchrouter.com)
 

@@ -137,6 +137,8 @@ PREVIEWS = {
 }
 PREVIEWS["ExeWiz"] = Project("ExeWiz", "exewiz.svg", f"{PAGES}/DocWiz/exewiz/", "Download", "download")
 PREVIEWS["StoreWiz"] = Project("StoreWiz", "storewiz.svg", f"{GITHUB}/StoreWiz#readme", "Install", "install")
+PREVIEWS["SortWiz"] = Project("SortWiz", "sortwiz.svg", f"{GITHUB}/SortWiz#readme", "Install", "install")
+PREVIEWS["BootWiz"] = Project("BootWiz", "bootwiz.svg", f"{GITHUB}/BootWiz#readme", "Install", "install")
 
 
 NAV_DESTINATIONS = {
