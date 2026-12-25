@@ -17,6 +17,8 @@ pub const SIDEBAR_WIDTH: f32 = 196.0;
 const CARD_RADIUS: u8 = 9;
 /// The name above a group of pages.
 const GROUP_HEIGHT: f32 = 20.0;
+/// How far from its place a new page starts.
+const FAR: f32 = 32.0;
 const GROUP_TEXT: f32 = 11.5;
 
 /// One page of settings.
@@ -129,8 +131,10 @@ pub fn grouped_settings_view<R>(
                 ui.label(RichText::new("No settings match your search.").color(palette.muted));
                 return;
             };
+            let place = pages.iter().position(|page| page.id == current.id);
+            let side = side(ui, place.unwrap_or_default());
             let entered = crate::motion::enter(ui.ctx(), "wiz_settings_page", current.id);
-            crate::motion::show(ui, entered, vec2(0.0, 10.0), |ui| {
+            crate::motion::show(ui, entered, vec2(side * FAR, 0.0), |ui| {
                 ui.label(RichText::new(current.title).size(19.0).strong());
                 ui.add_space(4.0);
                 egui::ScrollArea::vertical()
@@ -144,6 +148,19 @@ pub fn grouped_settings_view<R>(
         });
     });
     result
+}
+
+/// Where the page comes from: 1 is the right, for a page further down the list
+/// than the one before it, and -1 is the left.
+fn side(ui: &Ui, place: usize) -> f32 {
+    let id = ui.id().with("wiz_settings_side");
+    ui.data_mut(|data| {
+        let last = data.get_temp_mut_or_insert_with(id, || (place, 0.0));
+        if last.0 != place {
+            *last = (place, if place > last.0 { 1.0 } else { -1.0 });
+        }
+        last.1
+    })
 }
 
 fn sidebar(
@@ -655,6 +672,53 @@ mod tests {
         assert!(between < low, "{between} from {low}");
         let high = draw(2.0, vec![]);
         assert!(between > high && high < low - CONTROL_HEIGHT, "{high}");
+    }
+
+    #[test]
+    fn a_page_comes_from_the_side_it_is_on_in_the_list() {
+        let context = crate::control::testing::context();
+        context.all_styles_mut(|style| style.animation_time = crate::motion::LENGTH);
+        let mut at = 0.0;
+        let mut left = |id: &str, time: f64| {
+            at += time;
+            let input = egui::RawInput {
+                time: Some(at),
+                predicted_dt: 0.0,
+                screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(700.0, 500.0))),
+                ..Default::default()
+            };
+            let color = egui::Color32::from_rgb(1, 2, 3);
+            let mut state = SettingsState::on_page(id);
+            let output = context.run_ui(input, |ui| {
+                settings_view(ui, &mut state, &PAGES, |ui, _| {
+                    let (rect, _) = ui.allocate_exact_size(vec2(50.0, 50.0), Sense::hover());
+                    ui.painter().rect_filled(rect, 0, color);
+                });
+            });
+            let mut boxes = output
+                .shapes
+                .iter()
+                .filter_map(|clipped| match &clipped.shape {
+                    Shape::Rect(shape) if shape.fill.r() == 1 || shape.fill.a() < 255 => {
+                        (shape.rect.width() == 50.0).then_some(shape.rect.left())
+                    }
+                    _ => None,
+                });
+            let found = boxes.next();
+            assert!(boxes.next().is_none(), "two pages at once");
+            found
+        };
+        left("storage", 0.0);
+        let still = left("storage", 1.0).expect("the page is drawn");
+        // A new page starts out see-through, so there is nothing to see yet.
+        assert_eq!(left("launch", 1.0), None);
+        let coming = left("launch", 0.05).expect("the page is drawn");
+        assert!(still < coming && coming < still + FAR, "{coming}");
+        assert_eq!(left("launch", 1.0), Some(still));
+        left("sources", 1.0);
+        let coming = left("sources", 0.05).expect("the page is drawn");
+        assert!(still - FAR < coming && coming < still, "{coming}");
+        assert_eq!(left("sources", 1.0), Some(still));
     }
 
     #[test]
