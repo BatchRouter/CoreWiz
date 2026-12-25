@@ -7,16 +7,14 @@ use std::{
     io::{self, ErrorKind, Read, Write},
     path::{Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
-    time::{Duration, Instant},
 };
 
 use egui::{Context, Id, Plugin, Ui};
 
-use crate::{Palette, Product};
+use crate::{Palette, Product, watch::Files};
 
 const DEFAULT: &str = "default";
 const MAX_BYTES: u64 = 64;
-const POLL_INTERVAL: Duration = Duration::from_secs(1);
 
 static NEXT_FILE: AtomicU64 = AtomicU64::new(0);
 
@@ -192,13 +190,16 @@ pub fn current(fallback: Product) -> Palette {
 }
 
 /// Apply a selection immediately without writing it to disk. When following
-/// the shared preference, a future refresh reconciles this with the saved value.
+/// the shared preference, the next saved change replaces it.
 pub fn apply(context: &Context, fallback: Product, selected: Option<Product>) {
     set_palette(context, fallback, selected);
     context.request_repaint();
 }
 
 pub(crate) fn configure(context: &Context, product: Product, source: Option<PathBuf>) {
+    let files = source
+        .as_deref()
+        .map(|path| Files::new(context, vec![path.to_owned(), still_path(path)]));
     let selected = source
         .as_deref()
         .and_then(|path| read_path(path).ok().flatten());
@@ -209,20 +210,19 @@ pub(crate) fn configure(context: &Context, product: Product, source: Option<Path
             .as_deref()
             .is_none_or(|path| !still_path(path).exists()),
     );
-    let next_poll = Instant::now() + POLL_INTERVAL;
-    if context
-        .with_plugin(|plugin: &mut ThemeRefresh| {
-            plugin.source.clone_from(&source);
-            plugin.product = product;
-            plugin.next_poll = next_poll;
-        })
-        .is_none()
-    {
-        context.add_plugin(ThemeRefresh {
-            product,
-            source,
-            next_poll,
-        });
+    // The plugin may be there from an earlier call.
+    let mut plugin = Some(ThemeRefresh {
+        product,
+        source,
+        files,
+    });
+    context.with_plugin(|old: &mut ThemeRefresh| {
+        if let Some(new) = plugin.take() {
+            *old = new;
+        }
+    });
+    if let Some(plugin) = plugin {
+        context.add_plugin(plugin);
     }
 }
 
@@ -231,7 +231,10 @@ fn selection_id() -> Id {
 }
 
 pub(crate) fn clear(context: &Context) {
-    context.with_plugin(|plugin: &mut ThemeRefresh| plugin.source = None);
+    context.with_plugin(|plugin: &mut ThemeRefresh| {
+        plugin.source = None;
+        plugin.files = None;
+    });
     context.data_mut(|data| data.remove::<Product>(selection_id()));
     CURRENT.set(None);
 }
@@ -261,7 +264,7 @@ fn set_palette(context: &Context, fallback: Product, selected: Option<Product>) 
 struct ThemeRefresh {
     product: Product,
     source: Option<PathBuf>,
-    next_poll: Instant,
+    files: Option<Files>,
 }
 
 impl Plugin for ThemeRefresh {
@@ -271,25 +274,26 @@ impl Plugin for ThemeRefresh {
 
     fn on_begin_pass(&mut self, ui: &mut Ui) {
         let context = ui.ctx().clone();
-        if let Some(source) = &self.source {
-            let now = Instant::now();
-            if now >= self.next_poll {
-                self.next_poll = now + POLL_INTERVAL;
-                if let Ok(updated) = read_path(source)
-                    && updated != selected(&context)
-                {
-                    set_palette(&context, self.product, updated);
-                    ui.set_style(context.global_style());
-                }
-                let moving = !still_path(source).exists();
-                if moving != animations(&context) {
-                    set_animations(&context, moving);
-                    ui.set_style(context.global_style());
-                }
+        // Nothing is read here before a file has changed, and an idle window
+        // is not drawn again for this.
+        if let Some(source) = &self.source
+            && self.files.as_ref().is_some_and(Files::changed)
+        {
+            if let Ok(updated) = read_path(source)
+                && updated != selected(&context)
+            {
+                set_palette(&context, self.product, updated);
             }
-            // Keep refreshing when the app is idle. No filesystem reads occur
-            // in the normal widget path or during animations between polls.
-            context.request_repaint_after(self.next_poll.saturating_duration_since(now));
+            let moving = !still_path(source).exists();
+            if moving != animations(&context) {
+                set_animations(&context, moving);
+            }
+            ui.set_style(context.global_style());
+            let windows: Vec<_> =
+                context.input(|input| input.raw.viewports.keys().copied().collect());
+            for window in windows {
+                context.request_repaint_of(window);
+            }
         }
         CURRENT.set(selected(&context));
     }
@@ -298,6 +302,7 @@ impl Plugin for ThemeRefresh {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::Duration;
 
     struct Fixture(PathBuf);
 
@@ -361,20 +366,31 @@ mod tests {
     }
 
     fn check_next_frame(context: &Context, fallback: Product, override_theme: Option<Product>) {
-        context.with_plugin(|plugin: &mut ThemeRefresh| plugin.next_poll = Instant::now());
-        let output = context.run_ui(Default::default(), |ui| {
+        context.with_plugin(|plugin: &mut ThemeRefresh| {
+            if let Some(files) = &plugin.files {
+                files.pretend();
+            }
+        });
+        let _ = context.run_ui(Default::default(), |ui| {
             let expected = override_theme.unwrap_or(fallback).palette();
             assert_eq!(crate::palette(context), expected);
             assert_eq!(current(fallback), expected);
             assert_eq!(ui.visuals().panel_fill, expected.bg);
             assert_eq!(selected(context), override_theme);
         });
-        if context
-            .with_plugin(|plugin: &mut ThemeRefresh| plugin.source.is_some())
-            .unwrap_or(false)
-        {
-            assert!(output.viewport_output[&egui::ViewportId::ROOT].repaint_delay <= POLL_INTERVAL);
+    }
+
+    #[test]
+    fn an_idle_window_is_left_alone() {
+        let fixture = Fixture::new();
+        let app = Context::default();
+        crate::configure_product_with_source(&app, Product::FileWiz, Some(fixture.preference()));
+        let mut wait = Duration::ZERO;
+        for _ in 0..5 {
+            let output = app.run_ui(Default::default(), |_| {});
+            wait = output.viewport_output[&egui::ViewportId::ROOT].repaint_delay;
         }
+        assert_eq!(wait, Duration::MAX);
     }
 
     #[test]

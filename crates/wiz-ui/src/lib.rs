@@ -187,6 +187,7 @@ pub mod tile;
 pub mod toast;
 pub mod tooltip;
 pub mod transfer;
+pub mod watch;
 pub mod window;
 
 pub use button::{Button, Role};
