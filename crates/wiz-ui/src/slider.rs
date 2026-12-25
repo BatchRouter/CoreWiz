@@ -4,7 +4,8 @@ use std::ops::RangeInclusive;
 
 use egui::{
     Color32, CornerRadius, DragValue, Layout, Rect, Response, SliderClamping, Stroke, Ui, Widget,
-    emath::Numeric, lerp, pos2, vec2,
+    emath::{Numeric, smart_aim::best_in_range_f64},
+    lerp, pos2, remap_clamp, vec2,
 };
 
 use crate::{CONTROL_HEIGHT, motion, motion::Speed, palette::blend};
@@ -85,7 +86,7 @@ impl<'a> Slider<'a> {
     fn rail(&self, ui: &mut Ui, value: &mut f64, width: f32) -> Response {
         // egui takes care of the pointer, the keys and screen readers. Its own
         // drawing has one colour for both the track and the resting knob.
-        let response = ui
+        let mut response = ui
             .scope(|ui| {
                 ui.spacing_mut().slider_width = width;
                 let widgets = &mut ui.visuals_mut().widgets;
@@ -111,10 +112,39 @@ impl<'a> Slider<'a> {
                 })
             })
             .inner;
+        if let Some(new) = self.tapped(ui, &response)
+            && new != *value
+        {
+            *value = new;
+            response.mark_changed();
+        }
         if ui.is_rect_visible(response.rect) {
             self.paint(ui, &response, *value);
         }
         response
+    }
+
+    /// The value under a tap that began and ended since the last frame, as on
+    /// a touchpad. egui only looks where a button is still down.
+    fn tapped(&self, ui: &Ui, response: &Response) -> Option<f64> {
+        if !response.enabled() || !response.contains_pointer() {
+            return None;
+        }
+        let at = ui.input(|input| {
+            let pointer = &input.pointer;
+            let whole = pointer.primary_pressed() && pointer.primary_released();
+            (whole && !pointer.primary_down()).then(|| pointer.interact_pos())
+        })??;
+        let inside = response.rect.x_range().shrink(response.rect.height() / 2.5);
+        let (start, end) = (*self.range.start(), *self.range.end());
+        let inside = f64::from(inside.min)..=f64::from(inside.max);
+        let value = |x| remap_clamp(f64::from(x), inside.clone(), start..=end);
+        if self.step == 0.0 {
+            let near = ui.input(|input| input.aim_radius());
+            return Some(best_in_range_f64(value(at.x - near), value(at.x + near)));
+        }
+        let steps = ((value(at.x) - start) / self.step).round();
+        Some((start + steps * self.step).clamp(start.min(end), start.max(end)))
     }
 
     fn paint(&self, ui: &Ui, response: &Response, value: f64) {
@@ -365,6 +395,36 @@ mod tests {
         }
         // The knob stops before both ends, so this is a little more than 800.
         assert!((820..=850).contains(&value), "{value}");
+    }
+
+    #[test]
+    fn a_tap_within_one_frame_moves_the_knob() {
+        let context = context();
+        let mut value = 0;
+        let (response, _) = frame(&context, vec![], Slider::new(&mut value, 0..=1000));
+        let at = response.rect.lerp_inside(vec2(0.8, 0.5));
+        let tap = |at| [press(at, true), press(at, false)].concat();
+        let (tapped, shapes) = frame(&context, tap(at), Slider::new(&mut value, 0..=1000));
+        assert!(tapped.changed() && !tapped.dragged());
+        assert!((knob(&shapes) - at.x).abs() < 1.0);
+        let tapped = value;
+        // A slow press at the same place is no other value.
+        for pressed in [true, false] {
+            frame(
+                &context,
+                press(at, pressed),
+                Slider::new(&mut value, 0..=1000),
+            );
+        }
+        assert_eq!(value, tapped);
+        // In steps, backwards, and beside the slider.
+        let mut coarse = 0.0;
+        let slider = Slider::new(&mut coarse, 10.0..=0.0).step(2.5);
+        frame(&context, tap(at), slider);
+        assert_eq!(coarse, 2.5);
+        let beside = response.rect.right_bottom() + vec2(20.0, 20.0);
+        let (missed, _) = frame(&context, tap(beside), Slider::new(&mut value, 0..=1000));
+        assert!(!missed.changed());
     }
 
     #[test]
