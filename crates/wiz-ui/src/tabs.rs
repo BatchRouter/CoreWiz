@@ -1,11 +1,11 @@
 //! A row of tabs with a mark that glides to the chosen one.
 
 use egui::{
-    CornerRadius, EventFilter, Key, Modifiers, Rect, Response, Sense, Ui, Vec2, WidgetInfo,
-    WidgetType, pos2, vec2,
+    Color32, CornerRadius, EventFilter, Key, Modifiers, Rect, Response, Sense, Ui, Vec2,
+    WidgetInfo, WidgetType, pos2, vec2,
 };
 
-use crate::control::{self, ICON_PADDING, RADIUS};
+use crate::control::{self, ICON_PADDING, RADIUS, Touch};
 use crate::icons::{self, Icon};
 use crate::motion::{self, Speed};
 use crate::{CONTROL_HEIGHT, fonts, metrics, palette::blend};
@@ -136,23 +136,17 @@ pub fn tabs<T: PartialEq + Clone>(
         segment.widget_info(|| {
             WidgetInfo::selected(WidgetType::SelectableLabel, enabled, selected, *name)
         });
-        let hovered = enabled && segment.hovered();
-        if hovered && !selected {
-            let fill = if segment.is_pointer_button_down_on() {
-                palette.active
-            } else {
-                palette.hover
-            };
+        let touch = Touch::of(ui, &segment, enabled && segment.hovered());
+        if !selected {
+            let fill = touch.color(Color32::TRANSPARENT, palette.hover, palette.active);
             ui.painter().rect_filled(rect, RADIUS, fill);
         }
-        let color = if !enabled {
-            control::faded(&palette)
-        } else if selected {
-            palette.accent
-        } else if hovered {
-            palette.text
+        let on = motion::shown(ui.ctx(), segment.id.with("on"), selected, Speed::Panel);
+        let color = if enabled {
+            let rest = blend(palette.muted, palette.text, touch.near);
+            blend(rest, palette.accent, on)
         } else {
-            palette.muted
+            control::faded(&palette)
         };
         let before_icon = if full {
             ICON_PADDING

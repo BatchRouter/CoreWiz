@@ -3,11 +3,14 @@
 use std::sync::Arc;
 
 use egui::{
-    Color32, CornerRadius, Galley, Painter, Rect, Stroke, StrokeKind, Ui,
+    Color32, CornerRadius, Galley, Painter, Rect, Response, Stroke, StrokeKind, Ui,
     text::{LayoutJob, TextWrapping},
 };
 
-use crate::palette::{Palette, blend};
+use crate::{
+    motion::{self, Speed},
+    palette::{Palette, blend},
+};
 
 /// Corner radius of a control.
 pub(crate) const RADIUS: u8 = 7;
@@ -24,6 +27,32 @@ pub(crate) fn focus_ring(painter: &Painter, rect: Rect, palette: &Palette) {
         Stroke::new(1.5_f32, palette.accent),
         StrokeKind::Outside,
     );
+}
+
+/// How much a control looks pointed at and held down, each from 0 to 1. Ask in
+/// every frame, also while the control is off or out of sight.
+#[derive(Clone, Copy)]
+pub(crate) struct Touch {
+    pub near: f32,
+    pub held: f32,
+}
+
+impl Touch {
+    /// `near` says whether it is pointed at. The focus can count as that too.
+    pub fn of(ui: &Ui, response: &Response, near: bool) -> Self {
+        let held = response.enabled() && response.is_pointer_button_down_on();
+        let near = response.enabled() && near;
+        let part = |name, on| motion::shown(ui.ctx(), response.id.with(name), on, Speed::Small);
+        Self {
+            near: part("near", near || held),
+            held: part("held", held),
+        }
+    }
+
+    pub fn color(self, rest: Color32, near: Color32, held: Color32) -> Color32 {
+        rest.lerp_to_gamma(near, self.near)
+            .lerp_to_gamma(held, self.held)
+    }
 }
 
 /// Text and icons of a control that is off.
@@ -142,5 +171,40 @@ pub(crate) mod testing {
                 (node.label() == Some(label) || node.value() == Some(label)).then(|| node.clone())
             })
             .unwrap_or_else(|| panic!("no node called {label}"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{testing::*, *};
+    use egui::{Color32, Event, Sense, pos2, vec2};
+
+    #[test]
+    fn a_control_eases_into_its_look_and_out_of_it() {
+        let context = context();
+        context.all_styles_mut(|style| style.animation_time = motion::LENGTH);
+        let color = |time, events| {
+            frame_at(&context, Some(time), events, |ui| {
+                let (_, response) = ui.allocate_exact_size(vec2(80.0, 30.0), Sense::click());
+                let touch = Touch::of(ui, &response, response.hovered());
+                let [near, held] = [Color32::from_gray(100), Color32::from_gray(200)];
+                touch.color(Color32::from_gray(0), near, held).r()
+            })
+            .0
+        };
+        let inside = pos2(20.0, 20.0);
+        assert_eq!(color(0.0, vec![]), 0);
+        color(1.0, vec![Event::PointerMoved(inside)]);
+        let coming = color(1.02, vec![]);
+        assert!(coming > 0 && coming < 100, "{coming}");
+        assert_eq!(color(1.2, vec![]), 100);
+        color(2.0, button(inside, true));
+        assert_eq!(color(2.2, vec![]), 200);
+        color(3.0, button(inside, false));
+        assert_eq!(color(3.2, vec![]), 100);
+        color(4.0, vec![Event::PointerMoved(pos2(300.0, 300.0))]);
+        let leaving = color(4.02, vec![]);
+        assert!(leaving > 0 && leaving < 100, "{leaving}");
+        assert_eq!(color(4.2, vec![]), 0);
     }
 }

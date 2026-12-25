@@ -9,7 +9,7 @@ use egui::{
     WidgetInfo, WidgetType, vec2,
 };
 
-use crate::control::{ICON_PADDING, RADIUS, focus_ring};
+use crate::control::{ICON_PADDING, RADIUS, Touch, focus_ring};
 use crate::icons::{self, Icon};
 use crate::palette::{Palette, blend};
 
@@ -97,11 +97,10 @@ struct Colors {
     detail: Color32,
 }
 
-fn colors(palette: &Palette, role: Role, response: &Response) -> Colors {
-    let enabled = response.enabled();
-    let hovered = enabled && (response.hovered() || response.has_focus());
-    let pressed = enabled && response.is_pointer_button_down_on();
+fn colors(palette: &Palette, role: Role, enabled: bool, touch: Touch) -> Colors {
     let none = Stroke::NONE;
+    let clear = touch.color(Color32::TRANSPARENT, palette.hover, palette.active);
+    let quiet = blend(palette.muted, palette.text, touch.near);
     if !enabled {
         let text = crate::control::faded(palette);
         return Colors {
@@ -121,66 +120,38 @@ fn colors(palette: &Palette, role: Role, response: &Response) -> Colors {
     }
     match role {
         Role::Primary => Colors {
-            fill: if pressed {
-                blend(palette.accent, palette.ink, 0.12)
-            } else if hovered {
-                blend(palette.accent, Color32::WHITE, 0.14)
-            } else {
-                palette.accent
-            },
+            fill: touch.color(
+                palette.accent,
+                blend(palette.accent, Color32::WHITE, 0.14),
+                blend(palette.accent, palette.ink, 0.12),
+            ),
             stroke: none,
             text: palette.ink,
             detail: palette.ink,
         },
         Role::Secondary => Colors {
-            fill: if pressed {
-                palette.active
-            } else if hovered {
-                palette.hover
-            } else {
-                palette.surface
-            },
+            fill: touch.color(palette.surface, palette.hover, palette.active),
             stroke: Stroke::new(
                 1.0_f32,
-                if hovered {
-                    blend(palette.line, palette.accent, 0.35)
-                } else {
-                    palette.line
-                },
+                blend(palette.line, palette.accent, 0.35 * touch.near),
             ),
             text: palette.text,
             detail: palette.accent,
         },
         Role::Quiet => Colors {
-            fill: if pressed {
-                palette.active
-            } else if hovered {
-                palette.hover
-            } else {
-                Color32::TRANSPARENT
-            },
+            fill: clear,
             stroke: none,
-            text: if hovered { palette.text } else { palette.muted },
+            text: quiet,
             detail: palette.accent,
         },
         Role::Tab { selected } => Colors {
             fill: if selected {
                 blend(palette.panel, palette.accent, 0.14)
-            } else if pressed {
-                palette.active
-            } else if hovered {
-                palette.hover
             } else {
-                Color32::TRANSPARENT
+                clear
             },
             stroke: none,
-            text: if selected {
-                palette.accent
-            } else if hovered {
-                palette.text
-            } else {
-                palette.muted
-            },
+            text: if selected { palette.accent } else { quiet },
             detail: palette.accent,
         },
     }
@@ -216,9 +187,10 @@ impl Widget for Button<'_> {
             ),
             _ => WidgetInfo::labeled(WidgetType::Button, ui.is_enabled(), label),
         });
+        let touch = Touch::of(ui, &response, response.hovered() || response.has_focus());
         if ui.is_rect_visible(rect) {
             let palette = crate::palette(ui.ctx());
-            let colors = colors(&palette, self.role, &response);
+            let colors = colors(&palette, self.role, response.enabled(), touch);
             let painter = ui.painter();
             painter.rect(
                 rect,

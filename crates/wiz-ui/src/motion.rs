@@ -12,7 +12,8 @@
 use std::hash::Hash;
 
 use egui::{
-    Color32, Context, Id, Rect, Response, Ui, UiBuilder, Vec2, emath::TSTransform, pos2, vec2,
+    Color32, Context, Id, Rect, Response, Ui, UiBuilder, Vec2, ViewportId, emath::TSTransform,
+    pos2, vec2,
 };
 
 /// The value of [`egui::Style::animation_time`] unless the person turned
@@ -55,6 +56,8 @@ struct Track<const N: usize> {
     to: [f32; N],
     start: f64,
     length: f32,
+    /// Where and when it was asked for last.
+    seen: (ViewportId, u64),
 }
 
 /// Moves `N` numbers to `to` together. `length` is asked for the time when a new
@@ -66,14 +69,19 @@ fn track<const N: usize>(
     length: impl FnOnce([f32; N]) -> f32,
 ) -> [f32; N] {
     let (now, frame) = context.input(|input| (input.time, input.predicted_dt));
+    let seen = (context.viewport_id(), context.cumulative_pass_nr());
     let mut track = context
         .data(|data| data.get_temp::<Track<N>>(id))
+        // What was away for a while does not go on from where it was.
+        .filter(|track| track.seen.0 != seen.0 || track.seen.1 + 1 >= seen.1)
         .unwrap_or(Track {
             from: to,
             to,
             start: f64::NEG_INFINITY,
             length: 0.0,
+            seen,
         });
+    track.seen = seen;
     let place = |track: &Track<N>| {
         let eased = progress((now - track.start) as f32 + frame, track.length);
         let value = std::array::from_fn(|n| track.from[n] + (track.to[n] - track.from[n]) * eased);
@@ -88,6 +96,7 @@ fn track<const N: usize>(
             to,
             start: now,
             length: length(from),
+            seen,
         };
     }
     let (value, moving) = place(&track);
@@ -366,6 +375,16 @@ mod tests {
         let (there, shrinking) = below(3.02, false);
         assert!(there && shrinking < closed + 108.0);
         assert_eq!(below(3.2, false), (false, closed));
+    }
+
+    #[test]
+    fn what_was_away_is_in_its_new_place_when_it_comes_back() {
+        let context = moving();
+        assert_eq!(part(&context, 0.0, true).0, 1.0);
+        frame(&context, 1.0, |_| ());
+        assert_eq!(part(&context, 2.0, false).0, 0.0);
+        // A frame can come long after the last one.
+        assert!(part(&context, 60.0, true).0 < 0.6);
     }
 
     #[test]

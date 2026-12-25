@@ -9,8 +9,9 @@ use egui::{
     Widget, WidgetInfo, WidgetType, pos2, style::ScrollAnimation, vec2,
 };
 
-use crate::control::{self, ICON_PADDING, PANEL_RADIUS, RADIUS};
+use crate::control::{self, ICON_PADDING, PANEL_RADIUS, RADIUS, Touch};
 use crate::icons::{self, Icon};
+use crate::motion::{self, Speed};
 use crate::{CONTROL_HEIGHT, fonts, metrics, palette::blend};
 
 const CHEVRON: f32 = 14.0;
@@ -291,22 +292,15 @@ fn paint_button(
 ) {
     let palette = crate::palette(ui.ctx());
     let enabled = response.enabled();
-    let near = enabled && (open || response.hovered() || response.has_focus());
-    let fill = if enabled && response.is_pointer_button_down_on() {
-        palette.active
-    } else if near {
-        palette.hover
-    } else {
-        palette.surface
-    };
+    let near = open || response.hovered() || response.has_focus();
+    let touch = Touch::of(ui, response, near);
+    let fill = touch.color(palette.surface, palette.hover, palette.active);
     let outline = if !enabled {
         blend(palette.line, palette.panel, 0.4)
     } else if error {
         crate::palette::DANGER
-    } else if near {
-        blend(palette.line, palette.accent, 0.35)
     } else {
-        palette.line
+        blend(palette.line, palette.accent, 0.35 * touch.near)
     };
     let painter = ui.painter();
     painter.rect(
@@ -402,13 +396,13 @@ fn show_list(
                         if state.scroll && state.at == index {
                             ui.scroll_to_rect_animation(rect, None, ScrollAnimation::none());
                         }
+                        let on = entry.id.with("at");
+                        let on = motion::shown(ui.ctx(), on, state.at == index, Speed::Small);
                         if !ui.is_rect_visible(rect) {
                             continue;
                         }
                         let painter = ui.painter();
-                        if state.at == index {
-                            painter.rect_filled(rect, RADIUS, palette.hover);
-                        }
+                        painter.rect_filled(rect, RADIUS, palette.hover.gamma_multiply(on));
                         if selected {
                             let mark = Align2::LEFT_CENTER.anchor_size(
                                 rect.left_center() + vec2(ICON_PADDING, 0.0),

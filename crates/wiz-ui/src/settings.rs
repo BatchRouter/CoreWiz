@@ -6,17 +6,19 @@
 
 use egui::{
     Align, CornerRadius, Event, Frame, Key, KeyboardShortcut, Layout, Margin, ModifierNames,
-    Modifiers, Rect, Response, RichText, Sense, Stroke, StrokeKind, Ui, WidgetInfo, WidgetType,
-    vec2,
+    Modifiers, Rect, Response, RichText, Sense, Shape, Stroke, StrokeKind, Ui, WidgetInfo,
+    WidgetType, vec2,
 };
 
-use crate::CONTROL_HEIGHT;
+use crate::{CONTROL_HEIGHT, control::Touch, motion::Speed};
 
 /// Width of the page sidebar.
 pub const SIDEBAR_WIDTH: f32 = 196.0;
 const CARD_RADIUS: u8 = 9;
 /// The name above a group of pages.
 const GROUP_HEIGHT: f32 = 20.0;
+/// How far from its place a new page starts.
+const FAR: f32 = 32.0;
 const GROUP_TEXT: f32 = 11.5;
 
 /// One page of settings.
@@ -129,8 +131,10 @@ pub fn grouped_settings_view<R>(
                 ui.label(RichText::new("No settings match your search.").color(palette.muted));
                 return;
             };
+            let place = pages.iter().position(|page| page.id == current.id);
+            let side = side(ui, place.unwrap_or_default());
             let entered = crate::motion::enter(ui.ctx(), "wiz_settings_page", current.id);
-            crate::motion::show(ui, entered, vec2(0.0, 10.0), |ui| {
+            crate::motion::show(ui, entered, vec2(side * FAR, 0.0), |ui| {
                 ui.label(RichText::new(current.title).size(19.0).strong());
                 ui.add_space(4.0);
                 egui::ScrollArea::vertical()
@@ -144,6 +148,19 @@ pub fn grouped_settings_view<R>(
         });
     });
     result
+}
+
+/// Where the page comes from: 1 is the right, for a page further down the list
+/// than the one before it, and -1 is the left.
+fn side(ui: &Ui, place: usize) -> f32 {
+    let id = ui.id().with("wiz_settings_side");
+    ui.data_mut(|data| {
+        let last = data.get_temp_mut_or_insert_with(id, || (place, 0.0));
+        if last.0 != place {
+            *last = (place, if place > last.0 { 1.0 } else { -1.0 });
+        }
+        last.1
+    })
 }
 
 fn sidebar(
@@ -177,7 +194,6 @@ fn sidebar(
                 search.request_focus();
             }
             ui.add_space(4.0);
-            let before = state.selected(pages).map(|p| p.id);
             let visible: Vec<&SettingsPage<'_>> = pages
                 .iter()
                 .filter(|page| page.matches(&state.query))
@@ -233,6 +249,17 @@ fn sidebar(
                 .id_salt("wiz_settings_navigation")
                 .auto_shrink([false, false])
                 .show(ui, |ui| {
+                    let corner = ui.max_rect().min.to_vec2();
+                    // Its place is only known below, and it is under the names.
+                    let mark = ui.painter().add(Shape::Noop);
+                    let mut chosen = None;
+                    // A click counts from the next frame on. Otherwise a page
+                    // further up would leave this one without a mark.
+                    let now = state.selected(pages).map(|page| page.id);
+                    // The page that was brought into view last. Something else
+                    // may have opened another one since.
+                    let seen = ui.id().with("wiz_settings_seen");
+                    let before = ui.data(|data| data.get_temp::<egui::Id>(seen));
                     for (title, group) in groups {
                         let mut shown = group
                             .iter()
@@ -242,18 +269,40 @@ fn sidebar(
                             group_title(ui, title);
                         }
                         for page in shown {
-                            let selected = state.selected(pages).is_some_and(|p| p.id == page.id);
+                            let selected = now == Some(page.id);
                             let item = nav_item(ui, page.title, selected, !title.is_empty());
-                            if selected && (before != Some(page.id) || search.changed()) {
-                                item.scroll_to_me(None);
+                            if selected {
+                                chosen = Some(item.rect);
+                                let this = egui::Id::new(page.id);
+                                if before != Some(this) || search.changed() {
+                                    item.scroll_to_me(None);
+                                    ui.data_mut(|data| data.insert_temp(seen, this));
+                                }
                             }
                             if item.clicked() {
                                 state.select(page.id);
                             }
                         }
                     }
+                    if let Some(place) = chosen {
+                        // Counted from the corner, so that it does not lag
+                        // behind when the list scrolls.
+                        let place = place.translate(-corner);
+                        let id = ui.id().with("wiz_settings_mark");
+                        let place = crate::motion::rect(ui.ctx(), id, place, Speed::Panel);
+                        ui.painter()
+                            .set(mark, nav_mark(place.translate(corner), &palette));
+                    }
                 });
         });
+}
+
+fn nav_mark(rect: Rect, palette: &crate::Palette) -> Shape {
+    let bar = Rect::from_min_size(rect.min + vec2(0.0, 7.0), vec2(3.0, rect.height() - 14.0));
+    Shape::Vec(vec![
+        Shape::rect_filled(rect, 7, palette.active),
+        Shape::rect_filled(bar, 2, palette.accent),
+    ])
 }
 
 /// The name of a group of pages. It must not look like a page: it stands
@@ -298,15 +347,12 @@ fn nav_item(ui: &mut Ui, title: &str, selected: bool, grouped: bool) -> Response
         ui.allocate_exact_size(vec2(ui.available_width(), CONTROL_HEIGHT), Sense::click());
     response
         .widget_info(|| WidgetInfo::selected(WidgetType::SelectableLabel, true, selected, title));
+    let touch = Touch::of(ui, &response, response.hovered());
     if ui.is_rect_visible(rect) {
         let painter = ui.painter();
-        if selected {
-            painter.rect_filled(rect, 7, palette.active);
-            let bar =
-                Rect::from_min_size(rect.min + vec2(0.0, 7.0), vec2(3.0, rect.height() - 14.0));
-            painter.rect_filled(bar, 2, palette.accent);
-        } else if response.hovered() {
-            painter.rect_filled(rect, 7, palette.surface);
+        if !selected {
+            // On the chosen page it would cover the mark.
+            painter.rect_filled(rect, 7, palette.surface.gamma_multiply(touch.near));
         }
         if response.has_focus() {
             painter.rect_stroke(
@@ -572,6 +618,145 @@ mod tests {
                 .id,
             "storage"
         );
+    }
+
+    /// The top of the mark, which is the only `Shape::Vec` in this color.
+    fn mark(shape: &Shape, fill: egui::Color32) -> Option<f32> {
+        match shape {
+            Shape::Vec(parts) => match parts.first() {
+                Some(Shape::Rect(back)) if back.fill == fill => Some(back.rect.top()),
+                _ => parts.iter().find_map(|part| mark(part, fill)),
+            },
+            _ => None,
+        }
+    }
+
+    #[test]
+    fn the_mark_glides_from_page_to_page_and_never_leaves() {
+        use crate::control::testing::{button, context};
+
+        let context = context();
+        context.all_styles_mut(|style| style.animation_time = crate::motion::LENGTH);
+        let fill = crate::palette(&context).active;
+        let mut state = SettingsState::on_page("launch");
+        let mut first = egui::Pos2::ZERO;
+        let mut draw = |time, events| {
+            let input = egui::RawInput {
+                time: Some(time),
+                predicted_dt: 0.0,
+                events,
+                screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(700.0, 500.0))),
+                ..Default::default()
+            };
+            let output = context.run_ui(input, |ui| {
+                settings_view(ui, &mut state, &PAGES, |_, _| ());
+            });
+            let tops: Vec<_> = output
+                .shapes
+                .iter()
+                .filter_map(|clipped| mark(&clipped.shape, fill))
+                .collect();
+            assert_eq!(tops.len(), 1, "one mark at {time}");
+            tops[0]
+        };
+        draw(0.0, vec![]);
+        let low = draw(0.5, vec![]);
+        // The first page is two rows further up.
+        first.x = 60.0;
+        first.y = low - 2.0 * CONTROL_HEIGHT;
+        draw(1.0, vec![Event::PointerMoved(first)]);
+        draw(1.1, button(first, true));
+        assert_eq!(draw(1.2, button(first, false)), low);
+        assert_eq!(draw(1.21, vec![]), low);
+        let between = draw(1.24, vec![]);
+        assert!(between < low, "{between} from {low}");
+        let high = draw(2.0, vec![]);
+        assert!(between > high && high < low - CONTROL_HEIGHT, "{high}");
+    }
+
+    #[test]
+    fn a_page_comes_from_the_side_it_is_on_in_the_list() {
+        let context = crate::control::testing::context();
+        context.all_styles_mut(|style| style.animation_time = crate::motion::LENGTH);
+        let mut at = 0.0;
+        let mut left = |id: &str, time: f64| {
+            at += time;
+            let input = egui::RawInput {
+                time: Some(at),
+                predicted_dt: 0.0,
+                screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(700.0, 500.0))),
+                ..Default::default()
+            };
+            let color = egui::Color32::from_rgb(1, 2, 3);
+            let mut state = SettingsState::on_page(id);
+            let output = context.run_ui(input, |ui| {
+                settings_view(ui, &mut state, &PAGES, |ui, _| {
+                    let (rect, _) = ui.allocate_exact_size(vec2(50.0, 50.0), Sense::hover());
+                    ui.painter().rect_filled(rect, 0, color);
+                });
+            });
+            let mut boxes = output
+                .shapes
+                .iter()
+                .filter_map(|clipped| match &clipped.shape {
+                    Shape::Rect(shape) if shape.fill.r() == 1 || shape.fill.a() < 255 => {
+                        (shape.rect.width() == 50.0).then_some(shape.rect.left())
+                    }
+                    _ => None,
+                });
+            let found = boxes.next();
+            assert!(boxes.next().is_none(), "two pages at once");
+            found
+        };
+        left("storage", 0.0);
+        let still = left("storage", 1.0).expect("the page is drawn");
+        // A new page starts out see-through, so there is nothing to see yet.
+        assert_eq!(left("launch", 1.0), None);
+        let coming = left("launch", 0.05).expect("the page is drawn");
+        assert!(still < coming && coming < still + FAR, "{coming}");
+        assert_eq!(left("launch", 1.0), Some(still));
+        left("sources", 1.0);
+        let coming = left("sources", 0.05).expect("the page is drawn");
+        assert!(still - FAR < coming && coming < still, "{coming}");
+        assert_eq!(left("sources", 1.0), Some(still));
+    }
+
+    #[test]
+    fn a_page_that_is_opened_from_elsewhere_comes_into_view() {
+        let ids: Vec<_> = (0..40).map(|at| format!("page {at}")).collect();
+        let page = |id| SettingsPage {
+            id,
+            title: id,
+            keywords: &[],
+        };
+        let pages: Vec<_> = ids.iter().map(|id| page(id)).collect();
+        let context = crate::control::testing::context();
+        let mut at = 0.0;
+        let mut top = |id: &str| {
+            let mut state = SettingsState::on_page(id);
+            let mut found = None;
+            for _ in 0..40 {
+                at += 0.1;
+                let input = egui::RawInput {
+                    time: Some(at),
+                    screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(700.0, 500.0))),
+                    ..Default::default()
+                };
+                let output = context.run_ui(input, |ui| {
+                    settings_view(ui, &mut state, &pages, |_, _| ());
+                });
+                let fill = crate::palette(&context).active;
+                found = output
+                    .shapes
+                    .iter()
+                    .find_map(|clipped| mark(&clipped.shape, fill));
+            }
+            found.expect("the mark is drawn")
+        };
+        for id in ["page 39", "page 0", "page 20"] {
+            let top = top(id);
+            assert!((40.0..460.0).contains(&top), "{id} at {top}");
+        }
     }
 
     #[test]

@@ -5,7 +5,7 @@ use egui::{
     Modifiers, Response, RichText, Sense, Stroke, Ui, WidgetInfo, WidgetType, pos2, vec2,
 };
 
-use crate::control::{self, PANEL_RADIUS, RADIUS};
+use crate::control::{self, PANEL_RADIUS, RADIUS, Touch};
 use crate::{CONTROL_HEIGHT, button::Button, button::Role, fonts, metrics, palette::blend};
 
 const WIDTH: f32 = 360.0;
@@ -193,13 +193,9 @@ fn danger_button(ui: &mut Ui, label: &str) -> Response {
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
     response.widget_info(|| WidgetInfo::labeled(WidgetType::Button, ui.is_enabled(), label));
     let red = crate::palette::DANGER;
-    let fill = if response.is_pointer_button_down_on() {
-        blend(red, palette.ink, 0.12)
-    } else if response.hovered() || response.has_focus() {
-        blend(red, palette.text, 0.2)
-    } else {
-        red
-    };
+    let touch = Touch::of(ui, &response, response.hovered() || response.has_focus());
+    let (near, held) = (blend(red, palette.text, 0.2), blend(red, palette.ink, 0.12));
+    let fill = touch.color(red, near, held);
     let painter = ui.painter();
     painter.rect_filled(rect, RADIUS, fill);
     if response.has_focus() {
