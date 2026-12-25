@@ -144,6 +144,9 @@ impl Product {
 /// that people know it.
 pub const DANGER: Color32 = Color32::from_rgb(0xf7, 0x9a, 0x9a);
 
+/// For what needs a look and has not failed. The same in every app too.
+pub const WARNING: Color32 = Color32::from_rgb(0xf2, 0xc6, 0x7c);
+
 /// The colours one app draws with. `bg`, `panel`, `line`, `muted` and `accent`
 /// come from the product's website palette; the rest are derived from them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
