@@ -26,6 +26,7 @@
     { "name": "ExeWiz", "repository": "BatchRouter/ExeWiz" },
     { "name": "StoreWiz", "repository": "BatchRouter/StoreWiz" },
     { "name": "BootWiz", "repository": "BatchRouter/BootWiz" },
-    { "name": "SortWiz", "repository": "BatchRouter/SortWiz" }
+    { "name": "SortWiz", "repository": "BatchRouter/SortWiz" },
+    { "name": "LoginWiz", "repository": "BatchRouter/LoginWiz" }
   ]
 }
