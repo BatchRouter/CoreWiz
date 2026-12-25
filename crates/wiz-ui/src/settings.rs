@@ -322,10 +322,13 @@ fn nav_item(ui: &mut Ui, title: &str, selected: bool, grouped: bool) -> Response
         ui.allocate_exact_size(vec2(ui.available_width(), CONTROL_HEIGHT), Sense::click());
     response
         .widget_info(|| WidgetInfo::selected(WidgetType::SelectableLabel, true, selected, title));
-    let touch = Touch::of(ui, &response, response.hovered() && !selected);
+    let touch = Touch::of(ui, &response, response.hovered());
     if ui.is_rect_visible(rect) {
         let painter = ui.painter();
-        painter.rect_filled(rect, 7, palette.surface.gamma_multiply(touch.near));
+        if !selected {
+            // On the chosen page it would cover the mark.
+            painter.rect_filled(rect, 7, palette.surface.gamma_multiply(touch.near));
+        }
         if response.has_focus() {
             painter.rect_stroke(
                 rect,
