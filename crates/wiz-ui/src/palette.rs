@@ -130,6 +130,10 @@ impl Product {
     }
 }
 
+/// For what removes something and for failures. It is the same in every app, so
+/// that people know it.
+pub const DANGER: Color32 = Color32::from_rgb(0xf7, 0x9a, 0x9a);
+
 /// The colours one app draws with. `bg`, `panel`, `line`, `muted` and `accent`
 /// come from the product's website palette; the rest are derived from them.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

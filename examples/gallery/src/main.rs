@@ -1,261 +1,245 @@
-//! The shared controls and movements of `wiz-ui` in one window.
-use eframe::egui::{self, Align2, Color32, FontId, Rect, Sense, Ui, ViewportBuilder, pos2, vec2};
+//! Every control and movement of `wiz-ui` in one window.
+//!
+//! `gallery <page>` opens a page. `gallery --pictures <folder>` saves one
+//! picture of each page and leaves.
+
+mod demo;
+mod samples;
+mod states;
+
+use std::{collections::HashMap, path::PathBuf};
+
+use eframe::egui::{self, Ui, ViewportBuilder};
+use eframe::icon_data::IconDataExt as _;
 use wiz_ui::{
-    Button, Header, Icon, Product, Role, Slider,
-    motion::{self, Speed},
-    selection,
-    transfer::{self, Action, Amount, State, Transfer},
+    Button, Dialog, Header, Icon, Product, Role, Row, Tile, Toast, Toasts, motion, selection,
     window,
 };
 
 const PRODUCT: Product = Product::CoreWiz;
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
 enum Page {
+    Basics,
+    Dropdown,
+    Tabs,
+    Dialog,
+    Toast,
+    Tooltip,
+    Row,
+    Tile,
+    Progress,
+    Empty,
     Controls,
     Motion,
     Transfer,
+}
+
+const PAGES: [(Page, &str); 13] = [
+    (Page::Basics, "Basics"),
+    (Page::Dropdown, "Dropdown"),
+    (Page::Tabs, "Tabs"),
+    (Page::Dialog, "Dialog"),
+    (Page::Toast, "Toast"),
+    (Page::Tooltip, "Tooltip"),
+    (Page::Row, "Row"),
+    (Page::Tile, "Tile"),
+    (Page::Progress, "Progress"),
+    (Page::Empty, "Empty"),
+    (Page::Controls, "Controls"),
+    (Page::Motion, "Motion"),
+    (Page::Transfer, "Transfer"),
+];
+
+/// Saving one picture of each page.
+struct Pictures {
+    folder: PathBuf,
+    page: usize,
+    /// Frames since this page was opened.
+    frames: u32,
+    failed: bool,
 }
 
 struct Gallery {
     page: Page,
     palette: Product,
     animations: bool,
-    text: String,
-    on: bool,
-    level: u32,
-    balance: i32,
-    choice: usize,
-    // The things that move.
-    open: bool,
-    panel: bool,
-    place: usize,
-    order: Vec<usize>,
-    copy: Copy,
-}
-
-/// A copy that only exists in the gallery.
-struct Copy {
-    bytes: f64,
-    speed: transfer::Speed,
-    state: State,
-    details: bool,
-}
-
-const COPY_FILES: u64 = 1204;
-const COPY_BYTES: u64 = 9_400_000_000;
-
-impl Copy {
-    fn new() -> Self {
-        Self {
-            bytes: 0.,
-            speed: transfer::Speed::default(),
-            state: State::Running,
-            details: true,
-        }
-    }
-
-    fn show(&mut self, ui: &mut Ui) {
-        let (now, passed) = ui.input(|input| (input.time, f64::from(input.stable_dt.min(0.1))));
-        if self.state == State::Running {
-            // Large files are fast, small ones slow it down.
-            let speed = 3.2e8 + 1.4e8 * (now * 0.7).sin() + 0.6e8 * (now * 3.1).sin();
-            self.bytes = (self.bytes + speed * passed).min(COPY_BYTES as f64);
-            if self.bytes >= COPY_BYTES as f64 {
-                self.state = State::Done;
-            }
-            ui.request_repaint_after(std::time::Duration::from_millis(50));
-        }
-        let part = self.bytes / COPY_BYTES as f64;
-        let files = (part * COPY_FILES as f64) as u64;
-        let amount = Amount {
-            files: (files, COPY_FILES),
-            bytes: (self.bytes as u64, COPY_BYTES),
-        };
-        self.speed.record(now, amount, self.state != State::Running);
-        ui.set_max_width(560.);
-        let current = format!("Photos/Summer/IMG_{:04}.jpeg", 2000 + files);
-        let failed = self.state == State::Failed;
-        let transfer = Transfer {
-            title: if self.state == State::Done {
-                "Copied 1,204 files"
-            } else {
-                "Copying 1,204 files"
-            },
-            places: "From Pictures to Backup",
-            current: if failed { "You stopped it." } else { &current },
-            amount,
-            speed: &self.speed,
-            state: self.state,
-            can_pause: true,
-        };
-        match transfer.show(ui, &mut self.details) {
-            Some(Action::Pause) => self.state = State::Paused,
-            Some(Action::Resume) => self.state = State::Running,
-            Some(Action::Stop) => self.state = State::Failed,
-            Some(Action::Close) => *self = Self::new(),
-            None => {}
-        }
-    }
+    demo: demo::Demo,
+    /// The samples of the pages that were opened, for one palette and scale.
+    taken: HashMap<(Page, Product, u32), Vec<states::Picture>>,
+    // What can be tried at the top of a page.
+    fruit: u32,
+    view: u8,
+    asking: bool,
+    toasts: Toasts<u32>,
+    wifi: bool,
+    pictures: Option<Pictures>,
 }
 
 impl Gallery {
-    fn new(page: Page) -> Self {
+    fn new(page: Page, pictures: Option<PathBuf>) -> Self {
         Self {
             page,
             palette: PRODUCT,
-            animations: true,
-            text: "Some text".into(),
-            on: true,
-            level: 30,
-            balance: 40,
-            choice: 0,
-            open: false,
-            panel: true,
-            place: 0,
-            order: (0..5).collect(),
-            copy: Copy::new(),
+            animations: pictures.is_none(),
+            demo: demo::Demo::default(),
+            taken: HashMap::new(),
+            fruit: 1,
+            view: 0,
+            asking: false,
+            toasts: Toasts::default(),
+            wifi: true,
+            pictures: pictures.map(|folder| Pictures {
+                folder,
+                page: 0,
+                frames: 0,
+                failed: false,
+            }),
         }
     }
 
-    fn controls(&mut self, ui: &mut Ui) {
-        ui.heading("Buttons");
-        for enabled in [true, false] {
-            ui.horizontal(|ui| {
-                for (role, label) in [
-                    (Role::Primary, "Main"),
-                    (Role::Secondary, "Second"),
-                    (Role::Quiet, "Quiet"),
-                    (Role::Tab { selected: true }, "Chosen tab"),
-                    (Role::Tab { selected: false }, "Tab"),
-                ] {
-                    ui.add_enabled(enabled, Button::new(role, Some(Icon::Plus), label));
+    /// One control that works, above the fixed states.
+    fn try_it(&mut self, ui: &mut Ui) {
+        match self.page {
+            Page::Dropdown => {
+                let fruit = [(0, "Apple"), (1, "Banana"), (2, "Blueberry"), (3, "Cherry")];
+                ui.horizontal(|ui| {
+                    wiz_ui::dropdown(ui, "Fruit", &mut self.fruit, &fruit);
+                    ui.add(Button::new(Role::Secondary, None, "In line with it"));
+                });
+            }
+            Page::Tabs => {
+                let views = [
+                    (0, Icon::List, "List"),
+                    (1, Icon::Grid, "Grid"),
+                    (2, Icon::Map, "Map"),
+                ];
+                wiz_ui::tabs(ui, "View", &mut self.view, &views);
+            }
+            Page::Dialog => {
+                if ui.add(Button::new(Role::Secondary, None, "Ask")).clicked() {
+                    self.asking = true;
                 }
-                ui.add_enabled(enabled, Button::icon(Icon::Refresh, "Only an icon"));
-            });
+                if self.asking
+                    && Dialog::new("Empty the bin?", "What is in it is lost for good.")
+                        .yes("Empty")
+                        .no("Keep")
+                        .danger()
+                        .show(ui.ctx())
+                        .is_some()
+                {
+                    self.asking = false;
+                }
+            }
+            Page::Toast => {
+                if ui
+                    .add(Button::new(Role::Secondary, None, "Show a message"))
+                    .clicked()
+                {
+                    self.toasts
+                        .push(Toast::new("Moved to the bin.").action("Undo", 1));
+                }
+            }
+            Page::Row => {
+                Row::new("Night light")
+                    .line("Warmer colors after sunset")
+                    .icon(Icon::Settings)
+                    .clickable()
+                    .show_with(ui, |ui| selection::switch(ui, &mut self.wifi, "On"));
+            }
+            Page::Tile => {
+                let _ = Tile::new(Icon::Network, "Wi-Fi", &mut self.wifi)
+                    .details("Choose a network")
+                    .show(ui);
+            }
+            Page::Progress => {
+                wiz_ui::working(ui, "Looking");
+            }
+            _ => return,
         }
-        ui.add_space(16.);
-        ui.heading("Choices");
-        for enabled in [true, false] {
-            ui.add_enabled_ui(enabled, |ui| {
-                ui.horizontal(|ui| {
-                    selection::checkbox(ui, &mut self.on, "Check");
-                    selection::radio_value(ui, &mut self.choice, 0, "One");
-                    selection::radio_value(ui, &mut self.choice, 1, "Two");
-                    selection::switch(ui, &mut self.on, "Switch");
-                });
-            });
-        }
-        ui.add_space(16.);
-        ui.heading("Sliders");
-        for enabled in [true, false] {
-            ui.add_enabled_ui(enabled, |ui| {
-                ui.horizontal(|ui| {
-                    ui.add(Slider::new(&mut self.level, 0..=100).unit(" %"));
-                    ui.add_space(24.);
-                    ui.add(Slider::new(&mut self.balance, -100..=100).origin(0.));
-                });
-            });
-        }
-        ui.add_space(16.);
-        ui.heading("Text and progress");
-        let field = wiz_ui::text_edit(ui, &mut self.text).desired_width(280.);
-        ui.add(field);
-        ui.add_space(8.);
-        wiz_ui::activity_bar(ui);
+        ui.add_space(12.0);
     }
 
-    fn motion(&mut self, ui: &mut Ui) {
-        let colors = wiz_ui::palette(ui.ctx());
-        ui.heading("Come and go");
-        if ui
-            .add(Button::new(Role::Secondary, None, "Show or hide"))
-            .clicked()
-        {
-            self.panel = !self.panel;
-        }
-        let (area, _) = ui.allocate_exact_size(vec2(ui.available_width(), 70.), Sense::hover());
-        let shown = motion::shown(ui.ctx(), "panel", self.panel, Speed::Panel);
-        motion::show(ui, shown, vec2(0., 14.), |ui| {
-            let card = Rect::from_min_size(area.min, vec2(260., 60.));
-            ui.painter().rect_filled(card, 10, colors.surface);
-            ui.painter().text(
-                card.center(),
-                Align2::CENTER_CENTER,
-                "A panel",
-                FontId::proportional(14.),
-                colors.text,
-            );
-        });
-
-        ui.heading("Open by height");
-        if ui
-            .add(Button::new(Role::Secondary, None, "More options"))
-            .clicked()
-        {
-            self.open = !self.open;
-        }
-        motion::height(ui, "more", self.open, |ui| {
-            for line in ["First option", "Second option", "Third option"] {
-                ui.label(line);
-            }
-        });
-        ui.add_space(12.);
-
-        ui.heading("Move and reshape (click the bar)");
-        let (area, response) =
-            ui.allocate_exact_size(vec2(ui.available_width(), 80.), Sense::click());
-        ui.painter().rect_filled(area, 10, colors.panel);
-        if response.clicked() {
-            self.place = (self.place + 1) % 3;
-        }
-        let (left, width) = [
-            (10., 80.),
-            (area.width() - 210., 200.),
-            (area.width() / 2., 60.),
-        ][self.place];
-        let goal = Rect::from_min_size(pos2(left, 10.), vec2(width, 60.));
-        let place =
-            motion::rect(ui.ctx(), "place", goal, Speed::Large).translate(area.min.to_vec2());
-        let accent = [
-            colors.accent,
-            Color32::from_rgb(230, 160, 90),
-            colors.active,
-        ][self.place];
-        let fill = motion::color(ui.ctx(), "fill", accent, Speed::Large);
-        ui.painter().rect_filled(place, 8, fill);
-        ui.add_space(12.);
-
-        ui.heading("Change places, and press");
-        let (area, _) = ui.allocate_exact_size(vec2(5. * 54., 48.), Sense::hover());
-        let mut first = None;
-        for (spot, name) in self.order.iter().enumerate() {
-            let left = motion::number(ui.ctx(), ("tile", name), spot as f32 * 54., Speed::Panel);
-            let tile = Rect::from_min_size(pos2(area.left() + left, area.top()), vec2(48., 48.));
-            let response = ui.interact(tile, ui.id().with(("tile", name)), Sense::click());
-            motion::press(ui, &response, |ui| {
-                ui.painter().rect_filled(tile, 10, colors.surface);
-                ui.painter().text(
-                    tile.center(),
-                    Align2::CENTER_CENTER,
-                    name + 1,
-                    FontId::proportional(18.),
-                    colors.accent,
-                );
+    fn page(&mut self, ui: &mut Ui) {
+        let samples = match self.page {
+            Page::Basics => samples::basics,
+            Page::Dropdown => samples::dropdown,
+            Page::Tabs => samples::tabs,
+            Page::Dialog => samples::dialog,
+            Page::Toast => samples::toast,
+            Page::Tooltip => samples::tooltip,
+            Page::Row => samples::row,
+            Page::Tile => samples::tiles,
+            Page::Progress => samples::progress,
+            Page::Empty => samples::empty,
+            Page::Controls => return self.demo.controls(ui),
+            Page::Motion => return self.demo.motion(ui),
+            Page::Transfer => return self.demo.copy.show(ui),
+        };
+        self.try_it(ui);
+        let scale = ui.ctx().pixels_per_point();
+        let palette = self.palette;
+        let taken = self
+            .taken
+            .entry((self.page, palette, scale.to_bits()))
+            .or_insert_with(|| {
+                samples()
+                    .iter_mut()
+                    .map(|sample| states::take(sample, PRODUCT, palette, scale))
+                    .collect()
             });
-            if response.clicked() {
-                first = Some(spot);
+        states::show(ui, taken);
+    }
+
+    fn take_pictures(&mut self, context: &egui::Context) {
+        let Some(pictures) = &mut self.pictures else {
+            return;
+        };
+        let image = context.input(|input| {
+            input.events.iter().find_map(|event| match event {
+                egui::Event::Screenshot { image, .. } => Some(image.clone()),
+                _ => None,
+            })
+        });
+        if let Some(image) = image {
+            let name = PAGES[pictures.page].1.to_lowercase();
+            let path = pictures.folder.join(format!("{name}.png"));
+            let icon = egui::IconData {
+                rgba: image
+                    .pixels
+                    .iter()
+                    .flat_map(|color| color.to_array())
+                    .collect(),
+                width: image.width() as u32,
+                height: image.height() as u32,
+            };
+            let saved = icon
+                .to_png_bytes()
+                .and_then(|bytes| std::fs::write(&path, bytes).map_err(|error| error.to_string()));
+            if let Err(error) = saved {
+                eprintln!("The picture {} was not saved: {error}", path.display());
+                pictures.failed = true;
             }
+            pictures.page += 1;
+            pictures.frames = 0;
         }
-        if let Some(spot) = first {
-            let name = self.order.remove(spot);
-            self.order.insert(0, name);
+        let Some(&(page, _)) = PAGES.get(pictures.page) else {
+            context.send_viewport_cmd(egui::ViewportCommand::Close);
+            return;
+        };
+        self.page = page;
+        pictures.frames += 1;
+        // A new page needs a moment before it is all there.
+        if pictures.frames == 8 {
+            context.send_viewport_cmd(egui::ViewportCommand::Screenshot(Default::default()));
         }
+        context.request_repaint();
     }
 }
 
 impl eframe::App for Gallery {
     fn ui(&mut self, root: &mut Ui, _: &mut eframe::Frame) {
+        self.take_pictures(&root.ctx().clone());
         let length = if self.animations { motion::LENGTH } else { 0. };
         if root.ctx().global_style().animation_time != length {
             root.ctx()
@@ -265,20 +249,6 @@ impl eframe::App for Gallery {
             .title("Gallery")
             .window()
             .show_inside(root, |bar| {
-                bar.leading(|ui| {
-                    for (page, label) in [
-                        (Page::Controls, "Controls"),
-                        (Page::Motion, "Motion"),
-                        (Page::Transfer, "Transfer"),
-                    ] {
-                        let role = Role::Tab {
-                            selected: self.page == page,
-                        };
-                        if ui.add(Button::new(role, None, label)).clicked() {
-                            self.page = page;
-                        }
-                    }
-                });
                 bar.trailing(|ui| {
                     if ui
                         .add(Button::new(Role::Quiet, None, "Next palette"))
@@ -292,26 +262,59 @@ impl eframe::App for Gallery {
                     selection::switch(ui, &mut self.animations, "Animations");
                 });
             });
-        egui::CentralPanel::default().show_inside(root, |ui| {
-            egui::ScrollArea::vertical().show(ui, |ui| match self.page {
-                Page::Controls => self.controls(ui),
-                Page::Motion => self.motion(ui),
-                Page::Transfer => self.copy.show(ui),
+        egui::Panel::left("pages")
+            .resizable(false)
+            .exact_size(150.0)
+            .show_inside(root, |ui| {
+                egui::ScrollArea::vertical().show(ui, |ui| {
+                    ui.spacing_mut().item_spacing.y = 4.0;
+                    for (page, name) in PAGES {
+                        let row = Row::new(name).clickable().chosen(self.page == page);
+                        if row.show(ui).clicked() {
+                            self.page = page;
+                        }
+                    }
+                });
             });
+        egui::CentralPanel::default().show_inside(root, |ui| {
+            egui::ScrollArea::vertical()
+                .auto_shrink(false)
+                .id_salt(PAGES.iter().position(|(page, _)| *page == self.page))
+                .show(ui, |ui| self.page(ui));
         });
+        if self.toasts.show(root.ctx()).is_some() {
+            self.toasts.push(Toast::new("Brought back."));
+        }
         window::edges(root);
     }
 }
 
 fn main() -> eframe::Result {
-    let page = match std::env::args().nth(1).as_deref() {
-        Some("motion") => Page::Motion,
-        Some("transfer") => Page::Transfer,
-        _ => Page::Controls,
-    };
+    let mut arguments = std::env::args().skip(1);
+    let first = arguments.next();
+    let mut pictures = None;
+    if first.as_deref() == Some("--pictures") {
+        let folder = arguments.next().map(PathBuf::from);
+        let ready = folder
+            .as_ref()
+            .is_some_and(|folder| std::fs::create_dir_all(folder).is_ok());
+        if !ready {
+            eprintln!("Give a folder for the pictures that can be written to.");
+            std::process::exit(2);
+        }
+        pictures = folder;
+    }
+    let page = first
+        .and_then(|wanted| {
+            PAGES
+                .iter()
+                .find(|(_, name)| name.eq_ignore_ascii_case(&wanted))
+                .map(|(page, _)| *page)
+        })
+        .unwrap_or(Page::Basics);
     let viewport = window::frameless(ViewportBuilder::default())
         .with_title("Gallery")
-        .with_inner_size([820., 620.]);
+        .with_inner_size([1200., 1120.]);
     let options = eframe::NativeOptions {
         viewport,
         ..Default::default()
@@ -321,7 +324,7 @@ fn main() -> eframe::Result {
         options,
         Box::new(move |creation| {
             wiz_ui::configure_product_local(&creation.egui_ctx, PRODUCT);
-            Ok(Box::new(Gallery::new(page)))
+            Ok(Box::new(Gallery::new(page, pictures)))
         }),
     )
 }
