@@ -37,7 +37,7 @@ The Cargo workspace builds two libraries in `crates/`, `wiz-ui` (shared controls
 
 Run `node scripts/bootstrap.mjs TaskWiz` to check out the process monitor in `projects/TaskWiz`. After installing it, run `twz` in an interactive terminal or `twz desktop` to open a window. The `taskwiz` binary accepts the same commands. [TaskWiz command reference](https://batchrouter.github.io/DocWiz/taskwiz/)
 
-The workspace also includes nine preview projects. Run `node scripts/bootstrap.mjs ShellWiz FileWiz KeyWiz DesignWiz ExeWiz StoreWiz BootWiz SortWiz LoginWiz` to check out their independent repositories. Preview projects join the public website navigation once their sites and discovery metadata are ready.
+The workspace also includes eight preview projects. Run `node scripts/bootstrap.mjs ShellWiz FileWiz KeyWiz DesignWiz ExeWiz StoreWiz BootWiz SortWiz` to check out their independent repositories. Preview projects join the public website navigation once their sites and discovery metadata are ready.
 
 From the CoreWiz checkout, pass product names to clone just the checkouts you need. If the bootstrap already ran, it reuses the existing checkouts.
 
