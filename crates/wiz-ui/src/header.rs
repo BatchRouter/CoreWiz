@@ -4,7 +4,7 @@
 //! Right: secondary actions and menus. The bar uses the product palette's
 //! `bg` fill with a `line` border below, like the websites' header.
 
-use egui::{Align, Frame, Layout, Margin, Stroke, Ui, Vec2, vec2};
+use egui::{Align, Frame, Label, Layout, Margin, Stroke, TextureHandle, Ui, Vec2, vec2};
 
 use crate::palette::Product;
 
@@ -27,11 +27,19 @@ pub const COMPACT_WIDTH: f32 = 620.0;
 ///     });
 /// });
 /// ```
-pub struct Header {
+pub struct Header<'a> {
     product: Product,
     id: egui::Id,
     window: bool,
-    title: Option<&'static str>,
+    title: Option<&'a str>,
+    mark: Mark<'a>,
+}
+
+/// What stands at the left end.
+#[derive(Clone, Copy)]
+enum Mark<'a> {
+    Product,
+    App(Option<&'a TextureHandle>),
 }
 
 /// The two sections of a [`Header`], filled in order by one closure so both
@@ -59,19 +67,30 @@ impl HeaderBar<'_> {
     }
 }
 
-impl Header {
+impl<'a> Header<'a> {
     pub fn new(product: Product) -> Self {
         Self {
             product,
             id: egui::Id::new("wiz_ui_header"),
             window: false,
             title: None,
+            mark: Mark::Product,
+        }
+    }
+
+    /// The header for a window of any app, drawn by the window manager.
+    /// Without a picture, the first letter of the name takes its place.
+    pub fn for_app(name: &'a str, picture: Option<&'a TextureHandle>) -> Self {
+        Self {
+            title: Some(name),
+            mark: Mark::App(picture),
+            ..Self::new(Product::ShellWiz)
         }
     }
 
     /// Show this name beside the mark instead of the product's, for a window
     /// that belongs to the system more than to one app.
-    pub fn title(mut self, title: &'static str) -> Self {
+    pub fn title(mut self, title: &'a str) -> Self {
         self.title = Some(title);
         self
     }
@@ -133,7 +152,10 @@ impl Header {
             let bar = egui::Rect::from_min_size(ui.max_rect().min, vec2(width, HEIGHT));
             crate::window::drag_area(ui, bar.expand2(vec2(16.0, 0.0)));
             crate::window::controls(ui, bar);
-            crate::window::edges(ui);
+            // The window manager has the edges of the whole window in hand.
+            if matches!(self.mark, Mark::Product) {
+                crate::window::edges(ui);
+            }
             width -= crate::window::CONTROLS_WIDTH + 10.0;
         }
         ui.allocate_ui_with_layout(
@@ -146,20 +168,45 @@ impl Header {
                     ui.style_mut().interaction.selectable_labels = false;
                 }
                 let name = self.title.unwrap_or(self.product.name());
-                crate::mark::show(ui, self.product, MARK_SIZE).on_hover_text(name);
+                match self.mark {
+                    Mark::Product => {
+                        crate::mark::show(ui, self.product, MARK_SIZE).on_hover_text(name);
+                    }
+                    Mark::App(picture) => app_mark(ui, name, picture),
+                }
                 if !compact {
                     ui.add_space(4.0);
-                    ui.label(
-                        crate::fonts::weight(ui.ctx(), name, crate::fonts::BRAND)
-                            .size(18.0)
-                            .color(palette.text),
-                    );
+                    let name = crate::fonts::weight(ui.ctx(), name, crate::fonts::BRAND)
+                        .size(18.0)
+                        .color(palette.text);
+                    // The name of a document can be longer than the window is wide.
+                    ui.add(Label::new(name).truncate());
                 }
                 add_contents(&mut HeaderBar { ui })
             },
         )
         .inner
     }
+}
+
+fn app_mark(ui: &mut Ui, name: &str, picture: Option<&TextureHandle>) {
+    let (rect, _) = ui.allocate_exact_size(Vec2::splat(MARK_SIZE), egui::Sense::hover());
+    if let Some(picture) = picture {
+        let whole = egui::Rect::from_min_max(egui::Pos2::ZERO, egui::pos2(1.0, 1.0));
+        let white = egui::Color32::WHITE;
+        ui.painter().image(picture.id(), rect, whole, white);
+        return;
+    }
+    let palette = crate::palette(ui.ctx());
+    ui.painter().rect_filled(rect, 8.0, palette.active);
+    let letter = name.chars().find(|letter| letter.is_alphanumeric());
+    ui.painter().text(
+        rect.center(),
+        egui::Align2::CENTER_CENTER,
+        letter.unwrap_or('?').to_uppercase(),
+        crate::fonts::font(ui.ctx(), 18.0, crate::fonts::BRAND),
+        palette.text,
+    );
 }
 
 /// A short vertical rule between header groups.
@@ -171,4 +218,48 @@ pub fn divider(ui: &mut Ui) {
         rect.y_range(),
         Stroke::new(1.0_f32, palette.line),
     );
+}
+
+#[cfg(test)]
+mod tests {
+    use egui::{Context, RawInput, Rect, Shape};
+
+    use super::*;
+
+    /// The texts of a header in a window of this width.
+    fn texts(width: f32, name: &str) -> Vec<String> {
+        let context = Context::default();
+        crate::configure_product_local(&context, Product::ShellWiz);
+        let input = RawInput {
+            screen_rect: Some(Rect::from_min_size(egui::Pos2::ZERO, vec2(width, HEIGHT))),
+            ..RawInput::default()
+        };
+        let output = context.run_ui(input, |ui| {
+            Header::for_app(name, None).window().show_inside(ui, |_| {});
+        });
+        let mut found = Vec::new();
+        for shape in &output.shapes {
+            if let Shape::Text(text) = &shape.shape {
+                assert!(
+                    text.visual_bounding_rect().right() < width - crate::window::CONTROLS_WIDTH
+                );
+                found.push(text.galley.text().to_owned());
+            }
+        }
+        found
+    }
+
+    #[test]
+    fn any_app_gets_a_header_with_its_name_and_letter() {
+        assert_eq!(texts(700.0, "Notes"), ["N", "Notes"]);
+        assert_eq!(texts(700.0, "élan"), ["É", "élan"]);
+        assert_eq!(texts(700.0, "  ")[0], "?");
+        assert_eq!(
+            texts(250.0, "Notes"),
+            ["N"],
+            "a small window keeps its buttons"
+        );
+        // A name that is too long is cut, and never runs under the buttons.
+        texts(500.0, &"A very long name of a document ".repeat(9));
+    }
 }
