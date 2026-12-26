@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/wiz-ui", "crates/wiz-mounts"]
+members = ["crates/wiz-ui", "crates/wiz-mounts", "crates/wiz-base"]
 exclude = ["third-party/winit"]
 resolver = "3"
 

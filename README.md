@@ -31,7 +31,7 @@ For a specific version, use the [installer collection guide](scripts/ewz/README.
 
 ![CoreWiz layout with Rust libraries under crates and independent app checkouts under projects.](docs/media/readme.png)
 
-The Cargo workspace builds two libraries in `crates/`, `wiz-ui` (shared controls) and `wiz-mounts` (mount handling). Bootstrap places apps such as CopyWiz and ZipWiz in independent Git checkouts under `projects/`. [Repository inventory](repositories.json)
+The Cargo workspace builds three libraries in `crates/`, `wiz-ui` (shared controls), `wiz-mounts` (mount handling) and `wiz-base` (desktop helpers). Bootstrap places apps such as CopyWiz and ZipWiz in independent Git checkouts under `projects/`. [Repository inventory](repositories.json)
 
 ## Quick start
 
@@ -72,7 +72,9 @@ The [gallery](examples/gallery/README.md) shows the shared controls and movement
 
 Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mountinfo fields. Use `is_network_linux_mount` with the raw Linux source field or `is_network_filesystem` with a Unix filesystem type.
 
-Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies both Cargo source packages and a `SHA256SUMS` manifest. Cargo consumers can use the Git revision directly.
+Use `wiz_base` for helpers that several apps need: `size::size` for byte counts, `reveal::folder` and `reveal::file` for the system's file manager, `folders::base` for settings folders, `save::replace` and `save::create` for files that are written whole, `json_text::escape_controls` for JSON printed to a terminal, and `windows_apps` for the Windows shell. It has no GUI dependency. Take it from a Git revision; releases do not attach its source package yet.
+
+Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies the `wiz-ui` and `wiz-mounts` source packages and a `SHA256SUMS` manifest. Cargo consumers can use the Git revision directly.
 
 The workspace also carries instructions for product websites, README structure, accessibility, packaging and release verification. [Suite design guidance](AI/instructions/design.md) · [Development and releases](AI/instructions/README.md)
 
@@ -135,6 +137,6 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 
 ## License
 
-CoreWiz is licensed under Apache License 2.0. [License](LICENSE) · [Wiz UI notice](crates/wiz-ui/NOTICE) · [Wiz Mounts notice](crates/wiz-mounts/NOTICE)
+CoreWiz is licensed under Apache License 2.0. [License](LICENSE) · [Wiz UI notice](crates/wiz-ui/NOTICE) · [Wiz Mounts notice](crates/wiz-mounts/NOTICE) · [Wiz Base notice](crates/wiz-base/NOTICE)
 
 The developer site bundles Inter under the [SIL Open Font License 1.1](site/assets/Inter-LICENSE.txt).
