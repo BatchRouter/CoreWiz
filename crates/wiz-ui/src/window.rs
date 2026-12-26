@@ -71,7 +71,7 @@ fn hand_over(ui: &Ui, command: ViewportCommand) {
 pub fn drag_area(ui: &Ui, bar: Rect) {
     // A new id after every move makes egui forget the unfinished press.
     let id = ui.id().with(("wiz-window-bar", turn(ui)));
-    let response = ui.interact(bar, id, Sense::click_and_drag());
+    let response = ui.interact(bar, id, Sense::CLICK | Sense::DRAG);
     if response.double_clicked() {
         ui.send_viewport_cmd(ViewportCommand::Maximized(!maximized(ui)));
     } else if response.drag_started_by(PointerButton::Primary) {
@@ -200,7 +200,9 @@ pub fn edges(ui: &Ui) {
             .constrain(false)
             .show(ui.ctx(), |ui| {
                 // A drag-only area reports the press at once.
-                let (_, response) = ui.allocate_exact_size(rect.size(), Sense::drag());
+                // Not `Sense::drag()`, which would make it a Tab stop that
+                // nobody can see.
+                let (_, response) = ui.allocate_exact_size(rect.size(), Sense::DRAG);
                 let response = response.on_hover_and_drag_cursor(cursor);
                 if response.drag_started_by(PointerButton::Primary) {
                     hand_over(ui, ViewportCommand::BeginResize(direction));
@@ -450,6 +452,24 @@ mod tests {
         let line = outline(&palette, true);
         assert_ne!(line, palette.line);
         assert_eq!(colors(true), [palette.text, line, palette.muted]);
+    }
+
+    #[test]
+    fn only_what_can_be_seen_takes_the_keyboard() {
+        let mut window = Window::new();
+        let mut stops = std::collections::HashSet::new();
+        for _ in 0..24 {
+            window.frame(vec![Event::Key {
+                key: egui::Key::Tab,
+                physical_key: None,
+                pressed: true,
+                repeat: false,
+                modifiers: Modifiers::NONE,
+            }]);
+            stops.extend(window.context.memory(|memory| memory.focused()));
+        }
+        // Minimize, maximize, close and the button of the app.
+        assert_eq!(stops.len(), 4);
     }
 
     #[test]
