@@ -44,7 +44,9 @@ pub fn open(name: &str, options: NativeOptions, create: AppCreator<'_>) -> Resul
         };
         match eframe::run_native(name, options, Box::new(app)) {
             Ok(()) => return Ok(()),
-            Err(Error::AppCreation(error)) => return Err(error.to_string()),
+            Err(Error::AppCreation(error)) => {
+                return Err(format!("{name} could not start. {error}"));
+            }
             Err(error @ (Error::Winit(_) | Error::WinitEventLoop(_))) => {
                 return Err(format!("{name} could not open its window. {error}"));
             }
