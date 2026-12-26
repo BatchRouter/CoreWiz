@@ -2,7 +2,8 @@
 //!
 //! Wiz windows are drawn with OpenGL. Without the driver of a graphics card, as in many virtual
 //! machines, Windows only has OpenGL 1.1, which is too old. DirectX 12 still works there, because
-//! Windows can draw it on the processor. So it is the second choice on Windows.
+//! Windows can draw it on the processor. So it is the second choice on Windows. Nothing moves in a
+//! window that the processor draws, see [`crate::motion::keep_still`].
 
 use std::cell::RefCell;
 
@@ -39,6 +40,12 @@ pub fn open(name: &str, options: NativeOptions, create: AppCreator<'_>) -> Resul
             ..options.clone()
         };
         let app = |context: &eframe::CreationContext<'_>| {
+            #[cfg(windows)]
+            if let Some(state) = &context.wgpu_render_state
+                && state.adapter.get_info().device_type == wgpu::DeviceType::Cpu
+            {
+                crate::motion::keep_still(&context.egui_ctx);
+            }
             let create = create.take().expect("eframe makes the app once");
             create(context)
         };
