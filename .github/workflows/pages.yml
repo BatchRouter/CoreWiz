@@ -1,5 +1,6 @@
 name: CoreWiz website
 
+# BuildWiz adds the shared header, footer and styles to site/, checks it and publishes it from main.
 on:
   pull_request:
     branches: [dev, main]
@@ -8,64 +9,33 @@ on:
     paths:
       - 'site/**'
       - 'scripts/check-site.py'
-      - 'scripts/sync-presentation.py'
       - 'scripts/sync-discovery.py'
-      - 'presentation/**'
+      - 'presentation/discovery.json'
       - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions: {}
 
-concurrency:
-  group: corewiz-pages-${{ github.ref }}
-  cancel-in-progress: false
-
 jobs:
-  check:
-    name: Check website
-    runs-on: ubuntu-24.04
+  website:
+    uses: BatchRouter/BuildWiz/.github/workflows/pages.yml@0985edd0426fcd8201010ab23c9e43d52289b6b2
     permissions:
       contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: python3 scripts/check-site.py
-      - name: Check the published design and discovery metadata
-        run: |
-          python3 scripts/sync-presentation.py --check CoreWiz
-          python3 scripts/sync-discovery.py --check --project CoreWiz
-          python3 -B -m unittest discover -s presentation -p 'test_*.py'
-          python3 -B -m unittest discover -s scripts -p 'test_*.py'
-
-  build:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: check
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      pages: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: Configure GitHub Pages
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - name: Upload website
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: site/
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-24.04
-    permissions:
       pages: write
       id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+    with:
+      check: scripts/check-site.py
+
+  presentation:
+    name: Check presentation files
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     steps:
-      - name: Deploy website
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -B -m unittest discover -s presentation -p 'test_*.py'
+          python3 -B -m unittest discover -s scripts -p 'test_*.py'
