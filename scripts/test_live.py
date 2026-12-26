@@ -27,7 +27,7 @@ eframe = { path = "eframe" }
         self.write("eframe/Cargo.toml", '[package]\nname = "eframe"\nversion = "0.0.0"\nedition = "2024"\n')
         self.write("eframe/src/lib.rs", "")
         self.write("src/main.rs", STAYS.replace("NAME", "first"))
-        # Without the CoreWiz next to it, and without a message on this desktop.
+        # Without a DesignWiz next to it, and without a message on this desktop.
         script = self.write("scripts/live.py", SCRIPT.read_text())
         self.write("bin/notify-send", "#!/bin/sh\n").chmod(0o755)
         for command in (["git", "init", "-q"], ["cargo", "generate-lockfile", "--offline", "-q"]):

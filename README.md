@@ -31,7 +31,7 @@ For a specific version, use the [installer collection guide](scripts/ewz/README.
 
 ![CoreWiz layout with Rust libraries under crates and independent app checkouts under projects.](docs/media/readme.png)
 
-The Cargo workspace builds three libraries in `crates/`, `wiz-ui` (shared controls), `wiz-mounts` (mount handling) and `wiz-base` (desktop helpers). Bootstrap places apps such as CopyWiz and ZipWiz in independent Git checkouts under `projects/`. [Repository inventory](repositories.json)
+The Cargo workspace builds two libraries in `crates/`, `wiz-mounts` (mount handling) and `wiz-base` (desktop helpers). The shared controls, `wiz-ui`, are in [DesignWiz](https://github.com/BatchRouter/DesignWiz#build-a-desktop-app). Bootstrap places apps such as CopyWiz and ZipWiz in independent Git checkouts under `projects/`. [Repository inventory](repositories.json)
 
 ## Quick start
 
@@ -52,33 +52,24 @@ A fresh CopyWiz checkout prints `dev`. The [CopyWiz source build guide](https://
 
 ## Features
 
-Add the crates you need at a reviewed CoreWiz revision. The pinned source includes the shared Wiz icons, live ShellWiz colors and selection controls. [Source packages and checksums](https://github.com/BatchRouter/CoreWiz/releases)
+Add the crates you need at a reviewed CoreWiz revision. [Source packages and checksums](https://github.com/BatchRouter/CoreWiz/releases)
 
 ```toml
 [dependencies]
-wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "644f46b7a3f4a6aa39bbd5dde27a706d24b1649c" }
 wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "644f46b7a3f4a6aa39bbd5dde27a706d24b1649c" }
 ```
 
-Call `wiz_ui::configure_product` when creating an app's egui context. Use the shared product palette, header, buttons and searchable settings view to keep controls consistent across apps. Use `text_edit` for single-line input and `activity_bar` when a scan has no known total. To replace the system title bar, create the window with `wiz_ui::frameless` and call `window()` on the app's `Header`; the header then moves and resizes the window and holds its buttons. It also shows whether the window is in use: the name, mark and buttons are quieter while another window has the focus, and the line around the window loses its trace of the accent color. Paint a line of your own with `wiz_ui::window::outline`.
+The window, colors, buttons and settings pages of the Wiz apps come from `wiz-ui` in [DesignWiz](https://github.com/BatchRouter/DesignWiz#build-a-desktop-app). It was in this repository until December 2026. An app that asks for an older CoreWiz revision still builds. To update it, take `wiz-ui` and the changed `winit` from DesignWiz.
 
-Open the window with `wiz_ui::start::run` from the `window` feature. It takes what `eframe::run_native` takes and draws with OpenGL. A Windows without a graphics driver has no usable OpenGL, so there it draws with DirectX 12, which Windows can do on the processor. Animations and the blinking text cursor are off there, because each new picture takes long. If that fails too, a message tells the person to install the driver. An app that reports errors itself calls `wiz_ui::start::open`, which returns the same text without the message.
-
-Try the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to compare controls across the 18 product palettes. The shared header uses the [Sunset product artwork from DesignWiz](https://batchrouter.github.io/DesignWiz/#wiz-sunset). In 0.2.0, `configure_product` follows the signed-in user's [ShellWiz](https://github.com/BatchRouter/ShellWiz) color preference. Apps use their own palettes when the user chooses app colors or has never opened ShellWiz. See the [settings and theme guide](AI/instructions/design.md#desktop-settings) for custom painting and isolated tests.
-
-Open the [native mount field inspector](examples/desktop/README.md) to try both libraries in one window or run the same check from a terminal. The example accepts sample text without connecting to a share.
-
-The [gallery](examples/gallery/README.md) shows the shared controls and movements in one window. `wiz_ui::motion` has helpers for showing and hiding, opening by height, moving, changing color and pressing. They all stop when the person turns animations off.
+Open the [native mount field inspector](examples/desktop/README.md) to try `wiz-mounts` in a window or run the same check from a terminal. The example accepts sample text without connecting to a share.
 
 Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mountinfo fields. Use `is_network_linux_mount` with the raw Linux source field or `is_network_filesystem` with a Unix filesystem type.
 
 Use `wiz_base` for helpers that several apps need: `size::size` for byte counts, `reveal::folder` and `reveal::file` for the system's file manager, `folders::base` for settings folders, `save::replace` and `save::create` for files that are written whole, `json_text::escape_controls` for JSON printed to a terminal, and `windows_apps` for the Windows shell. It has no GUI dependency. Take it from a Git revision; releases do not attach its source package yet.
 
-Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies the `wiz-ui` and `wiz-mounts` source packages and a `SHA256SUMS` manifest. Cargo consumers can use the Git revision directly.
+Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies the `wiz-mounts` source package and a `SHA256SUMS` manifest. Cargo consumers can use the Git revision directly.
 
 The workspace also carries instructions for product websites, README structure, accessibility, packaging and release verification. [Suite design guidance](AI/instructions/design.md) · [Development and releases](AI/instructions/README.md)
-
-CoreWiz 0.4.0 adds `Product::StoreWiz`, `Product::TaskWiz`, `Product::BootWiz`, `Product::SortWiz` and `Product::LoginWiz`. Update exhaustive matches on `wiz_ui::Product` to handle the new variants.
 
 ## Research and benchmarks
 
@@ -137,6 +128,6 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 
 ## License
 
-CoreWiz is licensed under Apache License 2.0. [License](LICENSE) · [Wiz UI notice](crates/wiz-ui/NOTICE) · [Wiz Mounts notice](crates/wiz-mounts/NOTICE) · [Wiz Base notice](crates/wiz-base/NOTICE)
+CoreWiz is licensed under Apache License 2.0. [License](LICENSE) · [Wiz Mounts notice](crates/wiz-mounts/NOTICE) · [Wiz Base notice](crates/wiz-base/NOTICE)
 
 The developer site bundles Inter under the [SIL Open Font License 1.1](site/assets/Inter-LICENSE.txt).

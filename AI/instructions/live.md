@@ -49,9 +49,9 @@ Close the window to end live mode.
 
 ## Change shared controls
 
-Live mode builds the app with the `wiz-ui` from your CoreWiz checkout, not with the revision in the app's `Cargo.toml`. A new color or button shows in every live app that is open. If the app does not build with that `wiz-ui`, live mode says so and uses the revision that the app asks for.
+Live mode builds the app with the `wiz-ui` from your DesignWiz checkout, not with the revision in the app's `Cargo.toml`. A new color or button shows in every live app that is open. If the app does not build with that `wiz-ui`, live mode says so and uses the revision that the app asks for.
 
-A change that looks right in live mode is not in the app yet. Merge it in CoreWiz first, and then update `rev` in the app.
+A change that looks right in live mode is not in the app yet. Merge it in DesignWiz first, and then update `rev` in the app.
 
 ## When an AI writes the code
 
