@@ -2,12 +2,14 @@
   "origin": "https://batchrouter.github.io/",
   "projects": {
     "CoreWiz": {
+      "legacyRobots": true,
       "imageAlt": "CoreWiz workspace setup, Rust crates and research for building the Wiz tools from source.",
       "pages": {
         "index.html": {
           "title": "CoreWiz | Wiz Developer Workspace and Rust Crates",
           "description": "Set up the Wiz development workspace, find shared Rust crates, and read reproducible research on file copying and compression.",
-          "type": "WebSite",
+          "type": "SoftwareApplication",
+          "softwareVersion": "0.3.0",
           "body": ["workspace", "shared Rust crates", "research"]
         }
       }
@@ -34,6 +36,7 @@
           "title": "SpaceWiz | Visual Disk Space Analyzer",
           "description": "Find what is filling your drive with SpaceWiz. Explore folders and files in a live disk map on Windows, macOS and Linux.",
           "type": "SoftwareApplication",
+          "softwareVersion": "0.7.0",
           "body": ["live disk map", "largest folders", "Windows", "macOS", "Linux"]
         }
       }
@@ -46,17 +49,20 @@
           "title": "SearchWiz | Local File and Folder Name Search",
           "description": "Find files and folders by name with SearchWiz. Choose what to index and search from the desktop or terminal on Windows, macOS and Linux.",
           "type": "SoftwareApplication",
+          "softwareVersion": "0.4.8",
           "body": ["by name", "index", "Windows", "macOS", "Linux"]
         }
       }
     },
     "CopyWiz": {
+      "legacyRobots": true,
       "imageAlt": "CopyWiz transfer summary showing three example files verified with zero mismatches.",
       "pages": {
         "index.html": {
           "title": "CopyWiz | Copy Files and Verify Transfers",
           "description": "Copy files on Windows, macOS and Linux. CopyWiz chooses a strategy for your storage, verifies file contents on request, and reports what it preserved.",
           "type": "SoftwareApplication",
+          "softwareVersion": "0.5.6",
           "body": ["verify", "storage", "Windows", "macOS", "Linux"]
         },
         "research.html": {
@@ -75,6 +81,7 @@
           "title": "ZipWiz | Open, Create and Check Archives",
           "description": "Browse archive contents, choose a compression preset and verify archives with the ZipWiz desktop app or CLI for Windows, macOS and Linux.",
           "type": "SoftwareApplication",
+          "softwareVersion": "0.3.12",
           "body": ["archives", "compression", "Windows", "macOS", "Linux"]
         },
         "research/index.html": {
@@ -122,12 +129,14 @@
       }
     },
     "McpWiz": {
+      "legacyRobots": true,
       "imageAlt": "McpWiz connects a local MCP client to the Wiz file tools in a workspace. The tools are read-only by default.",
       "pages": {
         "index.html": {
           "title": "McpWiz | Local MCP Server for the Wiz File Tools",
           "description": "Connect the Wiz file tools to a local MCP client. Inspect disk usage, find files and read archives in a chosen workspace with read-only defaults.",
           "type": "SoftwareApplication",
+          "softwareVersion": "0.5.0",
           "body": ["MCP client", "read-only", "workspace", "Windows", "macOS", "Linux"]
         }
       }
