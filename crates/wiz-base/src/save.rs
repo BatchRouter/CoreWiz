@@ -62,7 +62,25 @@ pub fn create_with(path: &Path, write: impl FnOnce(&mut File) -> io::Result<()>)
     let mut draft = draft(path, ORDINARY)?;
     write(draft.as_file_mut())?;
     draft.as_file().sync_all()?;
-    draft.persist_noclobber(path).map_err(|error| error.error)?;
+    match draft.persist_noclobber(path) {
+        Ok(_) => Ok(()),
+        Err(error) if error.error.kind() == io::ErrorKind::AlreadyExists => Err(error.error),
+        // Not every disk has one step for that: macOS has none on FAT and exFAT.
+        Err(error) => claim(error.file, path),
+    }
+}
+
+/// Gives a finished draft its name on any disk. An empty new file takes the
+/// name first, which fails when there is one already, and the draft replaces it.
+fn claim(draft: NamedTempFile, path: &Path) -> io::Result<()> {
+    drop(File::create_new(path)?);
+    let (file, mut name) = draft.into_parts();
+    drop(file);
+    if let Err(error) = fs::rename(&name, path) {
+        let _ = fs::remove_file(path);
+        return Err(error);
+    }
+    name.disable_cleanup(true);
     Ok(())
 }
 
@@ -144,6 +162,22 @@ mod tests {
         assert_eq!(fs::read(&path).unwrap(), b"first");
         assert_eq!(fs::read(&late).unwrap(), b"theirs");
         assert_eq!(names(folder.path()), ["late.txt", "report.txt"]);
+    }
+
+    #[test]
+    fn a_disk_without_one_step_for_it_never_overwrites_either() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("report.txt");
+        let finished = |contents: &[u8]| {
+            let mut draft = draft(&path, ORDINARY).unwrap();
+            draft.write_all(contents).unwrap();
+            draft
+        };
+        claim(finished(b"first"), &path).unwrap();
+        let error = claim(finished(b"second"), &path).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(fs::read(&path).unwrap(), b"first");
+        assert_eq!(names(folder.path()), ["report.txt"]);
     }
 
     #[test]
