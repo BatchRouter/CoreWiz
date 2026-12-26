@@ -80,7 +80,7 @@ impl eframe::App for Inspector {
     }
 }
 
-fn main() -> eframe::Result {
+fn main() -> Result<(), String> {
     let args: Vec<_> = std::env::args().skip(1).collect();
     match args.as_slice() {
         [] => (),
@@ -114,7 +114,7 @@ fn main() -> eframe::Result {
             .with_min_inner_size([350., 280.]),
         ..Default::default()
     };
-    eframe::run_native(
+    wiz_ui::start::run(
         "CoreWiz",
         options,
         Box::new(|cc| {

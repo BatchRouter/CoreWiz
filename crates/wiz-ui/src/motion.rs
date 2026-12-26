@@ -53,18 +53,36 @@ pub fn on(context: &Context) -> bool {
 /// Lets things move or not, also when a list scrolls to something by itself.
 /// Cheap enough for every frame.
 pub fn set(context: &Context, on: bool) {
-    let (length, scroll) = if on {
+    let still = context.data(|data| data.get_temp(still_id()).unwrap_or(false));
+    let (length, scroll) = if on && !still {
         (LENGTH, ScrollAnimation::default())
     } else {
         (0.0, ScrollAnimation::none())
     };
     let style = context.global_style();
-    if style.animation_time != length || style.scroll_animation != scroll {
+    let blink = style.visuals.text_cursor.blink && !still;
+    if style.animation_time != length
+        || style.scroll_animation != scroll
+        || style.visuals.text_cursor.blink != blink
+    {
         context.all_styles_mut(|style| {
             style.animation_time = length;
             style.scroll_animation = scroll;
+            style.visuals.text_cursor.blink = blink;
         });
     }
+}
+
+/// Keeps everything still from now on, whatever the person chose, and the text
+/// cursor too. [`crate::start`] does this when the processor draws the window:
+/// each new picture is slow then, and movement would take the whole processor.
+pub fn keep_still(context: &Context) {
+    context.data_mut(|data| data.insert_temp(still_id(), true));
+    set(context, false);
+}
+
+fn still_id() -> Id {
+    Id::new("wiz_ui_still")
 }
 
 #[derive(Clone, Copy)]
@@ -416,6 +434,15 @@ mod tests {
         let jump = |to| frame(&context, 2.0, |ui| number(ui.ctx(), "n", to, Speed::Large)).0;
         assert_eq!(jump(1.0), 1.0);
         assert_eq!(jump(500.0), 500.0);
+    }
+
+    #[test]
+    fn a_window_that_has_to_stay_still_does() {
+        let context = Context::default();
+        keep_still(&context);
+        set(&context, true);
+        assert!(!on(&context));
+        assert!(!context.global_style().visuals.text_cursor.blink);
     }
 
     #[test]

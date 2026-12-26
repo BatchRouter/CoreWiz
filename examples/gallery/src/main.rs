@@ -329,7 +329,7 @@ fn icons(ui: &mut Ui) {
     });
 }
 
-fn main() -> eframe::Result {
+fn main() -> Result<(), String> {
     let mut arguments = std::env::args().skip(1);
     let first = arguments.next();
     let mut pictures = None;
@@ -364,7 +364,7 @@ fn main() -> eframe::Result {
         viewport,
         ..Default::default()
     };
-    eframe::run_native(
+    wiz_ui::start::run(
         "corewiz-gallery",
         options,
         Box::new(move |creation| {

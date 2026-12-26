@@ -219,6 +219,8 @@ pub mod row;
 pub mod selection;
 pub mod settings;
 pub mod slider;
+#[cfg(feature = "window")]
+pub mod start;
 pub mod tabs;
 pub mod theme;
 pub mod tile;
