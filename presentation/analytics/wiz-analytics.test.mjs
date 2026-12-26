@@ -174,7 +174,7 @@ function visiblePrompt(env) {
 test("the public product homepages and known DocWiz guides offer an equal opt-in", () => {
   const products = [
     "CoreWiz", "StartWiz", "SpaceWiz", "SearchWiz", "CopyWiz", "ZipWiz", "McpWiz",
-    "DiskWiz", "ApiWiz", "GrepWiz", "HashWiz", "WatchWiz", "BenchWiz", "TaskWiz", "DocWiz",
+    "DiskWiz", "ApiWiz", "GrepWiz", "HashWiz", "WatchWiz", "BenchWiz", "TaskWiz", "DocWiz", "ExeWiz",
   ];
   const routes = [
     ...["FileWiz", "KeyWiz", "ShellWiz", "StoreWiz", "SortWiz", "BootWiz", ...products].map(name => `/${name}/`),
