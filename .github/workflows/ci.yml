@@ -33,7 +33,7 @@ jobs:
       - run: python3 -B -m unittest discover -s scripts
       - run: cargo +stable package --locked --workspace
       - run: rustup toolchain install 1.92.0 --profile minimal
-      - run: cargo +1.92.0 check --locked --workspace --all-targets
+      - run: cargo +1.92.0 check --locked --workspace --all-targets --all-features
       - name: Stage both source packages
         run: |
           mkdir dist
@@ -76,7 +76,7 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install stable --profile minimal --component clippy --target ${{ matrix.target }}
-      - run: cargo +stable clippy --locked --workspace --all-targets --target ${{ matrix.target }} -- -D warnings
+      - run: cargo +stable clippy --locked --workspace --all-targets --all-features --target ${{ matrix.target }} -- -D warnings
       - run: cargo +stable test --locked --workspace --target ${{ matrix.target }}
       - run: cargo +stable build --locked --workspace --release --target ${{ matrix.target }}
       - name: Test the native mount field inspector
@@ -87,6 +87,11 @@ jobs:
           cargo +stable run --locked --target ${{ matrix.target }} -- --inspect cifs 'studio/Project\040files' > actual.txt
           printf 'Network mount\n"studio/Project files"\n' > expected.txt
           tr -d '\r' < actual.txt | diff -u expected.txt -
+      # These computers have no graphics driver.
+      - name: Open a window on Windows without OpenGL
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: ./scripts/check-window.ps1 examples/desktop/target/${{ matrix.target }}/debug/corewiz-mounts.exe
       - name: Check the gallery
         working-directory: examples/gallery
         run: cargo +stable clippy --locked --target ${{ matrix.target }} -- -D warnings
