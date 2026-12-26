@@ -22,7 +22,8 @@ RESOURCES = {"CoreWiz", "DesignWiz", "DocWiz"}
 
 def targets(name, tag):
     if name == "CoreWiz":
-        return {"ui", "mounts"}
+        # The controls are in DesignWiz since 0.4.0.
+        return {"ui", "mounts"} if tag.startswith(("v0.1.", "v0.2.", "v0.3.")) else {"mounts"}
     if name in RESOURCES or (name == "StartWiz" and tag.startswith("v0.1.")):
         return {"site"}
     if name == "StartWiz":

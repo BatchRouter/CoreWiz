@@ -7,7 +7,7 @@
     live.py --install      add "SortWiz Live" and all the others to the menu
 
 It takes the checkout with the newest work, builds outside of it and changes
-nothing in it. All apps share one build folder. A change in CoreWiz, such as a
+nothing in it. All apps share one build folder. A change in DesignWiz, such as a
 button or a color, shows in every app that is open.
 """
 
@@ -155,8 +155,8 @@ class Screen:
 
 
 class Live:
-    def __init__(self, app, folder, core, arguments):
-        self.app, self.folder, self.core = app, folder, core
+    def __init__(self, app, folder, design, arguments):
+        self.app, self.folder, self.design = app, folder, design
         found = program(app, folder)
         if not found:
             sys.exit(f"{app} has no window to show.")
@@ -180,15 +180,15 @@ class Live:
         ]
         for part in DRAWING:
             command += ["--config", f"profile.live.package.{part}.opt-level=2"]
-        if self.core:
-            command += ["--config", f"paths={json.dumps([str(self.core / UI)])}"]
+        if self.design:
+            command += ["--config", f"paths={json.dumps([str(self.design / UI)])}"]
         done = subprocess.run(command, capture_output=True, text=True, cwd=self.folder)
         if done.returncode:
             print(done.stderr, file=sys.stderr, flush=True)
             problem = next((line for line in done.stderr.splitlines() if "error" in line), "")
-            if self.core and not self.file:
-                say("It does not fit the CoreWiz in this folder. Using the one it asks for.")
-                self.core = None
+            if self.design and not self.file:
+                say("It does not fit the DesignWiz in this folder. Using the one it asks for.")
+                self.design = None
                 return self.build()
             tell(self.app, f"The change does not build. {problem[:200]}")
             return None
@@ -246,7 +246,7 @@ class Live:
             process.wait()
 
     def run(self):
-        watched = [self.folder] + [self.core] * bool(self.core)
+        watched = [self.folder] + [self.design] * bool(self.design)
         say(f"Building {self.folder}. The first time takes a few minutes.")
         seen = state(watched)
         file = self.build()
@@ -315,8 +315,8 @@ def main():
     if not folder:
         sys.exit(f"There is no {choice.app} in {choice.root}.")
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(0))
-    core = newest(choice.root, "CoreWiz") or Path(__file__).resolve().parents[1]
-    live = Live(choice.app, folder.resolve(), core if (core / UI).exists() else None, choice.arguments)
+    design = newest(choice.root, "DesignWiz")
+    live = Live(choice.app, folder.resolve(), design if design and (design / UI).exists() else None, choice.arguments)
     try:
         live.run()
     except KeyboardInterrupt:

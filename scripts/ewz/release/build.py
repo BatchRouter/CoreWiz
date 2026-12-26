@@ -54,7 +54,7 @@ def check_version(version, tag):
 
 def resource_files(product, version, hashes):
     resources = {
-        "CoreWiz": {"ui": f"wiz-ui-{version}.crate", "mounts": f"wiz-mounts-{version}.crate"},
+        "CoreWiz": {"mounts": f"wiz-mounts-{version}.crate"},
         "DesignWiz": {"site": f"DesignWiz-gallery-{version}.zip"},
         "DocWiz": {"site": f"docwiz-v{version}.zip"},
     }[product]
