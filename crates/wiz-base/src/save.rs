@@ -191,4 +191,44 @@ mod tests {
         assert!(fs::symlink_metadata(&link).unwrap().is_file());
         assert_eq!(fs::read(&target).unwrap(), b"theirs");
     }
+
+    /// The formats of USB sticks, which know no hard links.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn new_files_can_be_saved_on_fat_and_exfat() {
+        use std::process::Command;
+        let hdiutil = |arguments: &[&str], path: &Path| {
+            let output = Command::new("hdiutil")
+                .args(arguments)
+                .arg(path)
+                .output()
+                .unwrap();
+            assert!(output.status.success(), "{output:?}");
+        };
+        let folder = tempfile::tempdir().unwrap();
+        let mut results = Vec::new();
+        for format in ["ExFAT", "MS-DOS"] {
+            let image = folder.path().join(format).with_extension("dmg");
+            let stick = folder.path().join(format);
+            fs::create_dir(&stick).unwrap();
+            hdiutil(
+                &["create", "-size", "40m", "-volname", "WIZ", "-fs", format],
+                &image,
+            );
+            let mount = stick.to_str().unwrap();
+            hdiutil(&["attach", "-nobrowse", "-mountpoint", mount], &image);
+            let path = stick.join("report.txt");
+            let first = create(&path, b"first");
+            let second = create(&path, b"second").map_err(|error| error.kind());
+            let contents = fs::read(&path).unwrap_or_default();
+            hdiutil(&["detach", "-force"], &stick);
+            results.push((format, first, second, contents));
+        }
+        // Checked after both are detached.
+        for (format, first, second, contents) in results {
+            assert!(first.is_ok(), "{format}: {first:?}");
+            assert_eq!(second, Err(io::ErrorKind::AlreadyExists), "{format}");
+            assert_eq!(contents, b"first", "{format}");
+        }
+    }
 }
