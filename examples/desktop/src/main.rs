@@ -103,10 +103,9 @@ fn main() -> Result<(), String> {
             std::process::exit(2);
         }
     }
-    let icon = eframe::icon_data::from_png_bytes(include_bytes!(
-        "../../../site/assets/corewiz-mark.png"
-    ))
-    .expect("bundled CoreWiz mark");
+    let icon =
+        eframe::icon_data::from_png_bytes(include_bytes!("../../../site/assets/corewiz-mark.png"))
+            .expect("bundled CoreWiz mark");
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
             .with_icon(icon)
