@@ -79,10 +79,24 @@ pub enum Icon {
     Keyboard,
     Mouse,
     Headset,
+    Display,
+    Printer,
+    Fingerprint,
+    Power,
+    Sun,
+    // Time and reminders
+    Bell,
+    Alarm,
+    Stopwatch,
+    Calendar,
+    // Things that are kept
+    Pin,
+    Clipboard,
+    Unlock,
 }
 
 impl Icon {
-    pub const ALL: [Self; 62] = [
+    pub const ALL: [Self; 74] = [
         Self::Back,
         Self::Forward,
         Self::Up,
@@ -145,6 +159,18 @@ impl Icon {
         Self::Keyboard,
         Self::Mouse,
         Self::Headset,
+        Self::Display,
+        Self::Printer,
+        Self::Fingerprint,
+        Self::Power,
+        Self::Sun,
+        Self::Bell,
+        Self::Alarm,
+        Self::Stopwatch,
+        Self::Calendar,
+        Self::Pin,
+        Self::Clipboard,
+        Self::Unlock,
     ];
 }
 
@@ -667,6 +693,103 @@ fn draw(pen: &Pen<'_>, accent: &Pen<'_>, icon: Icon) {
             pen.path(&[(20.0, 12.0), (20.0, 14.0)]);
             pen.rect(3.5, 13.5, 3.8, 6.5, 1.5);
             pen.rect(16.7, 13.5, 3.8, 6.5, 1.5);
+        }
+        Icon::Display => {
+            pen.rect(3.0, 4.0, 18.0, 12.5, 2.0);
+            pen.path(&[(12.0, 16.5), (12.0, 20.5)]);
+            accent.path(&[(8.0, 20.5), (16.0, 20.5)]);
+        }
+        Icon::Printer => {
+            pen.path(&[(7.0, 8.0), (7.0, 3.5), (17.0, 3.5), (17.0, 8.0)]);
+            pen.path(&[
+                (7.0, 17.0),
+                (3.5, 17.0),
+                (3.5, 8.0),
+                (20.5, 8.0),
+                (20.5, 17.0),
+                (17.0, 17.0),
+            ]);
+            accent.rect(7.0, 13.5, 10.0, 7.0, 1.0);
+        }
+        Icon::Fingerprint => {
+            pen.arc(12.0, 11.5, 8.5, 195.0, 345.0);
+            pen.path(&[(3.8, 9.3), (3.5, 14.5)]);
+            pen.path(&[(20.2, 9.3), (20.5, 13.5), (19.8, 17.5)]);
+            pen.arc(12.0, 11.5, 4.7, 180.0, 360.0);
+            pen.path(&[(7.3, 11.5), (7.2, 15.5), (6.2, 18.5)]);
+            pen.path(&[(16.7, 11.5), (16.6, 16.0), (15.4, 20.5)]);
+            accent.path(&[(12.0, 11.0), (11.9, 16.0), (10.6, 20.8)]);
+        }
+        Icon::Power => {
+            pen.arc(12.0, 12.5, 8.0, -55.0, 235.0);
+            accent.path(&[(12.0, 3.0), (12.0, 11.5)]);
+        }
+        Icon::Sun => {
+            pen.circle(12.0, 12.0, 4.0);
+            for ray in 0..8 {
+                let (y, x) = (ray as f32 * std::f32::consts::FRAC_PI_4).sin_cos();
+                accent.path(&[
+                    (12.0 + 7.3 * x, 12.0 + 7.3 * y),
+                    (12.0 + 9.2 * x, 12.0 + 9.2 * y),
+                ]);
+            }
+        }
+        Icon::Bell => {
+            pen.path(&[(6.5, 17.0), (6.5, 10.0)]);
+            pen.arc(12.0, 10.0, 5.5, 180.0, 360.0);
+            pen.path(&[(17.5, 10.0), (17.5, 17.0)]);
+            pen.path(&[(4.5, 17.0), (19.5, 17.0)]);
+            accent.arc(12.0, 18.5, 2.2, 25.0, 155.0);
+        }
+        Icon::Alarm => {
+            pen.circle(12.0, 13.0, 7.5);
+            pen.path(&[(12.0, 9.0), (12.0, 13.0), (14.5, 15.0)]);
+            accent.path(&[(3.5, 6.8), (6.8, 3.8)]);
+            accent.path(&[(20.5, 6.8), (17.2, 3.8)]);
+        }
+        Icon::Stopwatch => {
+            pen.circle(12.0, 13.5, 7.5);
+            pen.path(&[(9.5, 3.0), (14.5, 3.0)]);
+            pen.path(&[(12.0, 3.0), (12.0, 6.0)]);
+            accent.path(&[(12.0, 13.5), (15.0, 10.5)]);
+        }
+        Icon::Calendar => {
+            pen.rect(3.5, 5.0, 17.0, 15.5, 2.5);
+            pen.path(&[(3.5, 10.0), (20.5, 10.0)]);
+            pen.path(&[(8.0, 3.0), (8.0, 6.5)]);
+            pen.path(&[(16.0, 3.0), (16.0, 6.5)]);
+            accent.dot(8.0, 14.5);
+        }
+        Icon::Pin => {
+            pen.path(&[(8.0, 3.5), (16.0, 3.5)]);
+            pen.closed(&[
+                (9.3, 3.5),
+                (14.7, 3.5),
+                (14.7, 9.0),
+                (18.0, 14.0),
+                (6.0, 14.0),
+                (9.3, 9.0),
+            ]);
+            accent.path(&[(12.0, 14.0), (12.0, 20.5)]);
+        }
+        Icon::Clipboard => {
+            pen.path(&[
+                (8.5, 5.0),
+                (5.0, 5.0),
+                (5.0, 20.5),
+                (19.0, 20.5),
+                (19.0, 5.0),
+                (15.5, 5.0),
+            ]);
+            pen.rect(8.5, 3.0, 7.0, 4.0, 1.0);
+            accent.path(&[(8.5, 12.0), (15.5, 12.0)]);
+            accent.path(&[(8.5, 16.0), (13.0, 16.0)]);
+        }
+        Icon::Unlock => {
+            pen.rect(4.5, 10.5, 15.0, 10.0, 2.5);
+            pen.path(&[(8.0, 10.5), (8.0, 7.0)]);
+            pen.arc(12.0, 7.0, 4.0, 180.0, 335.0);
+            accent.dot(12.0, 15.5);
         }
     }
 }

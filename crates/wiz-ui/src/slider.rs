@@ -222,13 +222,34 @@ impl<'a> Slider<'a> {
     }
 }
 
+impl Slider<'_> {
+    /// How wide the box is, so that its longest number fits in it.
+    fn field(&self, ui: &Ui, unit: &str) -> f32 {
+        let font = ui.style().drag_value_text_style.resolve(ui.style());
+        let wide = |end: f64| {
+            let decimals = self.decimals..=self.decimals;
+            let text = ui.style().number_formatter.format(end, decimals);
+            let text = format!("{text}{unit}");
+            let line = ui
+                .painter()
+                .layout_no_wrap(text, font.clone(), Color32::PLACEHOLDER);
+            line.size().x
+        };
+        let longest = wide(*self.range.start()).max(wide(*self.range.end()));
+        (longest + 2.0 * ui.spacing().button_padding.x)
+            .ceil()
+            .max(FIELD)
+    }
+}
+
 impl Widget for Slider<'_> {
     fn ui(mut self, ui: &mut Ui) -> Response {
         let old = (self.value)(None);
         let mut value = old;
         let gap = ui.spacing().item_spacing.x;
+        let number_width = self.unit.map_or(0.0, |unit| self.field(ui, unit));
         let field = if self.unit.is_some() {
-            FIELD + gap
+            number_width + gap
         } else {
             0.0
         };
@@ -263,7 +284,7 @@ impl Widget for Slider<'_> {
                             }
                             text.split_whitespace().collect::<String>().parse().ok()
                         });
-                    let number = ui.add_sized([FIELD, CONTROL_HEIGHT], number);
+                    let number = ui.add_sized([number_width, CONTROL_HEIGHT], number);
                     // The one that is used decides which has the focus.
                     if number.has_focus() || number.lost_focus() {
                         number.union(rail)
@@ -348,6 +369,25 @@ mod tests {
             _ => None,
         });
         found.expect("a knob")
+    }
+
+    #[test]
+    fn a_long_number_does_not_push_the_slider_out_of_its_row() {
+        let context = context();
+        let mut widths = Vec::new();
+        for (end, now) in [(100, 100), (65536, 1024), (65536, 65536)] {
+            let _ = context.run_ui(RawInput::default(), |ui| {
+                let mut value = now;
+                let slider = Slider::new(&mut value, 0..=end).width(144.0).unit(" MB");
+                let layout = Layout::right_to_left(egui::Align::Center);
+                let row = ui.allocate_ui_with_layout(vec2(400.0, 40.0), layout, |ui| {
+                    ui.add(slider);
+                });
+                widths.push((row.response.rect.width(), row.response.rect.right()));
+            });
+        }
+        assert_eq!(widths[0].1, widths[1].1);
+        assert_eq!(widths[1], widths[2], "the same at every value");
     }
 
     #[test]
