@@ -298,7 +298,7 @@ fn paint_button(
     let outline = if !enabled {
         blend(palette.line, palette.panel, 0.4)
     } else if error {
-        crate::palette::DANGER
+        palette.danger
     } else {
         blend(palette.line, palette.accent, 0.35 * touch.near)
     };

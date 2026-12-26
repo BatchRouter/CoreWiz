@@ -54,7 +54,7 @@ pub fn progress_failed(ui: &mut Ui, label: &str, part: f32) -> Response {
     let (rect, response) =
         ui.allocate_exact_size(vec2(ui.available_width(), HEIGHT), Sense::hover());
     let palette = crate::palette(ui.ctx());
-    let red = crate::palette::DANGER;
+    let red = palette.danger;
     ui.painter()
         .rect_filled(rect, HEIGHT / 2.0, blend(palette.surface, red, 0.2));
     if part > 0.0 {

@@ -242,7 +242,7 @@ fn colors(ui: &Ui, response: &Response, touch: Touch) -> Colors {
         line: touch.color(idle_outline, blend(p.line, p.accent, 0.54), p.accent),
         accent: touch.color(
             p.accent,
-            blend(p.accent, Color32::WHITE, 0.10),
+            blend(p.accent, p.strong(), 0.10),
             blend(p.accent, p.ink, 0.12),
         ),
         ink: p.ink,

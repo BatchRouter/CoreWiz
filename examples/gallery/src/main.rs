@@ -1,7 +1,8 @@
 //! Every control and movement of `wiz-ui` in one window.
 //!
 //! `gallery <page>` opens a page. `gallery --pictures <folder>` saves one
-//! picture of each page and leaves.
+//! picture of each page and leaves. `light` and `contrast` after that choose
+//! the look.
 
 mod demo;
 mod samples;
@@ -12,7 +13,7 @@ use std::{collections::HashMap, path::PathBuf};
 use eframe::egui::{self, Ui, ViewportBuilder};
 use eframe::icon_data::IconDataExt as _;
 use wiz_ui::{
-    Button, Dialog, Header, Icon, Product, Role, Row, Tile, Toast, Toasts, motion, selection,
+    Button, Dialog, Header, Icon, Look, Product, Role, Row, Tile, Toast, Toasts, motion, selection,
     window,
 };
 
@@ -65,10 +66,11 @@ struct Pictures {
 struct Gallery {
     page: Page,
     palette: Product,
+    look: Look,
     animations: bool,
     demo: demo::Demo,
     /// The samples of the pages that were opened, for one palette and scale.
-    taken: HashMap<(Page, Product, u32), Vec<states::Picture>>,
+    taken: HashMap<(Page, Product, bool, bool, u32), Vec<states::Picture>>,
     // What can be tried at the top of a page.
     fruit: u32,
     view: u8,
@@ -79,10 +81,11 @@ struct Gallery {
 }
 
 impl Gallery {
-    fn new(page: Page, pictures: Option<PathBuf>) -> Self {
+    fn new(page: Page, look: Look, pictures: Option<PathBuf>) -> Self {
         Self {
             page,
             palette: PRODUCT,
+            look,
             animations: pictures.is_none(),
             demo: demo::Demo::default(),
             taken: HashMap::new(),
@@ -181,14 +184,15 @@ impl Gallery {
         };
         self.try_it(ui);
         let scale = ui.ctx().pixels_per_point();
-        let palette = self.palette;
+        let (palette, look) = (self.palette, self.look);
+        let key = (look.light, look.contrast);
         let taken = self
             .taken
-            .entry((self.page, palette, scale.to_bits()))
+            .entry((self.page, palette, key.0, key.1, scale.to_bits()))
             .or_insert_with(|| {
                 samples()
                     .iter_mut()
-                    .map(|sample| states::take(sample, PRODUCT, palette, scale))
+                    .map(|sample| states::take(sample, PRODUCT, palette, look, scale))
                     .collect()
             });
         states::show(ui, taken);
@@ -263,6 +267,12 @@ impl eframe::App for Gallery {
                         wiz_ui::theme::apply(ui.ctx(), PRODUCT, Some(self.palette));
                     }
                     selection::switch(ui, &mut self.animations, "Animations");
+                    let before = self.look;
+                    selection::switch(ui, &mut self.look.contrast, "High contrast");
+                    selection::switch(ui, &mut self.look.light, "Light");
+                    if self.look != before {
+                        wiz_ui::theme::apply_look(ui.ctx(), PRODUCT, self.look);
+                    }
                 });
             });
         egui::Panel::left("pages")
@@ -307,6 +317,11 @@ fn main() -> eframe::Result {
         }
         pictures = folder;
     }
+    let mut look = Look::default();
+    for word in arguments {
+        look.light |= word == "light";
+        look.contrast |= word == "contrast";
+    }
     let page = first
         .and_then(|wanted| {
             PAGES
@@ -327,7 +342,8 @@ fn main() -> eframe::Result {
         options,
         Box::new(move |creation| {
             wiz_ui::configure_product_local(&creation.egui_ctx, PRODUCT);
-            Ok(Box::new(Gallery::new(page, pictures)))
+            wiz_ui::theme::apply_look(&creation.egui_ctx, PRODUCT, look);
+            Ok(Box::new(Gallery::new(page, look, pictures)))
         }),
     )
 }

@@ -185,7 +185,7 @@ impl<'a> Row<'a> {
                 let line_color = if !enabled {
                     control::faded(&palette)
                 } else if self.error {
-                    crate::palette::DANGER
+                    palette.danger
                 } else {
                     palette.muted
                 };

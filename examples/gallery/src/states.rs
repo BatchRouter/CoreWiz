@@ -8,7 +8,7 @@ use eframe::egui::{
     self, Context, Event, Id, Key, Modifiers, PointerButton, Pos2, RawInput, Rect, Response, Shape,
     Ui, Vec2, epaint::ClippedShape, pos2, vec2,
 };
-use wiz_ui::{Product, motion};
+use wiz_ui::{Look, Product, motion};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum State {
@@ -82,10 +82,17 @@ pub struct Picture {
 
 const PAD: f32 = 10.0;
 
-pub fn take(sample: &mut Sample, product: Product, palette: Product, scale: f32) -> Picture {
+pub fn take(
+    sample: &mut Sample,
+    product: Product,
+    palette: Product,
+    look: Look,
+    scale: f32,
+) -> Picture {
     let context = Context::default();
     wiz_ui::configure_product_local(&context, product);
     wiz_ui::theme::apply(&context, product, Some(palette));
+    wiz_ui::theme::apply_look(&context, product, look);
     let state = sample.state;
     let animated = matches!(state, State::Moving { animated: true, .. });
     let length = if animated { motion::LENGTH } else { 0.0 };

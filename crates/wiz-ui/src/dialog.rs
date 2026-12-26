@@ -192,7 +192,7 @@ fn danger_button(ui: &mut Ui, label: &str) -> Response {
     );
     let (rect, response) = ui.allocate_exact_size(size, Sense::click());
     response.widget_info(|| WidgetInfo::labeled(WidgetType::Button, ui.is_enabled(), label));
-    let red = crate::palette::DANGER;
+    let red = palette.danger;
     let touch = Touch::of(ui, &response, response.hovered() || response.has_focus());
     let (near, held) = (blend(red, palette.text, 0.2), blend(red, palette.ink, 0.12));
     let fill = touch.color(red, near, held);

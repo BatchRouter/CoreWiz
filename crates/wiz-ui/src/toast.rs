@@ -188,7 +188,7 @@ fn message<A>(ui: &mut Ui, toast: &Toast<A>, width: f32) -> (bool, bool) {
                 });
                 let mut left = rect.left() + pad;
                 if toast.error {
-                    let red = crate::palette::DANGER;
+                    let red = palette.danger;
                     let icon = Align2::LEFT_CENTER
                         .anchor_size(pos2(left, rect.center().y), egui::Vec2::splat(icons::SIZE));
                     icons::paint(ui.painter(), icon, Icon::Warning, red, red);
