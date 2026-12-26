@@ -32,12 +32,13 @@ enum Page {
     Pictures,
     Progress,
     Empty,
+    Icons,
     Controls,
     Motion,
     Transfer,
 }
 
-const PAGES: [(Page, &str); 14] = [
+const PAGES: [(Page, &str); 15] = [
     (Page::Basics, "Basics"),
     (Page::Dropdown, "Dropdown"),
     (Page::Tabs, "Tabs"),
@@ -49,6 +50,7 @@ const PAGES: [(Page, &str); 14] = [
     (Page::Pictures, "Pictures"),
     (Page::Progress, "Progress"),
     (Page::Empty, "Empty"),
+    (Page::Icons, "Icons"),
     (Page::Controls, "Controls"),
     (Page::Motion, "Motion"),
     (Page::Transfer, "Transfer"),
@@ -178,6 +180,7 @@ impl Gallery {
             Page::Pictures => samples::pictures,
             Page::Progress => samples::progress,
             Page::Empty => samples::empty,
+            Page::Icons => return icons(ui),
             Page::Controls => return self.demo.controls(ui),
             Page::Motion => return self.demo.motion(ui),
             Page::Transfer => return self.demo.copy.show(ui),
@@ -300,6 +303,30 @@ impl eframe::App for Gallery {
         }
         window::edges(root);
     }
+}
+
+/// Every icon at the sizes of a small button, a normal one and a tile.
+fn icons(ui: &mut Ui) {
+    let colors = wiz_ui::theme::current(PRODUCT);
+    ui.horizontal_wrapped(|ui| {
+        for icon in Icon::ALL {
+            let (space, _) = ui.allocate_exact_size(egui::vec2(112.0, 58.0), egui::Sense::hover());
+            let mut left = space.left() + 6.0;
+            for size in [16.0, 18.0, 32.0] {
+                let middle = egui::pos2(left + size / 2.0, space.top() + 18.0);
+                let square = egui::Rect::from_center_size(middle, egui::Vec2::splat(size));
+                wiz_ui::icons::paint(ui.painter(), square, icon, colors.text, colors.accent);
+                left += size + 10.0;
+            }
+            ui.painter().text(
+                egui::pos2(space.left() + 6.0, space.bottom() - 10.0),
+                egui::Align2::LEFT_CENTER,
+                format!("{icon:?}"),
+                egui::FontId::proportional(11.0),
+                colors.muted,
+            );
+        }
+    });
 }
 
 fn main() -> eframe::Result {
