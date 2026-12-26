@@ -62,7 +62,25 @@ pub fn create_with(path: &Path, write: impl FnOnce(&mut File) -> io::Result<()>)
     let mut draft = draft(path, ORDINARY)?;
     write(draft.as_file_mut())?;
     draft.as_file().sync_all()?;
-    draft.persist_noclobber(path).map_err(|error| error.error)?;
+    match draft.persist_noclobber(path) {
+        Ok(_) => Ok(()),
+        Err(error) if error.error.kind() == io::ErrorKind::AlreadyExists => Err(error.error),
+        // Not every disk has one step for that: macOS has none on FAT and exFAT.
+        Err(error) => claim(error.file, path),
+    }
+}
+
+/// Gives a finished draft its name on any disk. An empty new file takes the
+/// name first, which fails when there is one already, and the draft replaces it.
+fn claim(draft: NamedTempFile, path: &Path) -> io::Result<()> {
+    drop(File::create_new(path)?);
+    let (file, mut name) = draft.into_parts();
+    drop(file);
+    if let Err(error) = fs::rename(&name, path) {
+        let _ = fs::remove_file(path);
+        return Err(error);
+    }
+    name.disable_cleanup(true);
     Ok(())
 }
 
@@ -147,6 +165,22 @@ mod tests {
     }
 
     #[test]
+    fn a_disk_without_one_step_for_it_never_overwrites_either() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("report.txt");
+        let finished = |contents: &[u8]| {
+            let mut draft = draft(&path, ORDINARY).unwrap();
+            draft.write_all(contents).unwrap();
+            draft
+        };
+        claim(finished(b"first"), &path).unwrap();
+        let error = claim(finished(b"second"), &path).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(fs::read(&path).unwrap(), b"first");
+        assert_eq!(names(folder.path()), ["report.txt"]);
+    }
+
+    #[test]
     fn a_missing_folder_and_a_path_without_a_name_are_errors() {
         let folder = tempfile::tempdir().unwrap();
         assert!(replace(&folder.path().join("gone/file"), b"x").is_err());
@@ -190,5 +224,45 @@ mod tests {
         replace(&link, b"ours").unwrap();
         assert!(fs::symlink_metadata(&link).unwrap().is_file());
         assert_eq!(fs::read(&target).unwrap(), b"theirs");
+    }
+
+    /// The formats of USB sticks, which know no hard links.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn new_files_can_be_saved_on_fat_and_exfat() {
+        use std::process::Command;
+        let hdiutil = |arguments: &[&str], path: &Path| {
+            let output = Command::new("hdiutil")
+                .args(arguments)
+                .arg(path)
+                .output()
+                .unwrap();
+            assert!(output.status.success(), "{output:?}");
+        };
+        let folder = tempfile::tempdir().unwrap();
+        let mut results = Vec::new();
+        for format in ["ExFAT", "MS-DOS"] {
+            let image = folder.path().join(format).with_extension("dmg");
+            let stick = folder.path().join(format);
+            fs::create_dir(&stick).unwrap();
+            hdiutil(
+                &["create", "-size", "40m", "-volname", "WIZ", "-fs", format],
+                &image,
+            );
+            let mount = stick.to_str().unwrap();
+            hdiutil(&["attach", "-nobrowse", "-mountpoint", mount], &image);
+            let path = stick.join("report.txt");
+            let first = create(&path, b"first");
+            let second = create(&path, b"second").map_err(|error| error.kind());
+            let contents = fs::read(&path).unwrap_or_default();
+            hdiutil(&["detach", "-force"], &stick);
+            results.push((format, first, second, contents));
+        }
+        // Checked after both are detached.
+        for (format, first, second, contents) in results {
+            assert!(first.is_ok(), "{format}: {first:?}");
+            assert_eq!(second, Err(io::ErrorKind::AlreadyExists), "{format}");
+            assert_eq!(contents, b"first", "{format}");
+        }
     }
 }
