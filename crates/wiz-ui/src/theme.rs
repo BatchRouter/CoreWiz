@@ -9,17 +9,37 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
-use egui::{Context, Id, Plugin, Ui};
+use egui::{Color32, Context, Id, Plugin, Ui};
 
-use crate::{Palette, Product, watch::Files};
+use crate::{Look, Palette, Product, watch::Files};
 
 const DEFAULT: &str = "default";
 const MAX_BYTES: u64 = 64;
 
 static NEXT_FILE: AtomicU64 = AtomicU64::new(0);
 
+/// What the UI thread paints with now. The palette made last is kept, because
+/// it is asked for many times in each frame.
+#[derive(Clone, Copy, Default)]
+struct Current {
+    selected: Option<Product>,
+    look: Look,
+    made: Option<(Product, Palette)>,
+}
+
 thread_local! {
-    static CURRENT: Cell<Option<Product>> = const { Cell::new(None) };
+    static CURRENT: Cell<Current> = Cell::new(Current::default());
+}
+
+fn set_current(selected: Option<Product>, look: Look) {
+    let old = CURRENT.get();
+    if (old.selected, old.look) != (selected, look) {
+        CURRENT.set(Current {
+            selected,
+            look,
+            made: None,
+        });
+    }
 }
 
 /// Return the user's current override. A missing file and the explicit
@@ -64,6 +84,90 @@ pub fn write_animations(context: &Context, on: bool) -> io::Result<()> {
     set_animations(context, on);
     context.request_repaint();
     Ok(())
+}
+
+/// Whether the colours are light, in high contrast or around the person's own
+/// accent. Performs no I/O.
+pub fn look(context: &Context) -> Look {
+    context
+        .data(|data| data.get_temp(look_id()))
+        .unwrap_or_default()
+}
+
+/// The saved look. A missing file is the dark one of the products.
+pub fn read_look() -> io::Result<Look> {
+    preference_path().map_or(Ok(Look::default()), |path| read_look_at(&look_path(&path)))
+}
+
+/// Save the look for all Wiz apps.
+pub fn write_look(look: Look) -> io::Result<()> {
+    replace(&look_path(&writable_path()?), &look_text(look), false)
+}
+
+/// Use a look here at once without saving it. When following the shared
+/// preference, the next saved change replaces it.
+pub fn apply_look(context: &Context, fallback: Product, look: Look) {
+    set_palette(context, fallback, selected(context), look);
+    context.request_repaint();
+}
+
+/// Beside the file for the product, because apps from before the light look
+/// read only that one.
+fn look_path(theme: &Path) -> PathBuf {
+    theme.with_file_name("look.txt")
+}
+
+fn look_id() -> Id {
+    Id::new("wiz_ui_look")
+}
+
+fn look_text(look: Look) -> String {
+    let mut text = String::new();
+    if look.light {
+        text.push_str("light\n");
+    }
+    if look.contrast {
+        text.push_str("contrast\n");
+    }
+    if let Some(accent) = look.accent {
+        let [r, g, b, _] = accent.to_array();
+        text.push_str(&format!("accent {r:02x}{g:02x}{b:02x}\n"));
+    }
+    text
+}
+
+fn read_look_at(path: &Path) -> io::Result<Look> {
+    let file = match File::open(path) {
+        Ok(file) => file,
+        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(Look::default()),
+        Err(error) => return Err(error),
+    };
+    let mut text = String::new();
+    file.take(MAX_BYTES).read_to_string(&mut text)?;
+    Ok(look_from(&text))
+}
+
+/// A line that is not known comes from a later version and changes nothing.
+fn look_from(text: &str) -> Look {
+    let mut look = Look::default();
+    for line in text.lines().map(str::trim) {
+        match line.split_once(' ') {
+            None if line == "light" => look.light = true,
+            None if line == "contrast" => look.contrast = true,
+            Some(("accent", color)) => look.accent = accent(color.trim()),
+            _ => {}
+        }
+    }
+    look
+}
+
+fn accent(text: &str) -> Option<Color32> {
+    let whole = text.len() == 6 && text.bytes().all(|byte| byte.is_ascii_hexdigit());
+    let value = whole
+        .then(|| u32::from_str_radix(text, 16).ok())
+        .flatten()?;
+    let [_, r, g, b] = value.to_be_bytes();
+    Some(Color32::from_rgb(r, g, b))
 }
 
 /// This file exists while animations are off.
@@ -136,6 +240,12 @@ fn read_path(path: &Path) -> io::Result<Option<Product>> {
 }
 
 fn save(path: &Path, selected: Option<Product>, initialize: bool) -> io::Result<()> {
+    let text = format!("{}\n", selected.map_or(DEFAULT, Product::key));
+    replace(path, &text, initialize)
+}
+
+/// Write the whole file at once. `initialize` leaves one alone that is there.
+fn replace(path: &Path, text: &str, initialize: bool) -> io::Result<()> {
     if initialize {
         match fs::symlink_metadata(path) {
             Ok(_) => return Ok(()),
@@ -159,8 +269,9 @@ fn save(path: &Path, selected: Option<Product>, initialize: bool) -> io::Result<
         }
     };
 
-    let result =
-        writeln!(file, "{}", selected.map_or(DEFAULT, Product::key)).and_then(|_| file.sync_all());
+    let result = file
+        .write_all(text.as_bytes())
+        .and_then(|()| file.sync_all());
     drop(file);
     let result = result.and_then(|()| {
         if initialize {
@@ -186,24 +297,41 @@ pub fn selected(context: &Context) -> Option<Product> {
 /// Paint using the override most recently applied on this UI thread.
 /// For code with an egui context, prefer [`crate::palette`].
 pub fn current(fallback: Product) -> Palette {
-    CURRENT.get().unwrap_or(fallback).palette()
+    let current = CURRENT.get();
+    let product = current.selected.unwrap_or(fallback);
+    if let Some((_, palette)) = current.made.filter(|(of, _)| *of == product) {
+        return palette;
+    }
+    let palette = current.look.palette(product);
+    CURRENT.set(Current {
+        made: Some((product, palette)),
+        ..current
+    });
+    palette
 }
 
 /// Apply a selection immediately without writing it to disk. When following
 /// the shared preference, the next saved change replaces it.
 pub fn apply(context: &Context, fallback: Product, selected: Option<Product>) {
-    set_palette(context, fallback, selected);
+    set_palette(context, fallback, selected, look(context));
     context.request_repaint();
 }
 
 pub(crate) fn configure(context: &Context, product: Product, source: Option<PathBuf>) {
-    let files = source
-        .as_deref()
-        .map(|path| Files::new(context, vec![path.to_owned(), still_path(path)]));
+    let files = source.as_deref().map(|path| {
+        Files::new(
+            context,
+            vec![path.to_owned(), look_path(path), still_path(path)],
+        )
+    });
     let selected = source
         .as_deref()
         .and_then(|path| read_path(path).ok().flatten());
-    set_palette(context, product, selected);
+    let look = source
+        .as_deref()
+        .and_then(|path| read_look_at(&look_path(path)).ok())
+        .unwrap_or_default();
+    set_palette(context, product, selected, look);
     set_animations(
         context,
         source
@@ -235,30 +363,34 @@ pub(crate) fn clear(context: &Context) {
         plugin.source = None;
         plugin.files = None;
     });
-    context.data_mut(|data| data.remove::<Product>(selection_id()));
-    CURRENT.set(None);
+    context.data_mut(|data| {
+        data.remove::<Product>(selection_id());
+        data.remove::<Look>(look_id());
+    });
+    set_current(None, Look::default());
 }
 
-fn set_palette(context: &Context, fallback: Product, selected: Option<Product>) {
-    let palette = selected.unwrap_or(fallback).palette();
+fn set_palette(context: &Context, fallback: Product, selected: Option<Product>, look: Look) {
+    let palette = look.palette(selected.unwrap_or(fallback));
     context.global_style_mut(|style| {
         let visuals = &mut style.visuals;
         crate::set_palette_colors(visuals, &palette);
         visuals.widgets.noninteractive.bg_stroke = egui::Stroke::new(1.0_f32, palette.line);
         visuals.hyperlink_color = palette.accent;
         // egui's own ones are a glaring red and orange.
-        visuals.error_fg_color = crate::palette::DANGER;
-        visuals.warn_fg_color = crate::palette::WARNING;
+        visuals.error_fg_color = palette.danger;
+        visuals.warn_fg_color = palette.warning;
     });
     context.data_mut(|data| {
         data.insert_temp(crate::palette_id(), palette);
+        data.insert_temp(look_id(), look);
         if let Some(product) = selected {
             data.insert_temp(selection_id(), product);
         } else {
             data.remove::<Product>(selection_id());
         }
     });
-    CURRENT.set(selected);
+    set_current(selected, look);
 }
 
 struct ThemeRefresh {
@@ -279,10 +411,14 @@ impl Plugin for ThemeRefresh {
         if let Some(source) = &self.source
             && self.files.as_ref().is_some_and(Files::changed)
         {
-            if let Ok(updated) = read_path(source)
-                && updated != selected(&context)
-            {
-                set_palette(&context, self.product, updated);
+            // A file that cannot be read changes nothing.
+            let old = (selected(&context), look(&context));
+            let new = (
+                read_path(source).unwrap_or(old.0),
+                read_look_at(&look_path(source)).unwrap_or(old.1),
+            );
+            if new != old {
+                set_palette(&context, self.product, new.0, new.1);
             }
             let moving = !still_path(source).exists();
             if moving != animations(&context) {
@@ -295,7 +431,7 @@ impl Plugin for ThemeRefresh {
                 context.request_repaint_of(window);
             }
         }
-        CURRENT.set(selected(&context));
+        set_current(selected(&context), look(&context));
     }
 }
 
@@ -471,6 +607,66 @@ mod tests {
             assert_eq!(selected(&app), None);
             assert_eq!(crate::palette(&app), Palette::LEGACY);
         });
+    }
+
+    #[test]
+    fn every_app_follows_the_look_and_keeps_its_own_sizes() {
+        let fixture = Fixture::new();
+        let path = fixture.preference();
+        let app = Context::default();
+        crate::configure_product_with_source(&app, Product::FileWiz, Some(path.clone()));
+        app.global_style_mut(|style| style.visuals.window_corner_radius = 3.into());
+        let accent = Some(Color32::from_rgb(200, 90, 20));
+        for (light, contrast, accent) in [
+            (true, false, None),
+            (true, true, accent),
+            (false, false, accent),
+            (false, false, None),
+        ] {
+            let chosen = Look {
+                light,
+                contrast,
+                accent,
+            };
+            replace(&look_path(&path), &look_text(chosen), false).unwrap();
+            app.with_plugin(|plugin: &mut ThemeRefresh| {
+                plugin.files.as_ref().unwrap().pretend();
+            });
+            let palette = chosen.palette(Product::FileWiz);
+            let _ = app.run_ui(Default::default(), |ui| {
+                assert_eq!(look(ui.ctx()), chosen);
+                assert_eq!(crate::palette(ui.ctx()), palette);
+                assert_eq!(current(Product::FileWiz), palette);
+                assert_eq!(ui.visuals().dark_mode, !light);
+                assert_eq!(ui.visuals().text_color(), palette.text);
+                assert_eq!(ui.visuals().window_corner_radius, 3.into());
+            });
+        }
+        fs::remove_file(look_path(&path)).unwrap();
+    }
+
+    #[test]
+    fn a_look_is_read_back_and_unknown_lines_are_left_out() {
+        for light in [false, true] {
+            for contrast in [false, true] {
+                for accent in [None, Some(Color32::from_rgb(1, 0xab, 0xff))] {
+                    let look = Look {
+                        light,
+                        contrast,
+                        accent,
+                    };
+                    assert_eq!(look_from(&look_text(look)), look);
+                    assert!(look_text(look).len() as u64 <= MAX_BYTES);
+                }
+            }
+        }
+        let strange = "sepia\naccent 12345\naccent +12345\n light \naccent zzzzzz\n";
+        let light = Look {
+            light: true,
+            ..Look::default()
+        };
+        assert_eq!(look_from(strange), light);
+        assert_eq!(look_from(""), Look::default());
     }
 
     #[test]

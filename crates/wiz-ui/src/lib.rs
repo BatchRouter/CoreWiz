@@ -89,10 +89,12 @@ fn palette_id() -> egui::Id {
     egui::Id::new("wiz_ui_palette")
 }
 
-/// The palettes are dark. The apps show them on a light system too.
+/// The brightness comes from the palette and never from the system, so that all
+/// apps look alike. That is why only egui's dark style is ever in use, also with
+/// light colours in it.
 fn style(palette: &Palette) -> egui::Style {
     let mut style = egui::Style {
-        visuals: egui::Visuals::dark(),
+        visuals: base(palette.light),
         ..Default::default()
     };
     set_palette_colors(&mut style.visuals, palette);
@@ -121,7 +123,43 @@ fn style(palette: &Palette) -> egui::Style {
     style
 }
 
+fn base(light: bool) -> egui::Visuals {
+    if light {
+        egui::Visuals::light()
+    } else {
+        egui::Visuals::dark()
+    }
+}
+
+/// What egui itself draws differently on a light background. Shapes and sizes
+/// that an app has chosen stay.
+fn set_brightness(visuals: &mut egui::Visuals, light: bool) {
+    let base = base(light);
+    visuals.dark_mode = base.dark_mode;
+    visuals.text_options.alpha_from_coverage = base.text_options.alpha_from_coverage;
+    visuals.code_bg_color = base.code_bg_color;
+    visuals.window_shadow.color = base.window_shadow.color;
+    visuals.popup_shadow.color = base.popup_shadow.color;
+    visuals.window_stroke.color = base.window_stroke.color;
+    visuals.text_cursor.stroke.color = base.text_cursor.stroke.color;
+    let (own, base) = (&mut visuals.widgets, base.widgets);
+    for (own, base) in [
+        (&mut own.noninteractive, base.noninteractive),
+        (&mut own.inactive, base.inactive),
+        (&mut own.hovered, base.hovered),
+        (&mut own.active, base.active),
+        (&mut own.open, base.open),
+    ] {
+        own.bg_fill = base.bg_fill;
+        own.weak_bg_fill = base.weak_bg_fill;
+        own.fg_stroke.color = base.fg_stroke.color;
+    }
+}
+
 fn set_palette_colors(visuals: &mut egui::Visuals, palette: &Palette) {
+    if visuals.dark_mode == palette.light {
+        set_brightness(visuals, palette.light);
+    }
     visuals.panel_fill = palette.bg;
     visuals.window_fill = palette.panel;
     visuals.extreme_bg_color = palette.bg;
@@ -196,7 +234,7 @@ pub use dropdown::{Dropdown, dropdown};
 pub use empty::Empty;
 pub use header::{Header, HeaderBar};
 pub use icons::Icon;
-pub use palette::{Palette, Product};
+pub use palette::{Look, Palette, Product};
 pub use pictures::pictures;
 pub use progress::{progress, progress_failed, working};
 pub use row::Row;

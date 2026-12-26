@@ -93,7 +93,7 @@ impl<'a> Empty<'a> {
                 ui.add_space(above);
                 let (rect, _) = ui.allocate_exact_size(Vec2::splat(ICON), Sense::hover());
                 let quiet = if self.error {
-                    crate::palette::DANGER
+                    palette.danger
                 } else {
                     control::faded(&palette)
                 };

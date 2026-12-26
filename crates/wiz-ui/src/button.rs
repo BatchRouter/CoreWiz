@@ -122,7 +122,7 @@ fn colors(palette: &Palette, role: Role, enabled: bool, touch: Touch) -> Colors 
         Role::Primary => Colors {
             fill: touch.color(
                 palette.accent,
-                blend(palette.accent, Color32::WHITE, 0.14),
+                blend(palette.accent, palette.strong(), 0.14),
                 blend(palette.accent, palette.ink, 0.12),
             ),
             stroke: none,
