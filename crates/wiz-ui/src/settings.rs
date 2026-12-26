@@ -12,9 +12,13 @@ use egui::{
 
 use crate::{CONTROL_HEIGHT, control::Touch, motion::Speed};
 
-/// Width of the page sidebar.
+/// Width of the page sidebar, unless the name of a page needs more.
 pub const SIDEBAR_WIDTH: f32 = 196.0;
 const CARD_RADIUS: u8 = 9;
+/// Between the edge of the sidebar and what is in it.
+const SIDEBAR_MARGIN: i8 = 8;
+/// Between the name of a page and the right end of its row.
+const NAME_END: f32 = 6.0;
 /// The name above a group of pages.
 const GROUP_HEIGHT: f32 = 20.0;
 /// How far from its place a new page starts.
@@ -113,7 +117,7 @@ pub fn grouped_settings_view<R>(
         .collect();
     let pages = pages.as_slice();
     let palette = crate::palette(ui.ctx());
-    let width = (ui.available_width() * 0.30).clamp(148.0, SIDEBAR_WIDTH);
+    let width = sidebar_width(ui, groups);
     let height = ui.available_height();
     let mut result = None;
     ui.horizontal_top(|ui| {
@@ -163,6 +167,34 @@ fn side(ui: &Ui, place: usize) -> f32 {
     })
 }
 
+/// Wide enough for the longest name, also with larger text, as long as the
+/// page keeps two thirds.
+fn sidebar_width(ui: &Ui, groups: &[(&str, &[SettingsPage<'_>])]) -> f32 {
+    let room = ui.available_width();
+    let usual = (room * 0.30).clamp(148.0, SIDEBAR_WIDTH);
+    let font = egui::TextStyle::Body.resolve(ui.style());
+    let mut widest = 0.0_f32;
+    for (group, pages) in groups {
+        for page in *pages {
+            let name = page.title.to_owned();
+            let name = ui
+                .painter()
+                .layout_no_wrap(name, font.clone(), egui::Color32::PLACEHOLDER);
+            widest = widest.max(inset(!group.is_empty()) + name.size().x);
+        }
+    }
+    // The frame has a line of one point on both sides.
+    let around = 2.0 * (f32::from(SIDEBAR_MARGIN) + 1.0) + NAME_END;
+    let needed = (widest + around).ceil() + 1.0;
+    needed.min((room / 3.0).floor()).max(usual)
+}
+
+/// Where the name of a page starts. Those under the name of a group are set in
+/// a little.
+fn inset(grouped: bool) -> f32 {
+    if grouped { 18.0 } else { 12.0 }
+}
+
 fn sidebar(
     ui: &mut Ui,
     state: &mut SettingsState,
@@ -174,7 +206,7 @@ fn sidebar(
         .fill(palette.bg)
         .stroke(Stroke::new(1.0_f32, palette.line))
         .corner_radius(CornerRadius::same(CARD_RADIUS))
-        .inner_margin(Margin::same(8))
+        .inner_margin(Margin::same(SIDEBAR_MARGIN))
         .show(ui, |ui| {
             ui.set_min_size(vec2(ui.available_width(), ui.available_height()));
             let id = ui.make_persistent_id("wiz_settings_search");
@@ -342,9 +374,8 @@ fn group_title(ui: &mut Ui, title: &str) {
     painter.hline(end + 8.0..=rect.right() - 2.0, rect.center().y, line);
 }
 
-/// `grouped` pages are set in a little under the name of their group.
 fn nav_item(ui: &mut Ui, title: &str, selected: bool, grouped: bool) -> Response {
-    let inset = if grouped { 18.0 } else { 12.0 };
+    let inset = inset(grouped);
     let palette = crate::palette(ui.ctx());
     let (rect, response) =
         ui.allocate_exact_size(vec2(ui.available_width(), CONTROL_HEIGHT), Sense::click());
@@ -369,7 +400,7 @@ fn nav_item(ui: &mut Ui, title: &str, selected: bool, grouped: bool) -> Response
         let color = palette.text;
         let font = egui::TextStyle::Body.resolve(ui.style());
         let job = egui::text::LayoutJob {
-            wrap: egui::text::TextWrapping::truncate_at_width(rect.width() - inset - 6.0),
+            wrap: egui::text::TextWrapping::truncate_at_width(rect.width() - inset - NAME_END),
             ..egui::text::LayoutJob::simple_singleline(title.to_owned(), font, color)
         };
         let galley = painter.layout_job(job);
@@ -628,6 +659,30 @@ mod tests {
         let focused = context.memory(|memory| memory.focused()).unwrap();
         let entry = context.read_response(focused).unwrap();
         assert!(SCREEN.contains_rect(entry.rect), "{:?}", entry.rect);
+    }
+
+    #[test]
+    fn the_list_of_pages_is_as_wide_as_its_longest_name() {
+        use crate::control::testing::{context, frame};
+
+        let width = |title| {
+            let page = [SettingsPage {
+                id: "one",
+                title,
+                keywords: &[],
+            }];
+            let mut width = 0.0;
+            frame(&context(), vec![], |ui| {
+                ui.set_width(900.0);
+                width = sidebar_width(ui, &[("Group", &page)]);
+            });
+            width
+        };
+        assert_eq!(width("Short"), SIDEBAR_WIDTH);
+        let longer = width("A page with a rather long name");
+        assert!(longer > SIDEBAR_WIDTH + 10.0 && longer < 300.0, "{longer}");
+        // The page beside it keeps its room.
+        assert_eq!(width(&"long ".repeat(40)), 300.0);
     }
 
     #[test]

@@ -91,8 +91,19 @@ fn toggle_on_activation(response: &mut Response, value: &mut bool) {
 }
 
 fn allocate(ui: &mut Ui, label: &str, mark: Mark) -> (Rect, Response, Option<Arc<Galley>>) {
-    let available = ui.available_size_before_wrap().x.max(0.0);
+    let mut available = ui.available_size_before_wrap().x.max(0.0);
     let base_width = mark.width() + 2.0 * PADDING;
+    // At the end of a line that wraps, all of it goes to the next one. The
+    // name would be squeezed or cut in what is left here.
+    let layout = ui.layout();
+    let whole = ui.max_rect().width();
+    if layout.main_wrap() && layout.main_dir().is_horizontal() && available < whole {
+        let line = label_layout(ui, label, f32::INFINITY, 1);
+        let line = line.map_or(0.0, |line| LABEL_GAP + line.size().x);
+        if base_width + line > available {
+            available = whole;
+        }
+    }
     let galley = label_layout(ui, label, available - base_width - LABEL_GAP, 2);
     let (width, height) = galley
         .as_ref()
@@ -362,6 +373,27 @@ mod tests {
             .iter()
             .find_map(|(_, node)| (node.label() == Some(label)).then_some(node))
             .expect("a named accessibility node")
+    }
+
+    #[test]
+    fn a_choice_that_does_not_fit_goes_to_the_next_line() {
+        let context = context();
+        let mut places = Vec::new();
+        frame(&context, [], |ui| {
+            ui.horizontal_wrapped(|ui| {
+                for name in ["One of the first", "The second one", "Third"] {
+                    let choice = radio_value(ui, &mut 0, 1, name);
+                    places.push(choice.rect);
+                }
+            })
+            .response
+        });
+        assert_eq!(places.len(), 3);
+        assert!(places[2].top() >= places[0].bottom(), "{places:?}");
+        // Each name is on one line, so all are as high as a control.
+        for place in &places {
+            assert_eq!(place.height(), CONTROL_HEIGHT, "{places:?}");
+        }
     }
 
     #[test]
