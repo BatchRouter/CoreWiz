@@ -279,6 +279,9 @@ fn sidebar(
                                     ui.data_mut(|data| data.insert_temp(seen, this));
                                 }
                             }
+                            if item.gained_focus() {
+                                item.scroll_to_me(None);
+                            }
                             if item.clicked() {
                                 state.select(page.id);
                             }
@@ -592,6 +595,40 @@ mod tests {
             keywords: &["shortcut", "sign in"],
         },
     ];
+
+    #[test]
+    fn the_list_of_pages_follows_the_keyboard() {
+        use crate::control::testing::{SCREEN, context, frame, key};
+
+        let names: Vec<String> = (0..40).map(|number| format!("Page {number}")).collect();
+        let pages: Vec<_> = names
+            .iter()
+            .map(|name| SettingsPage {
+                id: name,
+                title: name,
+                keywords: &[],
+            })
+            .collect();
+        let context = context();
+        let mut state = SettingsState::default();
+        let mut draw = |events| {
+            frame(&context, events, |ui| {
+                settings_view(ui, &mut state, &pages, |_, _| {});
+            });
+        };
+        draw(vec![]);
+        // The search field and then thirty pages, far below what fits.
+        for _ in 0..31 {
+            draw(key(egui::Key::Tab));
+        }
+        // The list glides there.
+        for _ in 0..90 {
+            draw(vec![]);
+        }
+        let focused = context.memory(|memory| memory.focused()).unwrap();
+        let entry = context.read_response(focused).unwrap();
+        assert!(SCREEN.contains_rect(entry.rect), "{:?}", entry.rect);
+    }
 
     #[test]
     fn pages_match_titles_and_keywords_word_by_word() {
