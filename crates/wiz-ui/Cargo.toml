@@ -11,9 +11,20 @@ publish = false
 # The website parity test reads both stylesheets from the CoreWiz checkout.
 exclude = ["tests/website_palette.rs"]
 
+[features]
+# `wiz_ui::start`, which opens the window of an app.
+window = ["dep:eframe", "dep:rfd", "dep:wgpu"]
+
 [dependencies]
 egui = { version = "0.34.3", default-features = false }
+eframe = { version = "0.34.3", default-features = false, features = ["glow", "wayland", "x11"], optional = true }
 png = "0.18"
+rfd = { version = "0.17.2", optional = true }
+
+# DirectX 12, for a Windows without a graphics driver.
+[target.'cfg(windows)'.dependencies]
+eframe = { version = "0.34.3", default-features = false, features = ["wgpu_no_default_features"], optional = true }
+wgpu = { version = "29", default-features = false, features = ["std", "parking_lot", "dx12", "wgsl"], optional = true }
 
 [dev-dependencies]
 egui = { version = "0.34.3", default-features = false, features = ["default_fonts"] }
