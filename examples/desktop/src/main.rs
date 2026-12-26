@@ -104,7 +104,7 @@ fn main() -> Result<(), String> {
         }
     }
     let icon = eframe::icon_data::from_png_bytes(include_bytes!(
-        "../../../crates/wiz-ui/src/marks/corewiz-128.png"
+        "../../../site/assets/corewiz-mark.png"
     ))
     .expect("bundled CoreWiz mark");
     let options = eframe::NativeOptions {

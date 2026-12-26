@@ -93,7 +93,7 @@ class ReleaseTests(unittest.TestCase):
 
     def test_resource_releases_require_every_original_download(self):
         for name, files in {
-            "CoreWiz": {"wiz-ui-1.2.3.crate", "wiz-mounts-1.2.3.crate"},
+            "CoreWiz": {"wiz-mounts-1.2.3.crate"},
             "DesignWiz": {"DesignWiz-gallery-1.2.3.zip", "Wiz-Sunset-1.2.3.zip",
                           "batchrouter-designwiz-1.2.3.tgz"},
             "DocWiz": {"docwiz-v1.2.3.zip"},
