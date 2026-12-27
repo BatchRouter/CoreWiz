@@ -1,6 +1,6 @@
 [package]
 name = "wiz-base"
-description = "Shared size text, file manager, settings folder, safe saving and Windows shell helpers for Wiz apps"
+description = "Shared size text, terminal text, file manager, settings folder, safe saving and Windows shell helpers for Wiz apps"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -18,6 +18,9 @@ reveal = ["dep:objc2-app-kit", "dep:objc2-foundation"]
 [dependencies]
 tempfile = "3"
 
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [target.'cfg(target_os = "macos")'.dependencies]
 objc2-app-kit = { version = "0.3.2", optional = true, default-features = false, features = ["std", "NSWorkspace"] }
 objc2-foundation = { version = "0.3.2", optional = true, default-features = false, features = ["std", "NSString"] }
@@ -25,6 +28,7 @@ objc2-foundation = { version = "0.3.2", optional = true, default-features = fals
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
+    "Win32_Storage_FileSystem",
     "Win32_System_Com",
     "Win32_System_Registry",
     "Win32_UI_Shell",

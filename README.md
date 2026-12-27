@@ -65,7 +65,7 @@ Open the [native mount field inspector](examples/desktop/README.md) to try `wiz-
 
 Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mountinfo fields. Use `is_network_linux_mount` with the raw Linux source field or `is_network_filesystem` with a Unix filesystem type.
 
-Use `wiz_base` for helpers that several apps need: `size::size` for byte counts, `reveal::folder` and `reveal::file` for the system's file manager, `folders::base` for settings folders, `save::replace` and `save::create` for files that are written whole, `json_text::escape_controls` for JSON printed to a terminal, and `windows_apps` for the Windows shell. It has no GUI dependency. Take it from a Git revision; releases do not attach its source package yet.
+Use `wiz_base` for helpers that several apps need: `size::size` for byte counts, `reveal::folder` and `reveal::file` for the system's file manager, `folders::base` for settings folders, `save::replace` and `save::create` for files that are written whole, `save::through_link_with` for a file that a link may point at, `save::persist_new` and `save::rename_new` to give a new name without replacing anything, `json_text::escape_controls` for JSON and `terminal::escape` and `terminal::quoted` for text printed to a terminal, and `windows_apps` for the Windows shell. It has no GUI dependency. Take it from a Git revision; releases do not attach its source package yet.
 
 Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies the `wiz-mounts` source package and a `SHA256SUMS` manifest. Cargo consumers can use the Git revision directly.
 

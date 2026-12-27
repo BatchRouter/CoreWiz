@@ -168,6 +168,7 @@ dependencies = [
 name = "wiz-base"
 version = "0.4.0"
 dependencies = [
+ "libc",
  "objc2-app-kit",
  "objc2-foundation",
  "tempfile",
