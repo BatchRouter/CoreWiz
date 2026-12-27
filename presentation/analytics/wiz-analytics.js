@@ -7,7 +7,7 @@
   const origin = "https://batchrouter.github.io";
   const products = [
     "CoreWiz", "StartWiz", "SpaceWiz", "SearchWiz", "CopyWiz", "ZipWiz", "McpWiz",
-    "DiskWiz", "ApiWiz", "GrepWiz", "HashWiz", "WatchWiz", "BenchWiz", "TaskWiz", "DocWiz",
+    "DiskWiz", "ApiWiz", "GrepWiz", "HashWiz", "WatchWiz", "BenchWiz", "TaskWiz", "DocWiz", "ExeWiz",
   ];
   const productByName = new Map(products.map(name => [name, name.toLowerCase()]));
   const routes = new Map(products.map(name => [`/${name}/`, name]));
@@ -15,7 +15,7 @@
   for (const [name, key] of productByName) {
     routes.set(`/DocWiz/${key}/`, name);
   }
-  for (const name of ["FileWiz", "KeyWiz", "ShellWiz"]) {
+  for (const name of ["FileWiz", "KeyWiz", "ShellWiz", "StoreWiz", "SortWiz", "BootWiz"]) {
     routes.set("/" + name + "/", name);
     productByName.set(name, name.toLowerCase());
   }

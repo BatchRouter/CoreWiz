@@ -1,0 +1,18 @@
+[package]
+name = "corewiz-mounts"
+version = "0.1.0"
+edition = "2024"
+publish = false
+license-file = "../../LICENSE"
+
+# Keep the native window dependencies out of the two published source crates.
+[workspace]
+
+[dependencies]
+eframe = { version = "0.34.3", default-features = false, features = ["default_fonts", "glow", "wayland", "x11", "accesskit"] }
+wiz-ui = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "6bf59ae36a09668cc73aa186696d4e046837bdf6", features = ["window"] }
+wiz-mounts = { path = "../../crates/wiz-mounts" }
+
+# The same revision as wiz-ui.
+[patch.crates-io]
+winit = { git = "https://github.com/BatchRouter/DesignWiz.git", rev = "6bf59ae36a09668cc73aa186696d4e046837bdf6" }

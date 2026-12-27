@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import DesignWiz product marks into CoreWiz's site, README and desktop crate."""
+"""Import DesignWiz product marks into CoreWiz's site and README, and into the desktop crate of DesignWiz."""
 
 import argparse
 from base64 import b64encode
@@ -13,7 +13,7 @@ from tempfile import TemporaryDirectory
 
 CORE = Path(__file__).resolve().parents[1]
 RESOLUTIONS = (16, 32, 64, 128, 256)
-WEB_ONLY = {"designwiz", "taskwiz", "wiz-tools"}
+WEB_ONLY = {"designwiz", "wiz-tools"}
 CARDS = {
     "social-card.html": ("site/assets/social-card.png", 1200, 630),
     "workspace.html": ("docs/media/readme.png", 1200, 568),
@@ -46,7 +46,7 @@ def raster_outputs(design, browser, sources):
     from PIL import Image
 
     rasterize = runpy.run_path(str(design / "marks" / "export.py"))["rasterize"]
-    native = CORE / "crates" / "wiz-ui" / "src" / "marks"
+    native = design / "crates" / "wiz-ui" / "src" / "marks"
     for name, image in rasterize(browser, sources):
         if name in WEB_ONLY:
             continue
@@ -117,7 +117,7 @@ def main(argv=None):
         if existing == data:
             continue
         changed.append(target)
-        print(f"{'Drift' if args.check else 'Updated'}: {target.relative_to(CORE)}")
+        print(f"{'Drift' if args.check else 'Updated'}: {target.relative_to(CORE if target.is_relative_to(CORE) else design)}")
         if not args.check:
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)

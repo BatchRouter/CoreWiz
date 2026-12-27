@@ -1,5 +1,7 @@
 # Wiz suite migration and release
 
+For current work, start with the [Wiz suite goal and release checklist](wiz-goal.md). It tracks the SDK, installers, desktop tests, MCP access and publication evidence.
+
 ## Scope and ownership
 
 Fleet maintains this checklist. Linkek is the BatchRouter organization administrator. The three existing public product repos have history and releases. Transfer each in place and preserve its GitHub repository ID, Git refs and assets. Preserve the active index and storage configuration through updates. SpaceWiz, SearchWiz, CoreWiz and StartWiz use Apache-2.0 as approved by Linkek. CopyWiz retains its existing MIT OR Apache-2.0 grant. Retain all third-party notices. BatchRouter attribution links to https://batchrouter.com. Use Windows, Linux and macOS native installation and script entry points, plus portable options appropriate to each platform. CoreWiz is a Rust library and workspace, StartWiz is the browser-based installer catalog.

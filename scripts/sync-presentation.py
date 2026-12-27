@@ -136,6 +136,9 @@ PREVIEWS = {
     for name in ("ShellWiz", "FileWiz", "KeyWiz")
 }
 PREVIEWS["ExeWiz"] = Project("ExeWiz", "exewiz.svg", f"{PAGES}/DocWiz/exewiz/", "Download", "download")
+PREVIEWS["StoreWiz"] = Project("StoreWiz", "storewiz.svg", f"{GITHUB}/StoreWiz#readme", "Install", "install")
+PREVIEWS["SortWiz"] = Project("SortWiz", "sortwiz.svg", f"{GITHUB}/SortWiz#readme", "Install", "install")
+PREVIEWS["BootWiz"] = Project("BootWiz", "bootwiz.svg", f"{GITHUB}/BootWiz#readme", "Install", "install")
 
 
 NAV_DESTINATIONS = {
@@ -378,7 +381,8 @@ def main(argv=None):
     parser.add_argument("projects", nargs="*", metavar="PROJECT",
                         help="public project name(s), or all sites by default")
     args = parser.parse_args(argv)
-    available = PROJECTS | PREVIEWS
+    # BuildWiz builds CoreWiz's own website with DesignWiz's files.
+    available = {name: project for name, project in (PROJECTS | PREVIEWS).items() if name != "CoreWiz"}
     if args.navigation_only:
         available |= dict.fromkeys(NAV_DESTINATIONS)
     if unknown := set(args.projects).difference(available):

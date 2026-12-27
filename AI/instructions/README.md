@@ -13,6 +13,7 @@ The product’s own repository documents its build, install and verification ste
 | Work | Guide |
 | --- | --- |
 | Rust code, workspace setup and cross-project changes | [Development](development.md) |
+| Seeing a change in the app's window while you write it | [Live mode](live.md) |
 | Desktop UI, installers and product sites | [Design](design.md) |
 | Branch promotion, versioning and published artifacts | [Releases](releases.md) |
 

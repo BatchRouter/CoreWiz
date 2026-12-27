@@ -23,6 +23,9 @@
     { "name": "FileWiz", "repository": "BatchRouter/FileWiz" },
     { "name": "KeyWiz", "repository": "BatchRouter/KeyWiz" },
     { "name": "ShellWiz", "repository": "BatchRouter/ShellWiz" },
-    { "name": "ExeWiz", "repository": "BatchRouter/ExeWiz" }
+    { "name": "ExeWiz", "repository": "BatchRouter/ExeWiz" },
+    { "name": "StoreWiz", "repository": "BatchRouter/StoreWiz" },
+    { "name": "BootWiz", "repository": "BatchRouter/BootWiz" },
+    { "name": "SortWiz", "repository": "BatchRouter/SortWiz" }
   ]
 }

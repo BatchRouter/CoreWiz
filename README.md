@@ -25,17 +25,19 @@ node CoreWiz/scripts/bootstrap.mjs
 
 Find the installer for each app in [StartWiz](https://batchrouter.github.io/StartWiz/) and its commands and examples in [DocWiz](https://batchrouter.github.io/DocWiz/).
 
+For a specific version, use the [installer collection guide](https://github.com/BatchRouter/ExeWiz/blob/dev/scripts/ewz/README.md#build-a-versioned-installer-collection) in ExeWiz. It covers 136 releases across 20 projects. The [release ledger](https://github.com/BatchRouter/ExeWiz/blob/dev/docs/ewz-coverage.md) shows which installers are already public.
+
 [Website](https://batchrouter.github.io/CoreWiz/) · [Downloads](https://batchrouter.github.io/StartWiz/#downloads) · [Docs](https://github.com/BatchRouter/CoreWiz/tree/dev/AI/instructions) · [Contribute](CONTRIBUTING.md)
 
 ![CoreWiz layout with Rust libraries under crates and independent app checkouts under projects.](docs/media/readme.png)
 
-The Cargo workspace builds two libraries in `crates/`, `wiz-ui` (shared controls) and `wiz-mounts` (mount handling). Bootstrap places apps such as CopyWiz and ZipWiz in independent Git checkouts under `projects/`. [Repository inventory](repositories.json)
+The Cargo workspace builds two libraries in `crates/`, `wiz-mounts` (mount handling) and `wiz-base` (desktop helpers). The shared controls, `wiz-ui`, are in [DesignWiz](https://github.com/BatchRouter/DesignWiz#build-a-desktop-app). Bootstrap places apps such as CopyWiz and ZipWiz in independent Git checkouts under `projects/`. [Repository inventory](repositories.json)
 
 ## Quick start
 
 Run `node scripts/bootstrap.mjs TaskWiz` to check out the process monitor in `projects/TaskWiz`. After installing it, run `twz` in an interactive terminal or `twz desktop` to open a window. The `taskwiz` binary accepts the same commands. [TaskWiz command reference](https://batchrouter.github.io/DocWiz/taskwiz/)
 
-The workspace also includes four preview projects. Run `node scripts/bootstrap.mjs ShellWiz FileWiz KeyWiz DesignWiz` to check out their independent repositories. Preview projects join the public website navigation once their sites and discovery metadata are ready.
+The workspace also includes eight preview projects. Run `node scripts/bootstrap.mjs ShellWiz FileWiz KeyWiz DesignWiz ExeWiz StoreWiz BootWiz SortWiz` to check out their independent repositories. Preview projects join the public website navigation once their sites and discovery metadata are ready.
 
 From the CoreWiz checkout, pass product names to clone just the checkouts you need. If the bootstrap already ran, it reuses the existing checkouts.
 
@@ -50,25 +52,24 @@ A fresh CopyWiz checkout prints `dev`. The [CopyWiz source build guide](https://
 
 ## Features
 
-Add the crates you need at a reviewed CoreWiz revision. The pinned source includes the shared Wiz icons, live ShellWiz colors and selection controls. [Source packages and checksums](https://github.com/BatchRouter/CoreWiz/releases)
+Add the crates you need at a reviewed CoreWiz revision. [Source packages and checksums](https://github.com/BatchRouter/CoreWiz/releases)
 
 ```toml
 [dependencies]
-wiz-ui = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "644f46b7a3f4a6aa39bbd5dde27a706d24b1649c" }
 wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "644f46b7a3f4a6aa39bbd5dde27a706d24b1649c" }
 ```
 
-Call `wiz_ui::configure_product` when creating an app's egui context. Use the shared product palette, header, buttons and searchable settings view to keep controls consistent across apps. Use `text_edit` for single-line input and `activity_bar` when a scan has no known total.
+The window, colors, buttons and settings pages of the Wiz apps come from `wiz-ui` in [DesignWiz](https://github.com/BatchRouter/DesignWiz#build-a-desktop-app). It was in this repository until December 2026. An app that asks for an older CoreWiz revision still builds. To update it, take `wiz-ui` and the changed `winit` from DesignWiz.
 
-Try the [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz) to compare controls across the 18 product palettes. The shared header uses the [Sunset product artwork from DesignWiz](https://batchrouter.github.io/DesignWiz/#wiz-sunset). In 0.2.0, `configure_product` follows the signed-in user's [ShellWiz](https://github.com/BatchRouter/ShellWiz) color preference. Apps use their own palettes when the user chooses app colors or has never opened ShellWiz. See the [settings and theme guide](AI/instructions/design.md#desktop-settings) for custom painting and isolated tests.
+Open the [native mount field inspector](examples/desktop/README.md) to try `wiz-mounts` in a window or run the same check from a terminal. The example accepts sample text without connecting to a share.
 
 Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mountinfo fields. Use `is_network_linux_mount` with the raw Linux source field or `is_network_filesystem` with a Unix filesystem type.
 
-Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies both Cargo source packages and a `SHA256SUMS` manifest. Cargo consumers can use the Git revision directly.
+Use `wiz_base` for helpers that several apps need: `size::size` for byte counts, `reveal::folder` and `reveal::file` for the system's file manager, `folders::base` for settings folders, `save::replace` and `save::create` for files that are written whole, `save::through_link_with` for a file that a link may point at, `save::persist_new` and `save::rename_new` to give a new name without replacing anything, `json_text::escape_controls` for JSON and `terminal::escape` and `terminal::quoted` for text printed to a terminal, and `windows_apps` for the Windows shell. It has no GUI dependency. Take it from a Git revision; releases do not attach its source package yet.
+
+Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies the `wiz-mounts` source package and a `SHA256SUMS` manifest. Cargo consumers can use the Git revision directly.
 
 The workspace also carries instructions for product websites, README structure, accessibility, packaging and release verification. [Suite design guidance](AI/instructions/design.md) · [Development and releases](AI/instructions/README.md)
-
-CoreWiz 0.3.0 adds `Product::ExeWiz`. Update exhaustive matches on `wiz_ui::Product` to handle the new variant.
 
 ## Research and benchmarks
 
@@ -119,11 +120,14 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 | [KeyWiz](https://batchrouter.github.io/KeyWiz/) | Set keyboard shortcuts for ShellWiz actions on Windows |
 | [ShellWiz](https://batchrouter.github.io/ShellWiz/) | Customize the Windows taskbar and window layouts |
 | [ExeWiz](https://batchrouter.github.io/ExeWiz/) | Package, run and install apps and games from an .ewz file |
+| [StoreWiz](https://batchrouter.github.io/StoreWiz/) | Find, install and update apps from a public library of .ewz packages |
+| [SortWiz](https://batchrouter.github.io/SortWiz/) | Sort a folder of files into folders by what is in them |
+| [BootWiz](https://batchrouter.github.io/BootWiz/) | Write Linux and Windows images to USB sticks and memory cards |
 
 [Installer catalog](https://batchrouter.github.io/StartWiz/) · [Wiz manuals](https://batchrouter.github.io/DocWiz/) · [BatchRouter](https://batchrouter.com)
 
 ## License
 
-CoreWiz is licensed under Apache License 2.0. [License](LICENSE) · [Wiz UI notice](crates/wiz-ui/NOTICE) · [Wiz Mounts notice](crates/wiz-mounts/NOTICE)
+CoreWiz is licensed under Apache License 2.0. [License](LICENSE) · [Wiz Mounts notice](crates/wiz-mounts/NOTICE) · [Wiz Base notice](crates/wiz-base/NOTICE)
 
-The developer site bundles Inter under the [SIL Open Font License 1.1](site/assets/Inter-LICENSE.txt).
+The developer site bundles Inter under the [SIL Open Font License 1.1](presentation/fonts/Inter-LICENSE.txt).

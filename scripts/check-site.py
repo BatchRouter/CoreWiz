@@ -2,12 +2,16 @@
 
 from collections import Counter
 from html.parser import HTMLParser
+import os
 from pathlib import Path
+import subprocess
+import sys
 from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SITE = ROOT / "site"
+# BuildWiz names the built website, with the shared header, footer and styles in it.
+SITE = Path(os.environ["SITE"]).resolve()
 
 
 class Page(HTMLParser):
@@ -36,6 +40,9 @@ def reference_error(page, reference, pages):
                 if link.path.startswith(prefix) and not (ROOT / unquote(link.path.removeprefix(prefix))).exists():
                     return "CoreWiz source path is missing"
         return None
+    # The missing page is shown at any address, so its links start at the website's name.
+    if page.path.name == "404.html" and link.path.startswith("/CoreWiz/"):
+        link = link._replace(path=link.path.removeprefix("/CoreWiz/") or "index.html")
     if link.scheme or link.netloc or link.path.startswith("/"):
         return "expected HTTPS or a URL relative to the project site"
 
@@ -52,11 +59,11 @@ def reference_error(page, reference, pages):
 def main():
     pages = {path: Page(path) for path in SITE.rglob("*.html")}
     if SITE / "index.html" not in pages:
-        raise SystemExit("The CoreWiz site requires site/index.html.")
+        raise SystemExit("The CoreWiz site requires index.html.")
 
     errors = []
     for path, page in pages.items():
-        label = path.relative_to(ROOT)
+        label = path.relative_to(SITE)
         for tag in ("title", "main", "h1"):
             if page.tags[tag] != 1:
                 errors.append(f"{label}: expected exactly one <{tag}> element")
@@ -69,6 +76,8 @@ def main():
 
     if errors:
         raise SystemExit("\n".join(errors))
+    discovery = [sys.executable, ROOT / "scripts" / "sync-discovery.py", "--artifact", SITE, "--project", "CoreWiz"]
+    subprocess.run(discovery, check=True)
     print(f"Checked {len(pages)} HTML page(s) and {sum(len(page.urls) for page in pages.values())} references.")
 
 

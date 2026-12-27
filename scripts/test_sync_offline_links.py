@@ -1,3 +1,4 @@
+import json
 import os
 from pathlib import Path
 import re
@@ -19,9 +20,18 @@ class SyncOfflineLinks(unittest.TestCase):
         workspace = self.enterContext(TemporaryDirectory())
         self.workspace = Path(workspace)
 
-    def command(self, *args):
+    def command(self, *args, published=APPS):
+        release = {"tag_name": "v0.3.0", "draft": False, "prerelease": False,
+                   "assets": [{"browser_download_url": OFFLINE + asset, "size": 1, "state": "uploaded"}
+                              for asset in ["SHA256SUMS", *(name + ".ewz" for name in published)]]}
+        # Only the test process supplies the synthetic GitHub response.
+        wrapper = ("import io, runpy, sys, urllib.request; "
+                   "data = sys.argv.pop(1).encode(); sys.argv.pop(0); "
+                   "urllib.request.urlopen = lambda *a, **k: io.BytesIO(data); "
+                   "runpy.run_path(sys.argv[0], run_name='__main__')")
         return subprocess.run(
-            [sys.executable, "-B", str(SCRIPT), "--workspace", str(self.workspace), *args],
+            [sys.executable, "-B", "-c", wrapper, json.dumps(release),
+             str(SCRIPT), "--workspace", str(self.workspace), *args],
             capture_output=True, encoding="utf-8",
             env={**os.environ, "PYTHONIOENCODING": "cp1252"},
         )
@@ -66,6 +76,14 @@ class SyncOfflineLinks(unittest.TestCase):
         after = {path: path.read_bytes() for path in before}
         self.assertEqual(self.command("--apply", "ShellWiz").returncode, 0)
         self.assertEqual({path: path.read_bytes() for path in before}, after)
+
+    def test_unpublished_asset_leaves_all_files_untouched(self):
+        paths = self.files()
+        before = [p.read_bytes() for p in paths]
+        result = self.command("--apply", "ShellWiz", published=())
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("Missing published downloads", result.stderr)
+        self.assertEqual([p.read_bytes() for p in paths], before)
 
     def test_missing_site_panel_leaves_readme_untouched(self):
         readme, _ = self.files(with_panel=False)

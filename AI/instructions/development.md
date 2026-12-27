@@ -4,6 +4,8 @@ CoreWiz owns code used by multiple Wiz applications, the workspace bootstrap, an
 
 Use [Wiz Mounts](../../crates/wiz-mounts/src/lib.rs) for byte-preserving Linux mount field decoding and Unix network filesystem classification. Keep mount enumeration, root selection, platform flags and crawl boundaries in the owning app.
 
+Use [Wiz Base](../../crates/wiz-base/src/lib.rs) for byte count text, the system's file manager, settings folders, whole-file saving, terminal-safe JSON and the Windows shell.
+
 Use [repositories.json](../../repositories.json) for canonical repository names. Start with `node scripts/bootstrap.mjs` to clone missing projects. Pass `--update` only when a fast-forward of clean tracking `dev` checkouts is intended. Inspect `git status --short --branch` and the configured remote before editing each checkout. Use separate worktrees when changing an occupied branch.
 
 Start McpWiz with `--root` pointing to the project folder. Use `wiz_status` to see which tools are ready, and `wiz_guide` to find instructions and public links for the Wiz projects. The default connection enables read-only workspace tasks. Configure the native tools you need and use a separate connection for write, approved HTTP or Windows desktop operations when needed. [McpWiz client setup](https://batchrouter.github.io/McpWiz/#connect) · [Tool reference](https://github.com/BatchRouter/McpWiz/blob/main/docs/tools.md)
