@@ -356,7 +356,7 @@ def project_discovery(name, site, base, directory, *, write=False, published=Fal
     for url in unreachable_pages(base, graph):
         errors.append(f"{url}: unreachable from its project homepage through canonical links")
     if not published:
-        unlisted = {path.relative_to(directory).as_posix() for path in directory.rglob("*.html")} - pages.keys()
+        unlisted = {path.relative_to(directory).as_posix() for path in directory.rglob("*.html")} - pages.keys() - {"404.html"}
         errors.extend(f"{directory / filename}: HTML route missing from discovery.json" for filename in sorted(unlisted))
     return errors
 

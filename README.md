@@ -130,4 +130,4 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 
 CoreWiz is licensed under Apache License 2.0. [License](LICENSE) · [Wiz Mounts notice](crates/wiz-mounts/NOTICE) · [Wiz Base notice](crates/wiz-base/NOTICE)
 
-The developer site bundles Inter under the [SIL Open Font License 1.1](site/assets/Inter-LICENSE.txt).
+The developer site bundles Inter under the [SIL Open Font License 1.1](presentation/fonts/Inter-LICENSE.txt).

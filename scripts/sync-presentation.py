@@ -381,7 +381,8 @@ def main(argv=None):
     parser.add_argument("projects", nargs="*", metavar="PROJECT",
                         help="public project name(s), or all sites by default")
     args = parser.parse_args(argv)
-    available = PROJECTS | PREVIEWS
+    # BuildWiz builds CoreWiz's own website with DesignWiz's files.
+    available = {name: project for name, project in (PROJECTS | PREVIEWS).items() if name != "CoreWiz"}
     if args.navigation_only:
         available |= dict.fromkeys(NAV_DESTINATIONS)
     if unknown := set(args.projects).difference(available):

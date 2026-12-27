@@ -15,7 +15,7 @@
 body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.6 var(--font); }
 main :is(p, h1, h2, h3, ul, dl, dd, pre) { margin: 0; }
 h1, h2, h3 { font-weight: 680; line-height: 1.08; }
-h2 { font-size: clamp(2rem, 3.8vw, 3.25rem); letter-spacing: -.05em; }
+h2 { font-size: var(--wiz-h2, clamp(1.75rem, 3.25vw, 2.65rem)); letter-spacing: var(--wiz-h2-spacing, -.045em); font-weight: 680; }
 a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .27em; }
 a:hover { text-decoration-color: var(--accent); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
@@ -25,11 +25,11 @@ pre { padding: .9rem 1.1rem; white-space: pre-wrap; }
 pre code { font-size: .875rem; }
 .shell { max-width: var(--wiz-width, 76rem); margin-inline: auto; padding-inline: var(--wiz-gutter, clamp(1.125rem, 3.8vw, 3.5rem)); }
 .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 5.2vw, 5rem); align-items: center; padding-block: clamp(3.1rem, 7vw, 6.2rem); }
-.hero h1 { max-width: 16ch; font-size: clamp(2.7rem, 6.3vw, 5rem); letter-spacing: -.045em; text-wrap: balance; }
+.hero h1 { max-width: 16ch; font-size: var(--wiz-h1, clamp(2.4rem, 5.3vw, 4.5rem)); letter-spacing: var(--wiz-h1-spacing, -.055em); font-weight: 680; text-wrap: balance; }
 .text-link { color: var(--accent); }
 .hero-copy p { margin-top: 1.25rem; max-width: 39ch; color: var(--muted); font-size: clamp(1.05rem, 1.5vw, 1.2rem); }
 .hero-actions, .research-links { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.3rem; margin-top: 1.55rem; font-size: .95rem; }
-.button { display: inline-flex; align-items: center; min-height: 44px; padding: .5rem 1rem; border-radius: 7px; color: var(--bg); background: var(--accent); font-weight: 680; text-decoration: none; }
+.button { display: inline-flex; align-items: center; padding-block: .5rem; color: var(--bg); background: var(--accent); text-decoration: none; }
 .button:hover { background: #b7dfff; }
 .setup { min-width: 0; }
 .setup p { margin-top: .9rem; color: var(--muted); font-size: .92rem; }
@@ -105,3 +105,6 @@ pre code { font-size: .875rem; }
 @media (forced-colors: active) {
   .button { border: 1px solid LinkText; color: LinkText; }
 }
+
+/* Sizes every Wiz site shares */
+.button { min-height: var(--wiz-button-height, 2.75rem); border-radius: var(--wiz-button-radius, .45rem); font-weight: 680; padding-inline: .95rem; padding-block: .4rem; }
