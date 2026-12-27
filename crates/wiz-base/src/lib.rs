@@ -2,6 +2,7 @@
 
 pub mod folders;
 pub mod json_text;
+#[cfg(feature = "reveal")]
 pub mod reveal;
 pub mod save;
 pub mod size;
