@@ -1,6 +1,6 @@
 # Wiz product audit
 
-21 December 2026 • [Goal and checklist](../.fleet/wiz-goal.md) • [All 136 releases](ewz-coverage.md) • [Candidate index](ewz-candidates.md) • [Packaging instructions](../scripts/ewz/README.md)
+21 December 2026 • [Goal and checklist](../.fleet/wiz-goal.md) • [All 136 releases](https://github.com/BatchRouter/ExeWiz/blob/dev/docs/ewz-coverage.md) • [Candidate index](https://github.com/BatchRouter/ExeWiz/blob/dev/research/suite/candidates.md) • [Packaging instructions](https://github.com/BatchRouter/ExeWiz/blob/dev/scripts/ewz/README.md)
 
 All 20 candidate READMEs share seven top-level sections. Of the 17 native apps, 14 ship Linux x64 builds and three ship Windows previews only. The other three projects distribute libraries, design resources or documentation. StartWiz alone has an EWZ attached to its current release. The other 16 installers below are local candidates.
 
@@ -39,9 +39,9 @@ The [three CLI comparisons](../research/cli/README.md) include raw timing and me
 
 ## Historical installers
 
-Every public tag in the 21 December snapshot has a [local package](ewz-candidates.md). Of 136 files, 133 are unsigned candidates and three are the publisher's existing StartWiz setup files. The [publication ledger](ewz-coverage.md) still shows 133 gaps, including 84 immutable releases. Keep the historical files separate from the original tags.
+Every public tag in the 21 December snapshot has a [local package](https://github.com/BatchRouter/ExeWiz/blob/dev/research/suite/candidates.md). Of 136 files, 133 are unsigned candidates and three are the publisher's existing StartWiz setup files. The [publication ledger](https://github.com/BatchRouter/ExeWiz/blob/dev/docs/ewz-coverage.md) still shows 133 gaps, including 84 immutable releases. Keep the historical files separate from the original tags.
 
-ExeWiz 0.5.1 verified 375 native target trees and 23 web entries across [117 archive builds](../scripts/ewz/history-SHA256SUMS). All 98 Linux-compatible archives installed and uninstalled in temporary profiles. The managed bytes matched the original IDs, versions and SHA-256 values. The foreground runner returned command help for 75 versions. In a private X11 session, GrepWiz 0.1.0 displayed help and returned its version from an interactive terminal. StartWiz 0.2.0 opened the historical picker with no products selected. The other 19 releases in this group are Windows-only previews.
+ExeWiz 0.5.1 verified 375 native target trees and 23 web entries across [117 archive builds](https://github.com/BatchRouter/ExeWiz/blob/dev/scripts/ewz/history-SHA256SUMS). All 98 Linux-compatible archives installed and uninstalled in temporary profiles. The managed bytes matched the original IDs, versions and SHA-256 values. The foreground runner returned command help for 75 versions. In a private X11 session, GrepWiz 0.1.0 displayed help and returned its version from an interactive terminal. StartWiz 0.2.0 opened the historical picker with no products selected. The other 19 releases in this group are Windows-only previews.
 
 Chromium opened all 23 web entries offline. The checks followed a documentation link, opened the source listing, loaded the gallery and followed each archived StartWiz home link. A scan of 153 HTML files found no missing local links or assets. The three existing StartWiz setup attachments passed extraction on all six targets. The test did not execute those bootstraps.
 
@@ -49,7 +49,7 @@ A separate rebuild of CoreWiz 0.3.0, GrepWiz 0.1.0 and ShellWiz 0.1.0 matched th
 
 ## Six native hosts
 
-These counts come from two separate jobs per host. The installer numbers link to the lifecycle logs. The native Tally numbers link to the source build logs, which also cover PNGInfo. The same [16 unsigned installer files](../scripts/ewz/candidate-SHA256SUMS) passed on each of their declared targets. The test checked the installed copy, removal and the unchanged original. The three Windows desktop previews have no CLI test. StartWiz has a separate builder.
+These counts come from two separate jobs per host. The installer numbers link to the lifecycle logs. The native Tally numbers link to the source build logs, which also cover PNGInfo. The same [16 unsigned installer files](https://github.com/BatchRouter/ExeWiz/blob/dev/scripts/ewz/candidate-SHA256SUMS) passed on each of their declared targets. The test checked the installed copy, removal and the unchanged original. The three Windows desktop previews have no CLI test. StartWiz has a separate builder.
 
 | Host | Install and remove | CLI help | Native Tally | Runtime Tally | PNGInfo |
 | --- | ---: | ---: | ---: | ---: | --- |
@@ -61,7 +61,7 @@ These counts come from two separate jobs per host. The installer numbers link to
 | linux-arm64 | [4](https://github.com/BatchRouter/CoreWiz/actions/runs/50823907133/job/156854896029) | 4 | [6](https://github.com/BatchRouter/ExeWiz/actions/runs/50824940453/job/156856921993) | 2 | Pass |
 | Total | 63 | 60 | 34 | 12 | 6 |
 
-The [PNGInfo experiment](https://github.com/BatchRouter/ExeWiz/tree/1a766ed/research/native/pnginfo) compared the same 1,350-byte source package with a direct Go build on each host. Each program read a real PNG and counted nonopaque pixels. Both builds also rejected three invalid inputs. The developer command requires a reviewed digest and an installed compiler. Linux x64 also passed a [fresh offline build](../scripts/ewz/README.md#test-a-source-build-without-network-access). None of these hosted jobs establishes double-click behavior, speaker output or physical GPU performance.
+The [PNGInfo experiment](https://github.com/BatchRouter/ExeWiz/tree/1a766ed/research/native/pnginfo) compared the same 1,350-byte source package with a direct Go build on each host. Each program read a real PNG and counted nonopaque pixels. Both builds also rejected three invalid inputs. The developer command requires a reviewed digest and an installed compiler. Linux x64 also passed a [fresh offline build](https://github.com/BatchRouter/ExeWiz/blob/dev/research/native/offline-png.sh). None of these hosted jobs establishes double-click behavior, speaker output or physical GPU performance.
 
 ## Native CoreWiz example
 
@@ -94,4 +94,4 @@ The first twelve draft changes cover [ApiWiz](https://github.com/BatchRouter/Api
 
 The local replay used the original downloads for all 16 pinned native applications and reproduced each existing candidate. The same comparison passed for the latest CoreWiz, DesignWiz and DocWiz offline packages. For FileWiz and KeyWiz, a second replay rebuilt portable archives from the original Windows binaries and checked the license text against the published ZIP. All three Windows archives passed the file and architecture checks. A local replay cannot demonstrate user interaction on Windows.
 
-The CoreWiz tag workflow now stages the two verified crates and the offline viewer in one release. The [DocWiz site](https://github.com/BatchRouter/DocWiz/actions/runs/50846834653) and [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz/actions/runs/50846846466) passed their hosted packaging checks. The Windows preview changes are in [FileWiz](https://github.com/BatchRouter/FileWiz/pull/21), [KeyWiz](https://github.com/BatchRouter/KeyWiz/pull/21) and [ShellWiz](https://github.com/BatchRouter/ShellWiz/pull/41). The transfer tests for all six projects rejected a missing installer, an extra download and a changed manifest digest. StartWiz owns its bootstrap. The [ExeWiz workflow](https://github.com/BatchRouter/ExeWiz/blob/8d2514a/.github/workflows/release.yml) retains the standalone kits and platform installers alongside its EWZ. No candidate here changes the [public ledger](ewz-coverage.md).
+The CoreWiz tag workflow now stages the two verified crates and the offline viewer in one release. The [DocWiz site](https://github.com/BatchRouter/DocWiz/actions/runs/50846834653) and [DesignWiz gallery](https://github.com/BatchRouter/DesignWiz/actions/runs/50846846466) passed their hosted packaging checks. The Windows preview changes are in [FileWiz](https://github.com/BatchRouter/FileWiz/pull/21), [KeyWiz](https://github.com/BatchRouter/KeyWiz/pull/21) and [ShellWiz](https://github.com/BatchRouter/ShellWiz/pull/41). The transfer tests for all six projects rejected a missing installer, an extra download and a changed manifest digest. StartWiz owns its bootstrap. The [ExeWiz workflow](https://github.com/BatchRouter/ExeWiz/blob/8d2514a/.github/workflows/release.yml) retains the standalone kits and platform installers alongside its EWZ. No candidate here changes the [public ledger](https://github.com/BatchRouter/ExeWiz/blob/dev/docs/ewz-coverage.md).
