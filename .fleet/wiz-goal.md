@@ -1,6 +1,6 @@
 # Wiz suite goal and release checklist
 
-Updated 21 December 2026. Start here after a handoff. The [suite audit](../docs/wiz-audit.md) covers each repository. The [release ledger](../docs/ewz-coverage.md) covers each published tag. Keep the [earlier rollout record](wiz-suite.md) intact.
+Updated 21 December 2026. Start here after a handoff. The [suite audit](../docs/wiz-audit.md) covers each repository. The [release ledger](https://github.com/BatchRouter/ExeWiz/blob/dev/docs/ewz-coverage.md) covers each published tag. Keep the [earlier rollout record](wiz-suite.md) intact.
 
 ## Reusable goal
 
@@ -26,14 +26,14 @@ Updated 21 December 2026. Start here after a handoff. The [suite audit](../docs/
 ## Resume in this order
 
 1. Check current revisions and open reviews for [ExeWiz #17](https://github.com/BatchRouter/ExeWiz/pull/17), [McpWiz #25](https://github.com/BatchRouter/McpWiz/pull/25) and [StartWiz #81](https://github.com/BatchRouter/StartWiz/pull/81). Resolve any failed OS jobs before publishing. ExeWiz #17 includes work from #16. Check ancestry before merging either.
-2. Run `python3 scripts/ewz/audit.py --repos ..` from CoreWiz for sibling clones. Use `--repos projects` for the standard nested layout. Refresh the release ledger with `--refresh` and review the diff. Recheck coverage after every publication.
+2. Run `python3 scripts/ewz/audit.py` from ExeWiz to refresh the release ledger and review the diff. Recheck coverage after every publication.
 3. Pick an unchecked item. Record the repository, exact candidate revision and targeted tests. Keep local, hosted and published evidence distinct. Move completed work through feature PR → dev → test → main where those branches exist, then tag the reviewed release commit using the repository version. Require the applicable checks and approvals. Never force-push or retag.
-4. To reproduce an installer, use the [packaging guide](../scripts/ewz/README.md). To reproduce the source experiment, follow the [Tally lab](https://github.com/BatchRouter/ExeWiz/blob/codex/ewz-terminal/sdk/conformance/README.md). Keep a failed candidate out of download links.
+4. To reproduce an installer, use the [packaging guide](https://github.com/BatchRouter/ExeWiz/blob/dev/scripts/ewz/README.md). To reproduce the source experiment, follow the [Tally lab](https://github.com/BatchRouter/ExeWiz/blob/codex/ewz-terminal/sdk/conformance/README.md). Keep a failed candidate out of download links.
 
 ## Inventory, presentation and performance
 
 - [x] Reconcile all 20 independent repositories with the [inventory](../repositories.json). Check branch and local edits before changing each project.
-- [x] Audit 136 releases, including 25 previews. Compare 77 selected payloads against publisher checksums and GitHub's asset digests. See the [tag ledger](../docs/ewz-coverage.md).
+- [x] Audit 136 releases, including 25 previews. Compare 77 selected payloads against publisher checksums and GitHub's asset digests. See the [tag ledger](https://github.com/BatchRouter/ExeWiz/blob/dev/docs/ewz-coverage.md).
 - [x] Align all 20 candidate READMEs to Install, Quick start, Features, Research and benchmarks, Build from source, The Wiz family and License. Remove missing TaskWiz downloads and correct unchecked StartWiz choices.
 - [ ] Land the README changes, recheck default branches, verify site and guide parity, and anonymously open each advertised download and checksum.
 - [x] Make the historical offline link generator verify that the release and all requested files are published before writing. Regression tests cover missing assets and unchanged files.
@@ -46,22 +46,22 @@ Updated 21 December 2026. Start here after a handoff. The [suite audit](../docs/
 
 ## Installer and application acceptance
 
-- [x] Build local EWZ candidates for the 16 native app releases plus StartWiz. Check 69 target trees, including Windows-only previews. Install 14 Linux x64 candidates in disposable profiles and run their terminal help through the foreground runner. [Packaging details](../scripts/ewz/README.md)
-- [x] Verify that the 16 hosted packages match the [local digests](../scripts/ewz/candidate-SHA256SUMS). Launch 13 Linux x64 package windows on fresh virtual displays. Exercise TaskWiz separately with the demo flag to avoid live process data.
+- [x] Build local EWZ candidates for the 16 native app releases plus StartWiz. Check 69 target trees, including Windows-only previews. Install 14 Linux x64 candidates in disposable profiles and run their terminal help through the foreground runner. [Packaging details](https://github.com/BatchRouter/ExeWiz/blob/dev/scripts/ewz/README.md)
+- [x] Verify that the 16 hosted packages match the [local digests](https://github.com/BatchRouter/ExeWiz/blob/dev/scripts/ewz/candidate-SHA256SUMS). Launch 13 Linux x64 package windows on fresh virtual displays. Exercise TaskWiz separately with the demo flag to avoid live process data.
 - [x] Verify [63 native install and removal paths](../docs/wiz-audit.md#six-native-hosts) again in [run 50847554461](https://github.com/BatchRouter/CoreWiz/actions/runs/50847554461) across six hosts, including the 60 supported terminal help commands. The three Windows-only previews have no CLI assertion.
-- [x] Add a [first launch and reopen check](../scripts/ewz/README.md#check-the-desktop-entry-twice) to the six-host install workflow. Include the separately published StartWiz setup. Count only app-owned windows from disposable profiles and require normal exit before relaunch.
+- [x] Add a [first launch and reopen check](https://github.com/BatchRouter/ExeWiz/blob/dev/scripts/ewz/README.md#check-the-desktop-entry-twice) to the six-host install workflow. Include the separately published StartWiz setup. Count only app-owned windows from disposable profiles and require normal exit before relaunch.
 - [x] Observe two launches, normal close and removal for [47 app and host combinations](https://github.com/BatchRouter/CoreWiz/actions/runs/50872440453) on Linux and macOS. The Windows jobs had 19 timeouts and three pairs of undersized windows. None counts as a verified Windows desktop.
 - [ ] Run the real desktop entry of every installer on every declared target. Verify correct icon, first useful window, keyboard navigation, scaling, dark/light themes, file picker, cancellation, close and reopen. Keep process, shell and disk tests on disposable data and accounts. Use TaskWiz demo mode.
 - [ ] Verify first install, double-click association, upgrade with existing settings, damaged download, denied permission, offline behavior, rollback, clean removal and reinstall. Preserve user data and prior file associations.
 - [x] On Linux x64 compare the [optimized ExeWiz CLI](https://github.com/BatchRouter/ExeWiz/actions/runs/50830604982) running the pinned GrepWiz candidate with the installed command. Check literal arguments, Unicode filenames with spaces, relative paths, piped input, both output streams, exits 0, 1 and 2, repeated launch and Ctrl+C in a private terminal. In a [separate comparison](https://github.com/BatchRouter/ExeWiz/blob/7a5e2bf/research/results/README.md#removing-duplicate-inspection-on-explicit-file-runs), removing a duplicate inspection reduced median warm launch from 4,445 to 2,691 ms across six paired Linux x64 runs. Check other packages before generalizing.
 - [ ] Check CLI/TUI invocation through EWZ with spaces, Unicode, redirected stdin, stdout/stderr separation, nonzero exits, Ctrl+C, working directory and repeated launches. Supply explicit commands for the three Windows GUI previews if supported. Test macOS companion access to bundled resources.
 - [x] Package the documentation, gallery, crate viewer and archived portals. Verify [23 offline entries and 153 HTML pages](../docs/wiz-audit.md#historical-installers). Keep the original crates and design packages available separately.
-- [x] Match all 136 public tags to [local EWZ files](../docs/ewz-candidates.md). Verify the three existing StartWiz setups without executing them. Test extraction for the other 117 archive builds and install, check each command or web entry and remove all 98 Linux-compatible archives in disposable profiles.
+- [x] Match all 136 public tags to [local EWZ files](https://github.com/BatchRouter/ExeWiz/blob/dev/research/suite/candidates.md). Verify the three existing StartWiz setups without executing them. Test extraction for the other 117 archive builds and install, check each command or web entry and remove all 98 Linux-compatible archives in disposable profiles.
 - [x] On Linux x64 build the [native CoreWiz example](../examples/desktop/README.md) independently of the source viewer. Compare a local EWZ and direct CLI, open the window, change the type, reset, resize and close. See [the package evidence](../docs/wiz-audit.md#native-corewiz-example).
 - [ ] Repeat the example on Windows and macOS. Qualify Windows-only historical previews on Windows x64.
 - [x] Rebuild the 16 current pinned installers and the three resource installers from staged downloads. Compare the bytes with the candidate index. Run the new [GrepWiz packaging check](https://github.com/BatchRouter/GrepWiz/actions/runs/50844025374) on four native targets. Follow the [workflow audit](../docs/wiz-audit.md#release-workflow-checks) for the other candidates.
 - [ ] Integrate packaging into each release workflow. Fail closed on missing targets, incorrect architecture, missing notices, digest mismatch, stale version or absent desktop or CLI entry. Test clean and upgrade installs from the exact published bytes. Add integrity manifests and verified publisher identity where available.
-- [x] Build the [versioned installer collection](../scripts/ewz/README.md#build-a-versioned-installer-collection) and compare all 136 rows with the ExeWiz matrix. Verify extraction on 479 targets, compare 598 source asset records with GitHub and test the offline index at three widths. Preserve the 25 preview labels.
+- [x] Build the [versioned installer collection](https://github.com/BatchRouter/ExeWiz/blob/dev/scripts/ewz/README.md#build-a-versioned-installer-collection) and compare all 136 rows with the ExeWiz matrix. Verify extraction on 479 targets, compare 598 source asset records with GitHub and test the offline index at three widths. Preserve the 25 preview labels.
 - [ ] Publish verified installers for current supported versions. For immutable historical releases use a separate indexed collection tied to the exact original tag and digest. For each historical version, record missing platforms and genuine packaging blockers. Never relabel a newer binary as an older build.
 - [ ] Verify release downloads anonymously, recompute checksums, compare exact asset names, validate URLs and update the ledger. Local files and CI artifacts do not count as published installers.
 
@@ -76,7 +76,7 @@ Updated 21 December 2026. Start here after a handoff. The [suite audit](../docs/
 - [ ] Extend common tests for numeric oracles, malformed text, paths, errors, concurrency and cancellation. Check image decoding, GPU device loss, input methods, accessibility, audio playback, device changes, suspend and battery on physical machines.
 - [ ] Define a versioned manifest, dependency and SDK compatibility rules, target capabilities, deterministic output contract and explicit unsupported-feature errors. Decide on additional language adapters from real workloads. Split an SDK repository only for a demonstrated independent release or maintenance need.
 - [x] Compare [PNGInfo](https://github.com/BatchRouter/ExeWiz/tree/1a766ed/research/native/pnginfo) with a direct Go build on [all six native hosts](https://github.com/BatchRouter/ExeWiz/actions/runs/50824940453). Compile a separate 1,350-byte archive through an explicit developer command. Verify a real PNG decode, transparency, malformed input, diagnostics and exit codes. Keep automatic opening disabled for this profile.
-- [x] Compile and run PNGInfo on Linux x64 in a [fresh offline profile](../scripts/ewz/README.md#test-a-source-build-without-network-access) with a read-only Go installation. Match the ordinary binary digest with an empty build cache.
+- [x] Compile and run PNGInfo on Linux x64 in a [fresh offline profile](https://github.com/BatchRouter/ExeWiz/blob/dev/research/native/offline-png.sh) with a read-only Go installation. Match the ordinary binary digest with an empty build cache.
 - [x] Compile the 12 [compiler studies](https://github.com/BatchRouter/ExeWiz/blob/58af0f4/research/README.md) and their evidence into the ExeWiz handbook. Verify all local links, offline search, source anchors and a byte-for-byte result download.
 - [x] Provision Go 1.27.3 on Linux x64 inside a disposable namespace without a visible compiler or internet access. Check the missing-tool diagnostic, reject a damaged kit and match the cold and warm executable digests for the UTF-8 counter.
 - [ ] Prove offline compiler provisioning, resource limits, restricted build permissions, verified dependency provenance, trusted cache invalidation and recovery before accepting third-party source.
@@ -105,7 +105,7 @@ Updated 21 December 2026. Start here after a handoff. The [suite audit](../docs/
 - [x] Open all 14 installed Linux application windows on a private display. Verify both EWZ file types resolve to ExeWiz and opening the Rust sample through the desktop requests permission to build.
 - [ ] Recheck all installed versions after upstream releases. Keep release candidates opt-in.
 
-- [ ] Resolve the [Windows launch failures](https://github.com/BatchRouter/CoreWiz/actions/runs/50872440453) on both architectures. Record [software rendering](../scripts/ewz/README.md#windows-software-rendering) separately and require the unmodified installer on a supported desktop before claiming a pass.
+- [ ] Resolve the [Windows launch failures](https://github.com/BatchRouter/CoreWiz/actions/runs/50872440453) on both architectures. Record [software rendering](https://github.com/BatchRouter/ExeWiz/blob/dev/scripts/ewz/README.md#windows-software-rendering) separately and require the unmodified installer on a supported desktop before claiming a pass.
 
 ## Evidence required before closing an item
 

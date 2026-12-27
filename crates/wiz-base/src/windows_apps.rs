@@ -22,8 +22,7 @@ use windows_sys::Win32::UI::Shell::Common::ITEMIDLIST;
 use windows_sys::Win32::UI::Shell::{
     FOLDERID_Desktop, FOLDERID_Documents, FOLDERID_Downloads, FOLDERID_Music, FOLDERID_Pictures,
     FOLDERID_Profile, FOLDERID_Videos, SEE_MASK_FLAG_NO_UI, SEE_MASK_IDLIST, SEE_MASK_NOASYNC,
-    SHELLEXECUTEINFOW, SHGetKnownFolderPath, SHOpenFolderAndSelectItems, SHParseDisplayName,
-    ShellExecuteExW,
+    SHELLEXECUTEINFOW, SHGetKnownFolderPath, SHParseDisplayName, ShellExecuteExW,
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
 use windows_sys::core::GUID;
@@ -149,10 +148,13 @@ pub fn open_problem(error: &io::Error) -> String {
 }
 
 /// Opens the folder of an item in Explorer with the item selected.
+#[cfg(feature = "reveal")]
 pub(crate) fn select(path: &Path) -> io::Result<()> {
+    use windows_sys::Win32::UI::Shell;
+
     let item = ShellItem::new(path)?;
     // SAFETY: the ID list lives until the call returns.
-    let status = unsafe { SHOpenFolderAndSelectItems(item.id_list, 0, null(), 0) };
+    let status = unsafe { Shell::SHOpenFolderAndSelectItems(item.id_list, 0, null(), 0) };
     if status < 0 {
         return Err(shell_error(status));
     }
