@@ -53,12 +53,24 @@ pub fn replace_with(
 /// [`replace_with`] through a link: the file that a link points to gets the
 /// contents, and the link stays. Where there is nothing yet, [`create_with`].
 ///
-/// A link that points at nothing is replaced by a file.
+/// A link that points at nothing is replaced by a file. One that cannot be
+/// followed for another reason, such as a folder that may not be read, stays
+/// and is an error.
 pub fn through_link_with(
     path: &Path,
     write: impl FnOnce(&mut File) -> io::Result<()>,
 ) -> io::Result<()> {
-    let target = fs::canonicalize(path).unwrap_or_else(|_| path.to_owned());
+    let target = match fs::canonicalize(path) {
+        Ok(target) => target,
+        Err(error)
+            if error.kind() != io::ErrorKind::NotFound
+                && fs::symlink_metadata(path).is_ok_and(|meta| meta.is_symlink()) =>
+        {
+            return Err(error);
+        }
+        // Some Windows drives cannot tell the full path of an ordinary file.
+        Err(_) => path.to_owned(),
+    };
     if fs::symlink_metadata(&target).is_ok() {
         replace_with(&target, write)
     } else {
@@ -420,6 +432,18 @@ mod tests {
         through_link_with(&link, |file| file.write_all(b"made")).unwrap();
         assert!(fs::symlink_metadata(&link).unwrap().is_file());
         assert!(!target.exists());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_link_that_cannot_be_followed_is_left_alone() {
+        let folder = tempfile::tempdir().unwrap();
+        let link = folder.path().join("link");
+        // A link to itself fails for everyone, also for root.
+        std::os::unix::fs::symlink(&link, &link).unwrap();
+        assert!(through_link_with(&link, |file| file.write_all(b"new")).is_err());
+        assert!(fs::symlink_metadata(&link).unwrap().is_symlink());
+        assert_eq!(names(folder.path()), ["link"]);
     }
 
     #[cfg(unix)]
