@@ -6,5 +6,6 @@ pub mod json_text;
 pub mod reveal;
 pub mod save;
 pub mod size;
+pub mod terminal;
 #[cfg(windows)]
 pub mod windows_apps;
