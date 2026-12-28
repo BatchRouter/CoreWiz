@@ -9,7 +9,7 @@
           "title": "CoreWiz | Wiz Developer Workspace and Rust Crates",
           "description": "Set up the Wiz development workspace, find shared Rust crates, and read reproducible research on file copying and compression.",
           "type": "SoftwareApplication",
-          "softwareVersion": "0.3.0",
+          "softwareVersion": "0.4.0",
           "body": ["workspace", "shared Rust crates", "research"]
         }
       }

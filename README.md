@@ -52,11 +52,12 @@ A fresh CopyWiz checkout prints `dev`. The [CopyWiz source build guide](https://
 
 ## Features
 
-Add the crates you need at a reviewed CoreWiz revision. [Source packages and checksums](https://github.com/BatchRouter/CoreWiz/releases)
+CoreWiz 0.4.0 adds `wiz-base` for file saves, settings folders and terminal output. The shared desktop controls moved to DesignWiz. Add the crates you need at a reviewed CoreWiz revision. [Source packages and checksums](https://github.com/BatchRouter/CoreWiz/releases)
 
 ```toml
 [dependencies]
-wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "644f46b7a3f4a6aa39bbd5dde27a706d24b1649c" }
+wiz-base = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "157446ab7607b8da2717183c1e3b66b1d9623081" }
+wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "157446ab7607b8da2717183c1e3b66b1d9623081" }
 ```
 
 The window, colors, buttons and settings pages of the Wiz apps come from `wiz-ui` in [DesignWiz](https://github.com/BatchRouter/DesignWiz#build-a-desktop-app). It was in this repository until December 2026. An app that asks for an older CoreWiz revision still builds. To update it, take `wiz-ui` and the changed `winit` from DesignWiz.
