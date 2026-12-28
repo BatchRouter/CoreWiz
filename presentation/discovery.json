@@ -9,7 +9,7 @@
           "title": "CoreWiz | Wiz Developer Workspace and Rust Crates",
           "description": "Set up the Wiz development workspace, find shared Rust crates, and read reproducible research on file copying and compression.",
           "type": "SoftwareApplication",
-          "softwareVersion": "0.4.0",
+          "softwareVersion": "0.4.1",
           "body": ["workspace", "shared Rust crates", "research"]
         }
       }
@@ -238,9 +238,9 @@
       "pages": {
         "index.html": {
           "title": "DocWiz | Wiz tools documentation",
-          "description": "Find files by name or content, check disk space, verify copies and archives, and connect an MCP client. Wiz guides for Windows, macOS and Linux.",
+          "description": "Find files, monitor processes, check disk space, verify copies and archives, and connect an MCP client. Wiz guides for Windows, macOS and Linux.",
           "type": "WebSite",
-          "body": ["Wiz tools documentation", "Find your tool"]
+          "body": ["Wiz tools", "Common tasks"]
         },
         "privacy/index.html": {
           "title": "Wiz website privacy and analytics | DocWiz",
@@ -291,10 +291,10 @@
           "body": ["Watch files change"]
         },
         "benchwiz/index.html": {
-          "title": "BenchWiz | Time commands and storage | DocWiz",
-          "description": "Run repeatable process timings, compare samples and measure sequential writes and reads.",
+          "title": "BenchWiz | Benchmark your PC, commands and storage | DocWiz",
+          "description": "Test the CPU, GPU, memory and storage of your PC, or time commands and file reads and writes.",
           "type": "TechArticle",
-          "body": ["Time commands and storage"]
+          "body": ["Benchmark your PC, commands and storage"]
         },
         "taskwiz/index.html": {
           "title": "TaskWiz | Monitor processes and resource use | DocWiz",
@@ -303,10 +303,10 @@
           "body": ["Monitor processes and resource use"]
         },
         "diskwiz/index.html": {
-          "title": "DiskWiz | Inspect disks and plan partitions | DocWiz",
+          "title": "DiskWiz | Inspect disks and stage partitions | DocWiz",
           "description": "Read inventory and partition geometry, rehearse a change, and write a fresh GPT image to inspect.",
           "type": "TechArticle",
-          "body": ["Inspect disks and plan partitions"]
+          "body": ["Inspect disks and stage partitions"]
         },
         "apiwiz/index.html": {
           "title": "ApiWiz | Send and inspect HTTP requests | DocWiz",
@@ -322,7 +322,7 @@
         },
         "startwiz/index.html": {
           "title": "StartWiz | Download the Wiz tools | DocWiz",
-          "description": "Choose an operating system, find the right installer and verify it against the release checksum.",
+          "description": "Find a tool by task, compare platform downloads and check a file against its release checksum.",
           "type": "TechArticle",
           "body": ["Download the Wiz tools"]
         },
@@ -340,7 +340,7 @@
         },
         "filewiz/index.html": {
           "title": "FileWiz | Browse and preview files in tabs | DocWiz",
-          "description": "Use a tabbed Windows file manager with local folder filters, familiar shortcuts and a preview pane.",
+          "description": "Arrange two folders in split panes, tag files, preview batch renames and track copies.",
           "type": "TechArticle",
           "body": ["Browse and preview files in tabs"]
         },
@@ -351,10 +351,10 @@
           "body": ["Set shortcuts for Wiz actions"]
         },
         "shellwiz/index.html": {
-          "title": "ShellWiz | Personalize the Windows taskbar | DocWiz",
-          "description": "Find and pin apps, change the taskbar layout, and choose a shared theme for compatible Wiz apps.",
+          "title": "ShellWiz | Try the ShellWiz desktop | DocWiz",
+          "description": "Find and pin apps, arrange the taskbar, and choose a shared theme on Windows or Linux.",
           "type": "TechArticle",
-          "body": ["Personalize the Windows taskbar"]
+          "body": ["Try the ShellWiz desktop"]
         },
         "exewiz/index.html": {
           "title": "ExeWiz | Open and build .ewz packages | DocWiz",
@@ -364,21 +364,39 @@
         },
         "storewiz/index.html": {
           "title": "StoreWiz | Find, install and update apps | DocWiz",
-          "description": "Browse a public library of .ewz apps, install one with a click and keep it up to date on Windows, macOS and Linux.",
+          "description": "Review several apps, install them from a window or terminal and check for updates on Windows, macOS and Linux.",
           "type": "TechArticle",
           "body": ["Find, install and update apps"]
         },
         "sortwiz/index.html": {
           "title": "SortWiz | Sort a folder by what is in the files | DocWiz",
-          "description": "Move photos, music, films and documents into folders by date, place, artist or name. Look at the result first, and undo it later.",
+          "description": "Sort photos, music, films and documents into folders, look at the result before anything moves and put it all back if you want.",
           "type": "TechArticle",
           "body": ["Sort a folder by what is in the files"]
         },
         "bootwiz/index.html": {
           "title": "BootWiz | Write an image to a USB stick | DocWiz",
-          "description": "Make a USB stick or memory card that starts Linux, Windows or a Raspberry Pi, and check it after writing.",
+          "description": "Write Linux, Windows and Raspberry Pi images to USB sticks and memory cards, and check what was written.",
           "type": "TechArticle",
           "body": ["Write an image to a USB stick"]
+        },
+        "termwiz/index.html": {
+          "title": "TermWiz | Run shells side by side | DocWiz",
+          "description": "Open PowerShell, WSL, Bash and your own shell profiles in tabs and split panes, search the scrollback and save workspace layouts.",
+          "type": "TechArticle",
+          "body": ["Run shells side by side"]
+        },
+        "notewiz/index.html": {
+          "title": "NoteWiz | Write and link Markdown notes | DocWiz",
+          "description": "Create a local vault, follow backlinks, restore deleted notes and set up optional sync across devices.",
+          "type": "TechArticle",
+          "body": ["Write and link Markdown notes"]
+        },
+        "contextwiz/index.html": {
+          "title": "ContextWiz | Customize a file menu | DocWiz",
+          "description": "Arrange commands, test selection rules in the Playground and save a profile for compatible Wiz apps.",
+          "type": "TechArticle",
+          "body": ["Customize a file menu"]
         },
         "docwiz/index.html": {
           "title": "DocWiz | Search the Wiz manuals online or offline | DocWiz",

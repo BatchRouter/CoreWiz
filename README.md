@@ -37,7 +37,9 @@ The Cargo workspace builds two libraries in `crates/`, `wiz-mounts` (mount handl
 
 Run `node scripts/bootstrap.mjs TaskWiz` to check out the process monitor in `projects/TaskWiz`. After installing it, run `twz` in an interactive terminal or `twz desktop` to open a window. The `taskwiz` binary accepts the same commands. [TaskWiz command reference](https://batchrouter.github.io/DocWiz/taskwiz/)
 
-The workspace also includes eight preview projects. Run `node scripts/bootstrap.mjs ShellWiz FileWiz KeyWiz DesignWiz ExeWiz StoreWiz BootWiz SortWiz` to check out their independent repositories. Preview projects join the public website navigation once their sites and discovery metadata are ready.
+The [inventory](repositories.json) includes preview projects and apps with their own websites. To work on the terminal, notes and file menus, run `node scripts/bootstrap.mjs TermWiz NoteWiz ContextWiz`.
+
+To see shared controls update as you edit them, check out DesignWiz with `node scripts/bootstrap.mjs DesignWiz` and run `python3 scripts/live.py DesignWiz --from projects`. See [live mode](AI/instructions/live.md) for Windows commands, safe sample data and how to restart a window.
 
 From the CoreWiz checkout, pass product names to clone just the checkouts you need. If the bootstrap already ran, it reuses the existing checkouts.
 
@@ -124,6 +126,9 @@ Open development PRs against `dev`. See the [Wiz suite Fleet checklist](.fleet/w
 | [StoreWiz](https://batchrouter.github.io/StoreWiz/) | Find, install and update apps from a public library of .ewz packages |
 | [SortWiz](https://batchrouter.github.io/SortWiz/) | Sort a folder of files into folders by what is in them |
 | [BootWiz](https://batchrouter.github.io/BootWiz/) | Write Linux and Windows images to USB sticks and memory cards |
+| [TermWiz](https://batchrouter.github.io/TermWiz/) | Run shells in tabs and split panes |
+| [NoteWiz](https://batchrouter.github.io/NoteWiz/) | Write Markdown notes offline and follow links between them |
+| [ContextWiz](https://batchrouter.github.io/ContextWiz/) | Design and test file menus for compatible apps |
 
 [Installer catalog](https://batchrouter.github.io/StartWiz/) · [Wiz manuals](https://batchrouter.github.io/DocWiz/) · [BatchRouter](https://batchrouter.com)
 
