@@ -322,7 +322,7 @@
         },
         "startwiz/index.html": {
           "title": "StartWiz | Download the Wiz tools | DocWiz",
-          "description": "Choose an operating system, find the right installer and verify it against the release checksum.",
+          "description": "Find a tool by task, compare platform downloads and check a file against its release checksum.",
           "type": "TechArticle",
           "body": ["Download the Wiz tools"]
         },
@@ -364,7 +364,7 @@
         },
         "storewiz/index.html": {
           "title": "StoreWiz | Find, install and update apps | DocWiz",
-          "description": "Browse a public library of .ewz apps, install one with a click and keep it up to date on Windows, macOS and Linux.",
+          "description": "Review several apps, install them from a window or terminal and check for updates on Windows, macOS and Linux.",
           "type": "TechArticle",
           "body": ["Find, install and update apps"]
         },
