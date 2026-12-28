@@ -47,9 +47,18 @@ try {
           };
         });
         const label = name + ' at ' + width + 'px';
+        assert.equal(result.overflow, 0, label + ' has horizontal overflow');
+        if (name === 'directory') {
+          // The organization homepage links to the two products and uses its own typography.
+          for (const href of ['https://batchrouter.com/', 'https://batchrouter.github.io/StartWiz/']) {
+            const card = page.locator(`main nav a[href="${href}"]`);
+            assert.ok(await card.isVisible(), label + ' needs a visible link to ' + href);
+            assert.ok((await card.innerText()).trim(), label + ' needs a label for ' + href);
+          }
+          continue;
+        }
         assert.ok(result.navigation, label + ' needs suite navigation');
         assert.ok(result.inter && result.font.includes('Wiz Inter'), label + ' needs the suite font');
-        assert.equal(result.overflow, 0, label + ' has horizontal overflow');
         if (['ZipWiz', 'SpaceWiz'].includes(name)) {
           assert.ok(result.gap >= 32, label + ' footer gap was ' + result.gap);
         }

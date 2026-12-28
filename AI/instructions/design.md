@@ -104,3 +104,5 @@ Show the desktop workflow near the top of each desktop product site. Use a clean
 Leave visible space between the last panel and the footer. For a closing panel outside the section layout, use `padding-block-end: clamp(2.625rem, 6vw, 5rem)` on its wrapper. Check the actual layout at 320, 360, 768 and 1400 pixels. Refresh wide and compact captures from the reviewed build with sample data. Keep full-size links and describe what the user can see in the alt text.
 
 Run `node scripts/check-layout.mjs` with Node.js, `playwright-core` and Chromium available. Set `CHROMIUM_PATH` to an installed browser executable if needed. Pass product names to limit a run, for example `node scripts/check-layout.mjs ZipWiz SpaceWiz`. It checks the public Pages sites by default. To check a local server with the same project paths, set `WIZ_SITE_ROOT` to its root URL.
+
+The organization homepage uses BatchRouter branding. Run `node scripts/check-layout.mjs directory` to check the two visible links to BatchRouter and StartWiz at each width. Product sites use the shared Wiz header, footer and font.

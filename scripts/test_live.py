@@ -7,9 +7,60 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+
+import live
 
 SCRIPT = Path(__file__).with_name("live.py")
 STAYS = 'fn main() { println!("NAME"); std::thread::sleep(std::time::Duration::from_secs(60)); }'
+
+
+class Discovery(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+
+    def package(self, name, *, binary=True, directory=""):
+        manifest = self.root / directory / "Cargo.toml"
+        manifest.parent.mkdir(parents=True, exist_ok=True)
+        manifest.write_text(f'[package]\nname = "{name}"\nversion = "0.1.0"\nedition = "2024"\n'
+                            '[dependencies]\neframe = "0.34"\n')
+        source = manifest.parent / "src"
+        source.mkdir()
+        (source / ("main.rs" if binary else "lib.rs")).write_text("fn main() {}" if binary else "")
+        return manifest
+
+    def test_skip_library_and_find_desktop(self):
+        self.package("contextwiz", binary=False)
+        self.assertIsNone(live.program("ContextWiz", self.root))
+        desktop = self.package("contextwiz-studio", directory="desktop")
+        self.assertEqual(live.program("ContextWiz", self.root), (desktop, "contextwiz-studio", "contextwiz-studio", []))
+
+    def test_gallery_in_the_selected_design_checkout(self):
+        self.package("wiz-ui", binary=False)
+        gallery = self.package("designwiz-gallery", directory="examples/gallery")
+        with patch.object(live, "CACHE", self.root / "cache"), patch.object(live, "Screen"):
+            watcher = live.Live("DesignWiz", self.root, self.root / "other", ["tile"])
+        self.assertEqual(watcher.manifest, gallery)
+        self.assertEqual(watcher.name, "designwiz-gallery")
+        self.assertEqual(watcher.words, ["tile"])
+        self.assertIsNone(watcher.design)
+
+    def test_system_programs_are_skipped_before_cargo_runs(self):
+        self.package("setup")
+        with patch.object(subprocess, "run") as cargo:
+            for name in ("ShellWiz", "LoginWiz", "StartWiz"):
+                self.assertIsNone(live.program(name, self.root))
+            cargo.assert_not_called()
+
+    def test_menu_uses_registered_projects_only(self):
+        projects = self.root / "projects"
+        for app in ("ShellWiz", "StartWiz", "ExtraWiz", "NoteWiz"):
+            (projects / app / ".git").mkdir(parents=True)
+            self.package(app.lower(), directory=f"projects/{app}")
+        (self.root / "repositories.json").write_text(
+            '{"projects":[{"name":"ShellWiz"},{"name":"StartWiz"}],"previewProjects":[{"name":"NoteWiz"}]}'
+        )
+        self.assertEqual(list(live.previews(projects, self.root)), ["NoteWiz"])
 
 
 class Watching(unittest.TestCase):
@@ -61,7 +112,7 @@ eframe = { path = "eframe" }
     def test_mistakes_and_crashes(self):
         self.wait("Running.")
         self.write("src/main.rs", "fn main() { mistake }")
-        self.wait("The change does not build. src/main.rs:1:13: error")
+        self.wait(f"The change does not build. {Path('src/main.rs')}:1:13: error")
         self.assertIsNone(self.live.poll())
         self.write("src/main.rs", 'fn main() { panic!("at the start") }')
         self.wait("The new version stopped at the start. The last one stays open.")
@@ -73,8 +124,10 @@ eframe = { path = "eframe" }
         self.write("src/main.rs", late)
         self.wait("Updated.")
         self.wait("It crashed. It opens again after the next change.")
-        self.write("src/main.rs", STAYS.replace("NAME", "fourth"))
+        self.write("src/main.rs", STAYS.replace("NAME", "fourth").replace("60));", "4));"))
         self.wait("fourth")
+        self.wait("Closed.")
+        self.assertEqual(self.live.wait(timeout=5), 0)
 
 
 if __name__ == "__main__":
