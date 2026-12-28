@@ -9,7 +9,7 @@
           "title": "CoreWiz | Wiz Developer Workspace and Rust Crates",
           "description": "Set up the Wiz development workspace, find shared Rust crates, and read reproducible research on file copying and compression.",
           "type": "SoftwareApplication",
-          "softwareVersion": "0.4.0",
+          "softwareVersion": "0.4.1",
           "body": ["workspace", "shared Rust crates", "research"]
         }
       }
@@ -379,6 +379,24 @@
           "description": "Make a USB stick or memory card that starts Linux, Windows or a Raspberry Pi, and check it after writing.",
           "type": "TechArticle",
           "body": ["Write an image to a USB stick"]
+        },
+        "termwiz/index.html": {
+          "title": "TermWiz | Run shells side by side | DocWiz",
+          "description": "Open PowerShell, WSL, Bash and your own shell profiles in tabs and split panes, search the scrollback and save workspace layouts.",
+          "type": "TechArticle",
+          "body": ["Run shells side by side"]
+        },
+        "notewiz/index.html": {
+          "title": "NoteWiz | Write and link Markdown notes | DocWiz",
+          "description": "Create a local vault, follow backlinks, restore deleted notes and set up optional sync across devices.",
+          "type": "TechArticle",
+          "body": ["Write and link Markdown notes"]
+        },
+        "contextwiz/index.html": {
+          "title": "ContextWiz | Customize a file menu | DocWiz",
+          "description": "Arrange commands, test selection rules in the Playground and save a profile for compatible Wiz apps.",
+          "type": "TechArticle",
+          "body": ["Customize a file menu"]
         },
         "docwiz/index.html": {
           "title": "DocWiz | Search the Wiz manuals online or offline | DocWiz",

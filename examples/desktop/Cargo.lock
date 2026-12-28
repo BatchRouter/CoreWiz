@@ -3616,7 +3616,7 @@ dependencies = [
 
 [[package]]
 name = "wiz-mounts"
-version = "0.4.0"
+version = "0.4.1"
 
 [[package]]
 name = "wiz-ui"

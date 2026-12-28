@@ -72,12 +72,14 @@ function fixture(t, { name = project, useAlternateCase = false } = {}) {
   return { bootstrap, commitFile, projects, checkout: path.join(projects, name), upstream };
 }
 
-test('clones TaskWiz as an independent project on dev', (t) => {
-  const { bootstrap, checkout } = fixture(t, { name: 'TaskWiz' });
-  assert.match(bootstrap(['taskwiz']), /TaskWiz: cloned dev/);
-  assert.equal(git(checkout, 'branch', '--show-current'), 'dev');
-  assert.equal(git(checkout, 'remote', 'get-url', 'origin'), 'https://github.com/BatchRouter/TaskWiz.git');
-});
+for (const name of ['TaskWiz', 'TermWiz', 'NoteWiz', 'ContextWiz']) {
+  test(`clones ${name} as an independent project on dev`, (t) => {
+    const { bootstrap, checkout } = fixture(t, { name });
+    assert.ok(bootstrap([name.toLowerCase()]).includes(`${name}: cloned dev`));
+    assert.equal(git(checkout, 'branch', '--show-current'), 'dev');
+    assert.equal(git(checkout, 'remote', 'get-url', 'origin'), `https://github.com/BatchRouter/${name}.git`);
+  });
+}
 
 test('clones dev, leaves existing clones alone by default, then fast-forwards on request', (t) => {
   const { bootstrap, commitFile, checkout, upstream } = fixture(t, { useAlternateCase: true });

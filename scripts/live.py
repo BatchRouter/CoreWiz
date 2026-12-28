@@ -4,7 +4,8 @@
     live.py SortWiz        run one app until you close its window
     live.py SortWiz ~/Pictures
                            the same, and open this folder in it
-    live.py --install      add "SortWiz Live" and all the others to the menu
+    live.py DesignWiz      open the native gallery of shared controls
+    live.py --install      add desktop previews to the Linux menu
 
 It takes the checkout with the newest work, builds outside of it and changes
 nothing in it. All apps share one build folder. A change in DesignWiz, such as a
@@ -24,6 +25,8 @@ from pathlib import Path
 
 # These start in the terminal and open their window with this word.
 WORD = {"ApiWiz", "BenchWiz", "GrepWiz", "HashWiz", "McpWiz", "TaskWiz", "WatchWiz"}
+# A desktop session, sign-in screen or installer must not restart on a save.
+SEPARATE = {"shellwiz", "loginwiz", "startwiz"}
 # Without this a window is slow to draw. The rest is quicker to build as it is.
 DRAWING = "epaint egui emath ecolor skrifa read-fonts font-types vello_cpu vello_common fearless_simd kurbo".split()
 CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "wiz-live"
@@ -83,7 +86,12 @@ def newest(root, app):
 
 def program(app, folder):
     """The manifest, the package, the program and the words that open the window."""
-    for manifest in (folder / "Cargo.toml", folder / "desktop/Cargo.toml"):
+    if app.lower() in SEPARATE:
+        return None
+    manifests = (folder / "Cargo.toml", folder / "desktop/Cargo.toml")
+    if app == "DesignWiz":
+        manifests = (folder / "examples/gallery/Cargo.toml",)
+    for manifest in manifests:
         if not manifest.exists():
             continue
         told = subprocess.run(
@@ -94,10 +102,18 @@ def program(app, folder):
             if not any(needs["name"] == "eframe" for needs in package["dependencies"]):
                 continue
             programs = {each["name"] for each in package["targets"] if "bin" in each["kind"]}
+            if not programs:
+                continue
+            default = package["default_run"]
             if app in WORD:
-                return manifest, package["name"], package["default_run"], ["desktop"]
-            named = [each for each in programs if each.lower() in (app.lower(), f"{app.lower()}-desktop")]
-            return manifest, package["name"], (named or [package["default_run"] or min(programs)])[0], []
+                if default in programs:
+                    return manifest, package["name"], default, ["desktop"]
+                continue
+            names = (app.lower(), f"{app.lower()}-desktop")
+            named = next((name for name in sorted(programs) if name.lower() in names), None)
+            target = named or default or (next(iter(programs)) if len(programs) == 1 else None)
+            if target in programs:
+                return manifest, package["name"], target, []
     return None
 
 
@@ -156,7 +172,9 @@ class Screen:
 
 class Live:
     def __init__(self, app, folder, design, arguments):
-        self.app, self.folder, self.design = app, folder, design
+        self.app, self.folder = app, folder
+        # The gallery already has a path dependency on its own UI, even in a worktree.
+        self.design = None if app == "DesignWiz" else design
         found = program(app, folder)
         if not found:
             sys.exit(f"{app} has no window to show.")
@@ -274,6 +292,15 @@ class Live:
                 self.swap(file)
 
 
+def previews(root, core):
+    """Only add known desktop apps from the workspace to the menu."""
+    inventory = json.loads((core / "repositories.json").read_text(encoding="utf-8"))
+    apps = inventory["projects"] + inventory.get("previewProjects", [])
+    for app in sorted(each["name"] for each in apps):
+        if (checkout := newest(root, app)) and program(app, checkout):
+            yield app
+
+
 def install(root):
     script = Path.home() / ".local/bin/wiz-live"
     script.parent.mkdir(parents=True, exist_ok=True)
@@ -281,12 +308,9 @@ def install(root):
     script.chmod(0o755)
     menu = DATA / "applications"
     menu.mkdir(parents=True, exist_ok=True)
-    marks = newest(root, "CoreWiz") / "site/assets"
-    for folder in sorted(root.glob("*Wiz")):
-        app = folder.name
-        # ShellWiz is the desktop itself and has a script of its own.
-        if app == "ShellWiz" or not (checkout := newest(root, app)) or not program(app, checkout):
-            continue
+    core = newest(root, "CoreWiz") or Path(__file__).resolve().parents[1]
+    marks = core / "site/assets"
+    for app in previews(root, core):
         unit = f"wiz-live-{app.lower()}"
         entry = [
             "[Desktop Entry]", "Type=Application", f"Name={app} Live",
@@ -304,13 +328,15 @@ def main():
     parser.add_argument("arguments", nargs="*", help="what the app gets, such as a folder")
     parser.add_argument("--from", dest="root", type=Path, default=Path.home() / "repos", help="the folder with all checkouts")
     parser.add_argument("--folder", type=Path, help="use this checkout")
-    parser.add_argument("--install", action="store_true", help="add every app to the menu")
+    parser.add_argument("--install", action="store_true", help="add desktop previews to the Linux menu")
     choice = parser.parse_args()
     os.environ["PATH"] += f"{os.pathsep}{Path.home() / '.cargo/bin'}"
     if choice.install:
         return install(choice.root)
     if not choice.app:
         parser.error("which app?")
+    if choice.app.lower() in SEPARATE:
+        parser.error(f"{choice.app} needs an isolated preview. See AI/instructions/live.md.")
     folder = choice.folder or newest(choice.root, choice.app)
     if not folder:
         sys.exit(f"There is no {choice.app} in {choice.root}.")

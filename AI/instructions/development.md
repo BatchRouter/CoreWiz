@@ -10,6 +10,8 @@ Use [repositories.json](../../repositories.json) for canonical repository names.
 
 Start McpWiz with `--root` pointing to the project folder. Use `wiz_status` to see which tools are ready, and `wiz_guide` to find instructions and public links for the Wiz projects. The default connection enables read-only workspace tasks. Configure the native tools you need and use a separate connection for write, approved HTTP or Windows desktop operations when needed. [McpWiz client setup](https://batchrouter.github.io/McpWiz/#connect) · [Tool reference](https://github.com/BatchRouter/McpWiz/blob/main/docs/tools.md)
 
+Start a [live preview](live.md) from the exact checkout before editing an app window. Use disposable data, check the changed interaction in the rebuilt window and leave it available with the restart command. For shared UI work, open the DesignWiz gallery and a consuming app. For a website, build the local page with the DesignWiz revision pinned in the selected BuildWiz Pages workflow. Refresh it after each edit. Keep the affected manuals, product help and development notes current with the change.
+
 Develop against the current official `dev`. Keep commits scoped to the owning repository. For a change across the library and its consumers, review and commit CoreWiz first, make the reviewed revision reachable on GitHub, and update each application's Git dependency and lockfile. Run that application's normal entry points and its locked native tests.
 
 Build CoreWiz on stable Rust. Keep `Cargo.lock` updated and review changes exposed to consumers. Run formatting, Clippy, tests and a package verification as documented in [the README](../../README.md). Native CI checks Windows, Linux and both macOS architectures.

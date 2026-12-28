@@ -130,7 +130,7 @@ def asset_link(source, prefix, newline):
     )))
 
 
-# Standalone Windows previews use the shared shell and live outside the default workspace.
+# These sites use the shared shell and keep discovery metadata in the product repo.
 PREVIEWS = {
     name: Project(name, name.lower() + ".svg", f"{GITHUB}/{name}#readme", "Quick start", "quick-start", site="docs")
     for name in ("ShellWiz", "FileWiz", "KeyWiz")
@@ -139,6 +139,9 @@ PREVIEWS["ExeWiz"] = Project("ExeWiz", "exewiz.svg", f"{PAGES}/DocWiz/exewiz/", 
 PREVIEWS["StoreWiz"] = Project("StoreWiz", "storewiz.svg", f"{GITHUB}/StoreWiz#readme", "Install", "install")
 PREVIEWS["SortWiz"] = Project("SortWiz", "sortwiz.svg", f"{GITHUB}/SortWiz#readme", "Install", "install")
 PREVIEWS["BootWiz"] = Project("BootWiz", "bootwiz.svg", f"{GITHUB}/BootWiz#readme", "Install", "install")
+PREVIEWS["TermWiz"] = Project("TermWiz", "termwiz.svg", f"{PAGES}/DocWiz/termwiz/", "Install", "download")
+PREVIEWS["NoteWiz"] = Project("NoteWiz", "notewiz.svg", f"{PAGES}/DocWiz/notewiz/", "Install", "install")
+PREVIEWS["ContextWiz"] = Project("ContextWiz", "contextwiz.svg", f"{PAGES}/DocWiz/contextwiz/", "Set up", "setup")
 
 
 NAV_DESTINATIONS = {
