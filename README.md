@@ -54,12 +54,12 @@ A fresh CopyWiz checkout prints `dev`. The [CopyWiz source build guide](https://
 
 ## Features
 
-CoreWiz 0.4.0 adds `wiz-base` for file saves, settings folders and terminal output. The shared desktop controls moved to DesignWiz. Add the crates you need at a reviewed CoreWiz revision. [Source packages and checksums](https://github.com/BatchRouter/CoreWiz/releases)
+CoreWiz 0.4.1 adds the DesignWiz gallery to [live mode](AI/instructions/live.md) and includes ContextWiz, NoteWiz and TermWiz in the workspace inventory. The Rust libraries retain the 0.4.0 API. Pin both libraries to the same reviewed CoreWiz tag when building an app.
 
 ```toml
 [dependencies]
-wiz-base = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "157446ab7607b8da2717183c1e3b66b1d9623081" }
-wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", rev = "157446ab7607b8da2717183c1e3b66b1d9623081" }
+wiz-base = { git = "https://github.com/BatchRouter/CoreWiz.git", tag = "v0.4.1" }
+wiz-mounts = { git = "https://github.com/BatchRouter/CoreWiz.git", tag = "v0.4.1" }
 ```
 
 The window, colors, buttons and settings pages of the Wiz apps come from `wiz-ui` in [DesignWiz](https://github.com/BatchRouter/DesignWiz#build-a-desktop-app). It was in this repository until December 2026. An app that asks for an older CoreWiz revision still builds. To update it, take `wiz-ui` and the changed `winit` from DesignWiz.
@@ -70,7 +70,7 @@ Use `wiz_mounts::decode_mount_field` for byte-preserving decoding of Linux mount
 
 Use `wiz_base` for helpers that several apps need: `size::size` for byte counts, `reveal::folder` and `reveal::file` for the system's file manager, `folders::base` for settings folders, `save::replace` and `save::create` for files that are written whole, `save::through_link_with` for a file that a link may point at, `save::persist_new` and `save::rename_new` to give a new name without replacing anything, `json_text::escape_controls` for JSON and `terminal::escape` and `terminal::quoted` for text printed to a terminal, and `windows_apps` for the Windows shell. It has no GUI dependency. Take it from a Git revision; releases do not attach its source package yet.
 
-Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) supplies the `wiz-mounts` source package and a `SHA256SUMS` manifest. Cargo consumers can use the Git revision directly.
+Each [GitHub release](https://github.com/BatchRouter/CoreWiz/releases) includes the mounting library source archive, the offline viewer and checksums. For 0.4.1, compare `wiz-mounts-0.4.1.crate` and `CoreWiz-Setup.ewz` with `SHA256SUMS` before opening them.
 
 The workspace also carries instructions for product websites, README structure, accessibility, packaging and release verification. [Suite design guidance](AI/instructions/design.md) · [Development and releases](AI/instructions/README.md)
 
