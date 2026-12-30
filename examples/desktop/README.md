@@ -32,3 +32,12 @@ Network mount
 The classifier reads the original Linux mountinfo source field. The display decodes each octal escape once. It quotes text, escapes control characters and shows the full byte sequence in hexadecimal if the result is invalid UTF-8. A missing match leaves the mount type unresolved. Invalid arguments exit with code 2.
 
 This development example is separate from the published source packages and the offline source viewer.
+
+## Check the Linux accessibility dependencies
+
+The example has its own lockfile. Use `--locked` to build it with the reviewed D-Bus fixes, including `zbus` 5.19.2 and `zvariant` 5.15.2. From this directory, check the Linux dependency paths after an update. Both should include `accesskit_unix`.
+
+```sh
+cargo tree --locked --target x86_64-unknown-linux-gnu -i zbus
+cargo tree --locked --target x86_64-unknown-linux-gnu -i zvariant
+```
