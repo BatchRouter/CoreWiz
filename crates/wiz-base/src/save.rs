@@ -127,8 +127,16 @@ fn claim(mut staged: TempPath, path: &Path) -> io::Result<()> {
 /// its new name as a hard link, which cannot replace anything either, and the
 /// old name is removed; should that fail, the file keeps both. A folder, or a
 /// disk without hard links, is refused and nothing changes. It does not move
-/// from one disk to another.
+/// from one disk to another. A NUL in either path returns
+/// [`io::ErrorKind::InvalidInput`] before either name is touched.
 pub fn rename_new(from: &Path, to: &Path) -> io::Result<()> {
+    // A native API that expects a terminated string would stop at the first
+    // NUL and move a different file. Reject both paths before any fallback.
+    if from.as_os_str().as_encoded_bytes().contains(&0)
+        || to.as_os_str().as_encoded_bytes().contains(&0)
+    {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "NUL in path"));
+    }
     rename_step(from, to).or_else(|error| link_instead(error, from, to))
 }
 
@@ -339,6 +347,19 @@ mod tests {
         assert_eq!(fs::read(&path).unwrap(), b"first");
         assert!(persist_new(staged("x"), &folder.path().join("gone/x")).is_err());
         assert_eq!(names(folder.path()), ["report.txt"]);
+    }
+
+    #[test]
+    fn rename_new_rejects_nul_in_either_path_without_moving_the_prefix() {
+        let folder = tempfile::tempdir().unwrap();
+        let at = |name: &str| folder.path().join(name);
+        fs::write(at("one"), "kept").unwrap();
+        for (from, to) in [("one\0tail", "two"), ("one", "two\0tail")] {
+            let error = rename_new(&at(from), &at(to)).unwrap_err();
+            assert_eq!(error.kind(), io::ErrorKind::InvalidInput);
+            assert_eq!(fs::read(at("one")).unwrap(), b"kept");
+            assert_eq!(names(folder.path()), ["one"]);
+        }
     }
 
     #[test]
