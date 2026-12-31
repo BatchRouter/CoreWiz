@@ -18,7 +18,7 @@ permissions: {}
 
 jobs:
   website:
-    uses: BatchRouter/BuildWiz/.github/workflows/pages.yml@85c347fac8b4a2059c1e8359ffdd96342ec8fcf7 # v1.8.5 candidate
+    uses: BatchRouter/BuildWiz/.github/workflows/pages.yml@7943e70f024ba701b792bd7410b060d2747cbcd5 # v1.8.5
     permissions:
       contents: read
       pages: write
